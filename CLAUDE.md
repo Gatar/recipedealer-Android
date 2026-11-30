@@ -66,10 +66,10 @@ or notification action). Setting "Wysyłaj automatycznie" sends right after extr
 - `gradlew installDebug` installs on every connected device (the tablet too when it is plugged in): install with
   `adb -s emulator-5554 install -r app/build/outputs/apk/debug/app-debug.apk`.
 - The emulator cannot reach a backend started from the sandbox: test against production (unique test titles,
-  cleaned up afterwards). Manual tests on the emulator: `emulator-test` skill (runs in its own subagent, returns a
-  verdict and screenshot paths).
+  cleaned up afterwards). Manual tests on the emulator: `emulator-tester` agent (`../.claude/agents/`; returns a
+  verdict and screenshot paths, never changes code).
 
-## Release APK (phones get it as a file, no Play Store, no adb; `release-apk` skill)
+## Release APK (phones get it as a file, no Play Store, no adb; `release-apk` skill in `../.claude/skills/`)
 - Signing key outside both repos: `../signing/recipedealer-release.jks` (PKCS12, alias `recipedealer`) + its password
   in `../signing/store-password.txt`; `app/build.gradle.kts` picks them up, without them the release is unsigned.
   Losing the key = no updates (uninstall + new login). The user keeps a backup. Never commit or print the password.
