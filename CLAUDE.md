@@ -52,8 +52,10 @@ or notification action). Setting "Wysyłaj automatycznie" sends right after extr
   `app/src/test/resources/expected-recipe/` (PoC merge output – starting point only), `recipe-photos/`, `poc-runs/`.
 
 ## Build & test
-- `./gradlew :app:testDebugUnitTest` – JVM tests (contract, routing, merge, goldens, uploader).
-  `-PupdateGolden` rewrites golden files; review the git diff. In the Claude Code sandbox add
+- `scripts/test.sh [TestClass …] [-PupdateGolden]` – JVM tests (contract, routing, merge, goldens, uploader) with
+  the sandbox flags, printing only a summary (failed tests + first lines; full log in `app/build/test-run.log`).
+  `-PupdateGolden` rewrites golden files; review the git diff. The raw command is `./gradlew :app:testDebugUnitTest`;
+  in the Claude Code sandbox it needs
   `-Pkotlin.compiler.execution.strategy=in-process "-Dorg.gradle.jvmargs=-Djava.io.tmpdir=$TMPDIR" "-PtestTmpDir=$TMPDIR"`
   (the system temp dir is not writable; `testTmpDir` sets the test JVM's).
 - `cd tools && npm install && node generate-extractor-fixtures.js` – real extractor in jsdom over the fixtures →
