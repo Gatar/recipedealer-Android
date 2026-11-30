@@ -66,7 +66,8 @@ or notification action). Setting "Wysyłaj automatycznie" sends right after extr
 - `gradlew installDebug` installs on every connected device (the tablet too when it is plugged in): install with
   `adb -s emulator-5554 install -r app/build/outputs/apk/debug/app-debug.apk`.
 - The emulator cannot reach a backend started from the sandbox: test against production (unique test titles,
-  cleaned up afterwards).
+  cleaned up afterwards). Manual tests on the emulator: `emulator-test` skill (runs in its own subagent, returns a
+  verdict and screenshot paths).
 
 ## Release APK (phones get it as a file, no Play Store, no adb; `release-apk` skill)
 - Signing key outside both repos: `../signing/recipedealer-release.jks` (PKCS12, alias `recipedealer`) + its password
