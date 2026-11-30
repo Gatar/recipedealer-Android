@@ -1,0 +1,78 @@
+---
+paths:
+  - "app/src/main/java/com/gatar/recipedealer/recipes/**"
+  - "app/src/main/java/com/gatar/recipedealer/ui/RecipeScreens.kt"
+  - "app/src/main/java/com/gatar/recipedealer/ui/RecipeEditScreens.kt"
+  - "app/src/main/java/com/gatar/recipedealer/ui/RecipeEditor.kt"
+  - "app/src/main/java/com/gatar/recipedealer/ui/RecipePhotoPicker.kt"
+  - "app/src/main/java/com/gatar/recipedealer/ui/ManualEntryScreen.kt"
+  - "app/src/main/java/com/gatar/recipedealer/ui/TabletRecipeView.kt"
+  - "app/src/main/java/com/gatar/recipedealer/ui/TagScreens.kt"
+  - "app/src/main/java/com/gatar/recipedealer/ui/SettingsScreen.kt"
+  - "app/src/main/java/com/gatar/recipedealer/ui/theme/**"
+  - "app/src/main/java/com/gatar/recipedealer/MainActivity.kt"
+---
+
+# Recipes: sync, search, editing, tags, photos, look
+
+## Sync, search, editing (RecipeDealerBE)
+- The recipe list reads only `RecipeCache` (works offline). Search: `GET /v1/recipes/search`, offline / while
+  loading `LocalSearch` (words in title or ingredients, diacritics ignored, no typo tolerance).
+- List order (user, 2026-11-24): "Najnowsze" = date added, the default; the feed has no `createdAt`, so it sorts by
+  `recipeId` (server UUIDv7, made at creation; `updatedAt` moves on tags, thumbnails, translations). Toggle "A–Z".
+- List layout (user, 2026-11-24): `listColumns` setting, icon left of the sort button cycles list → grid 1 → 2
+  (→ 3 only with `tabletView`) → list. Grid cards: photo (3:2 in one column, square otherwise) and the title only.
+- Editing is online only: `RecipeEditSession` (GET head → POST lock → heartbeat every 2 min → POST revision with
+  `Lock-Id` + `If-Match`, or DELETE recipe, or release). `RecipeEditViewModel.onCleared` releases the lock on back /
+  cancel; a killed app lets the 5 min lease expire (until then the server reports the phone itself as the editor).
+  412 / lost lock keep the form text. Applying a revision / machine proposal = editor prefilled with it.
+- "Zatwierdzam bez zmian" (editor, `RecipeDraft.sameContentAs`) sends the normal save. Since backend 4857305
+  (2026-10-25) content equal to a head that `needsReview` gives 201 with a new USER head without `needsReview`; equal
+  content otherwise gives 200 (no revision). Older backends answered 200 and kept the flag.
+- ETag is built from `headRevisionId` (`etagOf`), never taken from the header: Caddy's `encode gzip` rewrites it to
+  `"<id>-gzip"` and the backend then answers 412 to `If-Match`.
+- Web recipes have `thumbnailBlob` (server copy of `images[0]`): the app shows the blob first, the `images[0]` URL
+  only as a fallback (`recipeImage`).
+
+## Look
+- Color theme (user, 2026-11-24): setting `colorTheme`, a select in Settings applied at once. SYSTEM = the original
+  look (Material You from the wallpaper, system light / dark); LIGHT / DARK (sage green) and KITCHEN (terracotta on
+  cream) are fixed palettes in `ui/theme/Color.kt` with every surface container role set. `RecipeDealerTheme` sets the
+  bar icon colors itself; "is dark" checks use `isDarkScheme()`, never `isSystemInDarkTheme()`.
+- Tablet view (`ui/TabletRecipeView.kt`): a setting (`tabletView`, also the phone/tablet icon on the recipe detail),
+  not chosen by screen size. White page, ecru rounded cards: title 1/3 + photo 2/3, then ingredients, steps, notes.
+  Fixed light colors also in the dark theme. Samsung's eye comfort filter tints screenshots (white looks cream).
+
+## Tags (agreed with the user 2026-10-25)
+- Two levels `category:tag`; each level has a `name` (stable readable id, `[a-z0-9-]`, e.g. `meal:breakfast`) and
+  a `title` (shown, "Posiłek" / "Śniadanie"). Order everywhere = the tag manager's order. No ingredient tags.
+- Assigned manually: recipe detail (label icon → `TagPickerDialog` → `PUT /v1/recipes/{id}/tags`, no edit lock,
+  no revision) and with "Nowy przepis" on the decision screen (`Resolution.tags`). Not with UPDATE.
+- Since backend 2026-11-03 a new recipe without tags chosen by the user is tagged by Claude Haiku from the catalog
+  before the capture goes `done` (`processing` a few seconds longer). The app needs nothing for the tags (they come
+  with the sync); after "Nowy przepis" on the decision screen a pending answer schedules the `StatusWorker` (5 s),
+  and "Wyślij jako nowy" in the `StatusWorker` retries until `done`, so the sync after `done` has the tags.
+  "Statystyki dla nerdów" show the tagging as step `tagging` ("Tagowanie (Claude Haiku)", status `skipped` =
+  "pominięte").
+- `recipes/Tags.kt`: `TagCatalogStore` (`files/recipes/tags.json`, refreshed at the start of every `RecipeSync`; a 404
+  = backend without tags = empty catalog), `TagFilter` (column content, AND across categories / OR inside one, slug).
+  Tag changes against such a backend: a 404 without the backend's `not_found` code = missing route (`isMissingRoute`)
+  → "Serwer nie obsługuje jeszcze tagów". `Resolution.tags` is omitted when empty (old body for old backends).
+- Recipe list: tag column on the right (1/4 width) with only the tags some cached recipe carries, as centered pills
+  (fixed muted sage colors, light / dark: tag lighter than its category, selected tag stronger); category pills fold,
+  only the first two start unfolded; no counts shown; the label icon in the top bar hides it (`tagColumn` setting; a
+  hidden column does not filter). `ui/TagScreens.kt`: column, chips, picker, `TagManagerScreen` (online; up/down
+  arrows instead of drag; every change answers with the whole catalog, then a sync picks up renamed / moved / deleted
+  tag ids).
+- Entry to the tag manager: sliders icon (`Tune`) in the tag column header, and Settings.
+
+## Recipe photo from the phone (backend 2026-11-03, `docs/api.md` `POST /v1/blobs`)
+- Every editor (recipe editor, manual entry, "Popraw" of a capture; `RecipeEditor(photos)` with
+  `rememberPhotoPicker`, null in local mode): "Z galerii" (system photo picker, `PickVisualMedia`) or "Zrób zdjęcie"
+  (camera app, `TakePicture` into `cache/photos/`, FileProvider; no CAMERA permission declared, so none is needed) →
+  `RecipePhoto.prepare` (ImageDecoder: upright, ≤ 1600 px, JPEG 85) → `BackendClient.uploadPhoto` at once → the
+  draft's `imageUrl` = `blob:<sha256>`. The recipe editor saves it as a USER revision; a capture keeps it in
+  `recipe.images[0]` and the server gives the new recipe that photo. The field then shows the preview with
+  "Usuń zdjęcie"; a URL can still be typed after removing. The server deletes photos nothing names after 7 days.
+- The server makes it the `thumbnailBlob`; `recipeImage` also resolves a `blob:` `images[0]` itself. Missing route
+  → "Serwer nie obsługuje jeszcze zdjęć z telefonu". Rejected earlier (b): a `data:` URI (bloats every sync).

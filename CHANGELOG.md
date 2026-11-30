@@ -1,0 +1,62 @@
+# RecipeDealer app: releases and verification log
+
+History moved out of `CLAUDE.md` (2026-11-30). New releases are added here (`release-apk` skill).
+
+## Releases
+
+- 1.0.0 (2026-10-27): verified on the emulator (fresh install): login screen with the default URL, sync + blob
+  photos, settings names, connection test, detail + tags, history, server search with a typo, TEXT share → send →
+  `done` without asking → listed right away. No app crash. 1.0.1 (versionCode 2) installed over it keeps login and
+  data.
+- 1.0.2 (2026-10-28): force LLM from captures and recipes, "Statystyki dla nerdów"; verified by the user on the
+  phones and the tablet (2026-11-03).
+- 1.0.3 (versionCode 4, 2026-11-03): server tagging wait-for-done, translation setting, stats labels. Debug build
+  verified on the emulator against production (tagging, translation, re-read); never handed out (1.0.4 came first).
+- 1.0.4 (versionCode 5, 2026-11-03): 1.0.3 + recipe photo from the gallery / camera in every editor, consent dialogs
+  hidden before the web OCR, review "notes" dropped. Debug build verified on the emulator against production
+  (gallery photo on a recipe, camera photo in manual entry, consent dialog, re-read on allrecipes); the release APK
+  itself not installed yet.
+- 1.0.5 (versionCode 6, 2026-11-24): 1.0.4 + kwestiasmaku site plugin, list sorted by date added, grid layout,
+  "Do decyzji" tab hidden when empty, color themes. Debug build tested on the emulator and the tablet; the release APK
+  itself not installed (the tablet keeps the debug build for testing).
+- 1.1.0 (versionCode 7, 2026-11-26): 1.0.5 + households (new household, join, invitations, roles, limits), settings
+  tabs (Ogólne / Moje konto / Mój dom), e-mail addresses, login codes (also for one device), one card per user and
+  device. Debug build tested on the emulator and the tablet against production (backend 0b88e95); the release APK
+  itself not installed.
+- 1.1.1 (versionCode 8, 2026-11-27): 1.1.0 + server `https://api.recipedealer.com` instead of the IP, deletion
+  confirmations say deletion is permanent (backend f3557ed). Debug build installed on the tablet.
+
+## Milestones
+
+- M1 skeleton: done (share target + routing, capture model + schema + contract tests, local sender, capture list).
+- M2 web capture: done. Verified on the emulator: kwestiasmaku (timeout trigger, heuristic groups), recipetineats
+  (WPRM groups + JSON-LD), allrecipes, aniagotuje (microdata), ChatGPT / Gemini / Claude share links, 6 shares at
+  once; visible WebView auto-extract. Claude "tort" share gives only assembly steps (known §9 case → backend).
+  `ExtractorWebViewTest` (instrumented) matches all 15 goldens.
+- Backend API (2026-10-22): client, decisions, recipe list / sync / detail, search, editing – done. Verified on the
+  emulator against https://2.31.66.200: share → needs_decision notification → "Nowy przepis" → done → listed after
+  sync; search with a typo; edit with lock + save + history; lock released on back. Recipe delete verified by the
+  user 2026-10-27 (deleted on the tablet, gone on the emulator after sync). Since backend 2026-10-27 web recipes get
+  `thumbnailBlob` too; the app shows the blob first, the `images[0]` URL only as a fallback (`recipeImage`); verified
+  on the emulator.
+- M3 text / images / PDF: done. Verified: Gemini cake text selection (0.46 s, same as golden), rotated typewritten
+  photo (EXIF 90°), synthetic 1080×11513 screenshot (186/186 lines, no duplicates, in order, 1.2 s OCR), the three
+  household PDFs (text layer + OCR, 0.4–0.6 s each).
+
+## Feature verification
+
+- kwestiasmaku site plugin (2026-11-24): checked on 6 live recipes in the emulator's WebView: same content as the
+  heuristic, provenance `pluginHits`.
+- LLM extraction: the 9 recipes from `../przepisy/` sent 2026-10-27 and 4 cookbook photos sent from the emulator
+  2026-10-28 are recipes on production. Force LLM from a recipe verified on the emulator against production
+  2026-10-28 (test recipe, Haiku read it again, $0.0005; deleted afterwards).
+- Accounts (2026-10-27, by the user on the tablet): set password (enrolled device), logout + login, reinstall + login
+  (recipes and photos synced again). On the emulator: wrong password → Polish error against the real server.
+- Households (2026-11-26, emulator against production): update over a logged-in 1.0.5 debug build (household
+  screen of the default household), new household "Test Claude 7f3a" (limits 40 / $1), invitation + share sheet,
+  join with the code in lower case without dash (member view, cache emptied), delete the member account, log in as
+  owner, delete the household (both users and the household deleted on the server); the emulator's own login was
+  restored afterwards. Settings tabs, e-mail and login codes verified the same day on the emulator against production:
+  member view of the default household, logged-out tabs, "Nowy dom" with a wrong then a valid address, login code for
+  the owner → logout → the code in lower case without dash (second device of the account), owner whose
+  address was cleared on the server (banners, owner actions disabled), address set from "Moje konto", "Usuń dom".

@@ -54,10 +54,10 @@ and photos against production. Test data on production gets unique titles and is
 
 ## 5. Record and commit
 
-- Add the release to the version list in `CLAUDE.md` ("LLM extraction" → release lines): version, versionCode,
-  date, what changed since the previous release, what was verified and where, and that the release APK itself is
-  not installed yet (until the user says so).
-- Commit `app/build.gradle.kts` + `CLAUDE.md`: `Release <versionName> (versionCode <n>)` with the attribution
+- Add the release to `CHANGELOG.md` ("Releases"): version, versionCode, date, what changed since the previous
+  release, what was verified and where, and that the release APK itself is not installed yet (until the user says
+  so).
+- Commit `app/build.gradle.kts` + `CHANGELOG.md`: `Release <versionName> (versionCode <n>)` with the attribution
   trailer. Do not push unless the user asks (then `git push` as a standalone command from inside the repo).
 
 ## 6. Report
