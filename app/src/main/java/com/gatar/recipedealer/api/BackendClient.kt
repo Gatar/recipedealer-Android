@@ -140,7 +140,7 @@ class BackendClient(
 
     suspend fun me(): ApiResult<Me> = call(get(url("/v1/me")), Me.serializer())
 
-    /** Sets ("" removes) the caller's e-mail address. 400 wrong shape, 409 `email_exists` / `email_required`. */
+    /** Sets ("" removes) the caller's e-mail address. 400 malformed body or an address not like `name@domain.tld`, 409 `email_exists` / `email_required`. */
     suspend fun setEmail(email: String): ApiResult<Me> =
         call(request(url("/v1/me")).patch(json(encode(EmailChange.serializer(), EmailChange(email)))), Me.serializer())
 
@@ -251,7 +251,7 @@ class BackendClient(
 
     /**
      * A recipe photo from the phone (`POST /v1/blobs`, already scaled down by [com.gatar.recipedealer.recipes.RecipePhoto]);
-     * the server stores it as JPEG of at most 1600 px. [UploadedPhoto.ref] goes into `images[0]` with the next save.
+     * the server re-encodes it as WebP of at most 1280 px. [UploadedPhoto.ref] goes into `images[0]` with the next save.
      */
     suspend fun uploadPhoto(jpeg: ByteArray): ApiResult<UploadedPhoto> =
         call(request(url("/v1/blobs")).post(MultipartBody.Builder().setType(MultipartBody.FORM)
