@@ -40,7 +40,8 @@ History moved out of `CLAUDE.md` (2026-11-30). New releases are added here (`rel
   final version). Needs backend 538fc19 (older backend: no reason text). Verified with the debug build on the
   emulator against production: ChatGPT rosół chat (4 + 4 turns; Haiku kept the dried mushrooms asked for later),
   Instagram advert reel (`incomplete` reason in the detail screen and the inbox row, no link buttons); test captures
-  deleted. The release APK itself is not installed anywhere yet.
+  deleted. The release APK itself is not installed anywhere yet; the 1.2.1 debug build is on the tablet
+  (2026-12-01, installed over 1.2.0-debug).
 
 ## Milestones
 
