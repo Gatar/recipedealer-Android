@@ -26,6 +26,17 @@ paths:
   local mode in the app any more. A debug build may name a development server:
   `./gradlew :app:assembleDebug -PserverUrl=http://10.0.2.2:8080`. In the Claude Code sandbox the emulator cannot
   reach a backend started from the sandbox (connect timeout): test against production instead.
+- Environments (user, 2026-12-01; plan `../docs/stage-environment.md` in the meta-repo): production
+  (`BuildConfig.SERVER_URL`) and stage (`SERVER_URL_STAGE` = `https://stage.recipedealer.com`; a debug build's
+  `-PserverUrl=…` replaces stage). `settings/AppEnvironment.kt`: `EnvironmentStore` (prefs `environment`) holds the
+  choice, read once per process; `switchTo` stores it, cancels the upload work and restarts the app
+  (`makeRestartActivityTask` + exit), so every part starts in the new environment. Per environment: the login
+  (prefs `settings` for production, `settings-stage`; device settings stay in `settings`), captures and the recipe /
+  tag / image cache (`filesDir` for production, `filesDir/stage/` for stage). Pending uploads of the other environment
+  are resumed when it is chosen again. The switch (Settings → Ogólne → "Serwer") shows only when production's
+  `GET /v1/me` says `environmentSwitch` (default household; remembered in `switchAllowed`), and always on stage; the
+  login screen on stage offers "Wróć na produkcję". Stage marks every screen with an orange "STAGE" strip
+  (`MainActivity` top bar) and notifications with the sub-text "STAGE". Default: production (also debug builds).
 - A dead token: every `ApiResult.Unauthorized` (BackendClient's `onUnauthorized`, upload, workers) →
   `UploadQueue.pauseForAuth` sets `authRejected` (+ one notification, tap → login). `AppSettings.needsLogin`
   (no token or rejected) opens the login screen; back = offline use of the cache.

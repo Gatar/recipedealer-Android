@@ -10,6 +10,7 @@ import android.content.Intent
 import androidx.core.app.NotificationCompat
 import com.gatar.recipedealer.api.CaptureStates
 import com.gatar.recipedealer.api.CaptureView
+import com.gatar.recipedealer.settings.AppEnvironment
 import com.gatar.recipedealer.store.CaptureEntry
 import com.gatar.recipedealer.ui.noRecipeText
 
@@ -17,6 +18,10 @@ object Notifications {
     private const val CH_PROGRESS = "capture_progress"
     private const val CH_RESULT = "capture_result"
     const val PROGRESS_ID = 1
+
+    /** "STAGE" in the notification header while the app talks to stage; null on production. */
+    private fun stageText(context: Context): String? =
+        context.getString(R.string.env_banner).takeIf { context.container.environment == AppEnvironment.STAGE }
 
     fun createChannels(context: Context) {
         val nm = context.getSystemService(NotificationManager::class.java)
@@ -29,6 +34,7 @@ object Notifications {
     fun progress(context: Context, running: Int): Notification =
         NotificationCompat.Builder(context, CH_PROGRESS)
             .setSmallIcon(R.drawable.ic_stat_recipe)
+            .setSubText(stageText(context))
             .setContentTitle(context.getString(R.string.notif_progress_title))
             .setContentText(context.resources.getQuantityString(R.plurals.notif_progress_text, running, running))
             .setProgress(0, 0, true)
@@ -41,6 +47,7 @@ object Notifications {
         val title = context.getString(R.string.notif_saved, entry.title ?: context.getString(R.string.untitled))
         val b = NotificationCompat.Builder(context, CH_RESULT)
             .setSmallIcon(R.drawable.ic_stat_recipe)
+            .setSubText(stageText(context))
             .setContentTitle(title)
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
@@ -56,6 +63,7 @@ object Notifications {
     fun failed(context: Context, entry: CaptureEntry, text: String, tapIntent: PendingIntent? = null) {
         val n = NotificationCompat.Builder(context, CH_RESULT)
             .setSmallIcon(R.drawable.ic_stat_recipe)
+            .setSubText(stageText(context))
             .setContentTitle(context.getString(R.string.notif_failed, entry.title ?: context.getString(R.string.untitled)))
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
@@ -73,6 +81,7 @@ object Notifications {
         val name = title ?: context.getString(R.string.untitled)
         val n = NotificationCompat.Builder(context, CH_RESULT)
             .setSmallIcon(R.drawable.ic_stat_recipe)
+            .setSubText(stageText(context))
             .setContentTitle(context.getString(if (attention) R.string.notif_attention else R.string.notif_decision, name))
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
@@ -88,6 +97,7 @@ object Notifications {
     fun authNeeded(context: Context) {
         val n = NotificationCompat.Builder(context, CH_RESULT)
             .setSmallIcon(R.drawable.ic_stat_recipe)
+            .setSubText(stageText(context))
             .setContentTitle(context.getString(R.string.notif_auth_title))
             .setContentText(context.getString(R.string.notif_auth_text))
             .setContentIntent(PendingIntent.getActivity(context, 2, MainActivity.openLoginIntent(context),

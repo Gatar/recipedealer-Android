@@ -24,6 +24,7 @@ import com.gatar.recipedealer.web.ExtractorScripts
 import com.gatar.recipedealer.web.TextSourceExtractor
 import com.gatar.recipedealer.web.Transcriber
 import com.gatar.recipedealer.web.WebSourceExtractor
+import com.gatar.recipedealer.settings.EnvironmentStore
 import com.gatar.recipedealer.settings.SettingsRepository
 import com.gatar.recipedealer.store.CaptureStore
 import com.gatar.recipedealer.ui.isMissingRoute
@@ -54,8 +55,12 @@ val Context.container get() = (applicationContext as RecipeDealerApp).container
 
 class AppContainer(val context: Context) {
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    val settings = SettingsRepository(context)
-    val store = CaptureStore(File(context.filesDir, "captures"))
+    /** Production or stage, fixed for the process (switching restarts the app); its own login, captures and cache. */
+    val environments = EnvironmentStore(context)
+    val environment get() = environments.current
+    private val dataDir = environments.current.dataDir(context.filesDir)
+    val settings = SettingsRepository(context, environments.current)
+    val store = CaptureStore(File(dataDir, "captures"))
     val scripts = ExtractorScripts(context)
     val ocr = OcrEngine()
     val processor = CaptureProcessor(
@@ -68,10 +73,10 @@ class AppContainer(val context: Context) {
         ),
     )
     val inbox = Inbox(store, ::backend)
-    val recipes = RecipeCache(File(context.filesDir, "recipes/recipes.json"))
-    val tags = TagCatalogStore(File(context.filesDir, "recipes/tags.json"))
+    val recipes = RecipeCache(File(dataDir, "recipes/recipes.json"))
+    val tags = TagCatalogStore(File(dataDir, "recipes/tags.json"))
     val recipeSync = RecipeSync(recipes, ::backend, tags = tags)
-    val images = ImageCache(File(context.filesDir, "recipes/images"), ::backend)
+    val images = ImageCache(File(dataDir, "recipes/images"), ::backend)
     init {
         processor.markInterrupted()
     }

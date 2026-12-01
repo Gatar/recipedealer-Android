@@ -21,6 +21,8 @@ android {
         // The server is part of the release, not a user setting (user, 2026-11-25); changed only with a new version.
         // Up to 1.1.0 it was https://2.31.66.200 (the backend keeps serving the IP for those installs).
         buildConfigField("String", "SERVER_URL", "\"https://api.recipedealer.com\"")
+        // Stage, chosen in the app by users of the default household (environment switch, 2026-12-01).
+        buildConfigField("String", "SERVER_URL_STAGE", "\"https://stage.recipedealer.com\"")
     }
 
     // Release key outside both repos (`../signing/`, see CLAUDE.md "Release APK"); without it the release stays unsigned.
@@ -43,8 +45,9 @@ android {
         // test builds keep the last release's number: the suffix tells them apart in the system's app info
         debug {
             versionNameSuffix = "-debug"
-            // a development server for test builds only: `-PserverUrl=http://10.0.2.2:8080` (emulator → this Mac)
-            (project.findProperty("serverUrl") as String?)?.let { buildConfigField("String", "SERVER_URL", "\"$it\"") }
+            // a development server for test builds only, in place of stage: `-PserverUrl=http://10.0.2.2:8080`
+            // (emulator → this Mac); choose "Stage" in the app's settings to use it
+            (project.findProperty("serverUrl") as String?)?.let { buildConfigField("String", "SERVER_URL_STAGE", "\"$it\"") }
         }
         release {
             signingConfigs.findByName("release")?.let { signingConfig = it }

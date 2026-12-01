@@ -57,6 +57,15 @@ import com.gatar.recipedealer.ui.RecipeListScreen
 import com.gatar.recipedealer.ui.SettingsScreen
 import com.gatar.recipedealer.ui.TagManagerScreen
 import com.gatar.recipedealer.ui.theme.RecipeDealerTheme
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
+import com.gatar.recipedealer.settings.AppEnvironment
 
 class MainActivity : ComponentActivity() {
     /** Route to open (from a notification or a foreground share); consumed by the nav host. */
@@ -160,6 +169,8 @@ private fun AppNavHost(nav: NavHostController) {
         if (settings.needsLogin) nav.navigate(Routes.LOGIN) { launchSingleTop = true }
     }
     Scaffold(
+        // stage: a strip on every screen, so nothing real is saved there by mistake (user, 2026-12-01)
+        topBar = { if (settings.environment == AppEnvironment.STAGE) StageBanner() },
         bottomBar = {
             if (TABS.any { it.route == route }) {
                 NavigationBar {
@@ -279,5 +290,16 @@ private fun AppNavHost(nav: NavHostController) {
                 })
             }
         }
+    }
+}
+
+/** Shown on every screen while the app talks to stage; sits under the status bar. */
+@Composable
+private fun StageBanner() {
+    Box(
+        Modifier.fillMaxWidth().background(Color(0xFFE65100)).statusBarsPadding().padding(vertical = 2.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(stringResource(R.string.env_banner), color = Color.White, style = MaterialTheme.typography.labelMedium)
     }
 }

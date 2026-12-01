@@ -27,6 +27,9 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
@@ -48,7 +51,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.gatar.recipedealer.R
+import com.gatar.recipedealer.api.valueOrNull
 import com.gatar.recipedealer.container
+import com.gatar.recipedealer.settings.AppEnvironment
 import com.gatar.recipedealer.settings.AppSettings
 import com.gatar.recipedealer.settings.ColorTheme
 import com.gatar.recipedealer.upload.HttpCaptureSender
@@ -160,7 +165,7 @@ private fun GeneralTab(onBack: () -> Unit, onTags: () -> Unit) {
         onClick = {
             health = context.getString(R.string.health_testing)
             scope.launch {
-                health = when (val h = HttpCaptureSender(AppSettings.SERVER_URL, repo.current.token).health()) {
+                health = when (val h = HttpCaptureSender(repo.current.baseUrl, repo.current.token).health()) {
                     HttpCaptureSender.Health.Ok -> context.getString(R.string.health_ok)
                     HttpCaptureSender.Health.Unauthorized -> context.getString(R.string.health_unauthorized)
                     is HttpCaptureSender.Health.Failed -> context.getString(R.string.health_failed, h.reason)
@@ -169,6 +174,7 @@ private fun GeneralTab(onBack: () -> Unit, onTags: () -> Unit) {
         },
     ) { Text(stringResource(R.string.settings_test)) }
     health?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+    EnvironmentSection(account)
     HorizontalDivider()
     // applied at once (not with "Zapisz"), so the choice can be seen right away
     ColorThemeSelect(account.colorTheme) { theme -> repo.update { it.copy(colorTheme = theme) } }
@@ -187,6 +193,55 @@ private fun GeneralTab(onBack: () -> Unit, onTags: () -> Unit) {
     Button(onClick = { save(); onBack() }, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.settings_save))
     }
+}
+
+/**
+ * Production / stage (user, 2026-12-01): only for users the production server allows (`environmentSwitch` of
+ * `GET /v1/me`, refreshed here), always on stage. Choosing restarts the app in the other environment.
+ */
+@Composable
+private fun EnvironmentSection(account: AppSettings) {
+    val container = LocalContext.current.container
+    val environments = container.environments
+    var allowed by remember { mutableStateOf(environments.switchAllowed) }
+    var confirm by remember { mutableStateOf<AppEnvironment?>(null) }
+    LaunchedEffect(account.token, account.needsLogin) {
+        if (environments.current == AppEnvironment.PROD && !account.needsLogin) {
+            container.backend()?.me()?.valueOrNull()?.let {
+                environments.switchAllowed = it.environmentSwitch
+                allowed = environments.switchAllowed
+            }
+        }
+    }
+    if (!allowed) return
+    confirm?.let { target ->
+        AlertDialog(
+            onDismissRequest = { confirm = null },
+            text = { Text(stringResource(if (target == AppEnvironment.STAGE) R.string.env_confirm_stage else R.string.env_confirm_prod)) },
+            confirmButton = {
+                TextButton(onClick = { environments.switchTo(target) }) { Text(stringResource(R.string.env_switch)) }
+            },
+            dismissButton = { TextButton(onClick = { confirm = null }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
+    HorizontalDivider()
+    Text(stringResource(R.string.env_title), style = MaterialTheme.typography.titleMedium)
+    Text(stringResource(R.string.env_desc), style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant)
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        AppEnvironment.entries.forEachIndexed { i, env ->
+            SegmentedButton(
+                selected = environments.current == env,
+                onClick = { if (env != environments.current) confirm = env },
+                shape = SegmentedButtonDefaults.itemShape(i, AppEnvironment.entries.size),
+            ) { Text(stringResource(env.label)) }
+        }
+    }
+}
+
+val AppEnvironment.label get() = when (this) {
+    AppEnvironment.PROD -> R.string.env_prod
+    AppEnvironment.STAGE -> R.string.env_stage
 }
 
 @Composable

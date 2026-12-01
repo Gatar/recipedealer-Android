@@ -372,6 +372,8 @@ data class Me(
     val deviceId: String,
     val deviceName: String,
     val household: HouseholdView,
+    /** The app may offer its production / stage switch (default household; older backends omit it). */
+    val environmentSwitch: Boolean = false,
 ) {
     val isOwner get() = role == Roles.OWNER
     /** An owner from before e-mail addresses: owner actions wait until it sets one. */

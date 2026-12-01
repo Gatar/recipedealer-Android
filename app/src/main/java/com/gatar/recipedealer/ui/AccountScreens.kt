@@ -21,6 +21,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.PlainTooltip
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -57,6 +58,7 @@ import com.gatar.recipedealer.api.PasswordChange
 import com.gatar.recipedealer.api.valueOrNull
 import com.gatar.recipedealer.container
 import com.gatar.recipedealer.inbox.Inbox
+import com.gatar.recipedealer.settings.AppEnvironment
 import com.gatar.recipedealer.settings.AppSettings
 import kotlinx.coroutines.launch
 
@@ -70,8 +72,9 @@ private enum class LoginMode(val label: Int, val hint: Int) {
 /**
  * Login with user name and password (`POST /v1/auth/login`) or — below "LUB" on the same tab — with a single-use
  * login code from an owner (`POST /v1/auth/login-code`: only the code; user, 2026-11-26), a new household
- * (`POST /v1/auth/households`) or joining one with an invitation code (`POST /v1/auth/join`). The server address is
- * fixed ([AppSettings.SERVER_URL]). Success stores the token and goes back. Back without logging in = offline use.
+ * (`POST /v1/auth/households`) or joining one with an invitation code (`POST /v1/auth/join`). The server is the
+ * chosen environment's ([AppSettings.baseUrl]); on stage the screen offers the way back to production. Success
+ * stores the token and goes back. Back without logging in = offline use.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -103,7 +106,7 @@ fun LoginScreen(onBack: () -> Unit, onDone: () -> Unit) {
         error = null
         codeError = null
         scope.launch {
-            val client = BackendClient(AppSettings.SERVER_URL, token = null)
+            val client = BackendClient(container.settings.current.baseUrl, token = null)
             val r = when (mode) {
                 LoginMode.LOGIN -> client.login(LoginRequest(user.trim(), password, device.trim()))
                 LoginMode.NEW_HOUSEHOLD -> client.createHousehold(
@@ -128,10 +131,10 @@ fun LoginScreen(onBack: () -> Unit, onDone: () -> Unit) {
         codeError = null
         scope.launch {
             val name = device.trim().ifEmpty { container.defaultDeviceName() }
-            val r = BackendClient(AppSettings.SERVER_URL, token = null).loginWithCode(CodeLoginRequest(loginCode.trim(), name))
+            val r = BackendClient(container.settings.current.baseUrl, token = null).loginWithCode(CodeLoginRequest(loginCode.trim(), name))
             if (r is ApiResult.Ok) {
                 // the server may have numbered the name ("Pixel 9 (2)"): store the one it uses
-                val actual = BackendClient(AppSettings.SERVER_URL, r.value.token).me().valueOrNull()?.deviceName ?: name
+                val actual = BackendClient(container.settings.current.baseUrl, r.value.token).me().valueOrNull()?.deviceName ?: name
                 container.signIn(actual, r.value)
                 busy = false
                 Toast.makeText(context, context.getString(R.string.login_ok, r.value.userName), Toast.LENGTH_SHORT).show()
@@ -157,6 +160,14 @@ fun LoginScreen(onBack: () -> Unit, onDone: () -> Unit) {
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            // stage has its own accounts: the way back must not depend on a stage login
+            if (container.environment == AppEnvironment.STAGE) {
+                Text(stringResource(R.string.env_login_stage), style = MaterialTheme.typography.bodyMedium)
+                OutlinedButton(onClick = { container.environments.switchTo(AppEnvironment.PROD) }, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.env_back_to_prod))
+                }
+                HorizontalDivider()
+            }
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                 LoginMode.entries.forEachIndexed { i, m ->
                     SegmentedButton(

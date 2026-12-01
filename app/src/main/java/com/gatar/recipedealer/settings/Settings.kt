@@ -11,8 +11,10 @@ import java.util.Locale
 enum class ColorTheme { SYSTEM, LIGHT, DARK, KITCHEN }
 
 data class AppSettings(
-    /** Backend base URL; always [SERVER_URL] in the app (blank → local sender, only in tests). */
+    /** Backend base URL: the chosen environment's server (blank → local sender, only in tests). */
     val baseUrl: String = "",
+    /** Production or stage ([AppEnvironment]); fixed for the process, switching restarts the app. */
+    val environment: AppEnvironment = AppEnvironment.PROD,
     /** Device token from login / registration (or an admin enrollment); blank → no Authorization header. Not shown. */
     val token: String = "",
     /** The logged-in user as the server spells it; blank for a token from an admin enrollment. */
@@ -55,7 +57,7 @@ data class AppSettings(
     val needsLogin get() = token.isBlank() || authRejected
 
     companion object {
-        /** The server, fixed per release (a debug build may name a development server, see `app/build.gradle.kts`). */
+        /** The production server, fixed per release (stage: [AppEnvironment.STAGE]; see `app/build.gradle.kts`). */
         const val SERVER_URL = BuildConfig.SERVER_URL
 
         /** The household of every user from before households (backend V19). */
@@ -69,9 +71,14 @@ data class AppSettings(
     }
 }
 
-/** Plain SharedPreferences (excluded from backups: allowBackup=false). */
-class SettingsRepository(context: Context) {
+/**
+ * Plain SharedPreferences (excluded from backups: allowBackup=false). Device settings stay in `settings`; the login
+ * (token, user, device name, household, rejection) is kept per environment ([AppEnvironment.sessionPrefs]), so
+ * production's login is untouched while stage is in use.
+ */
+class SettingsRepository(context: Context, private val environment: AppEnvironment = AppEnvironment.PROD) {
     private val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
+    private val session = context.getSharedPreferences(environment.sessionPrefs, Context.MODE_PRIVATE)
     private val _settings = MutableStateFlow(read())
     val settings: StateFlow<AppSettings> = _settings.asStateFlow()
     val current get() = _settings.value
@@ -79,12 +86,14 @@ class SettingsRepository(context: Context) {
     @Synchronized
     fun update(change: (AppSettings) -> AppSettings) {
         val s = change(current)
-        prefs.edit()
+        session.edit()
             .putString(TOKEN, s.token.trim())
             .putString(USER_NAME, s.userName)
             .putString(DEVICE_NAME, s.deviceName.trim())
             .putString(HOUSEHOLD_ID, s.householdId)
             .putBoolean(AUTH_REJECTED, s.authRejected)
+            .commit()
+        prefs.edit()
             .putBoolean(BACKGROUND, s.backgroundMode)
             .putBoolean(AUTO_SEND, s.autoSend)
             .putBoolean(TABLET_VIEW, s.tabletView)
@@ -98,12 +107,13 @@ class SettingsRepository(context: Context) {
 
     private fun read() = AppSettings(
         // not a setting any more (user, 2026-11-25): the stored `baseUrl` of older versions is ignored
-        baseUrl = AppSettings.SERVER_URL,
-        token = prefs.getString(TOKEN, "").orEmpty(),
-        userName = prefs.getString(USER_NAME, "").orEmpty(),
-        deviceName = prefs.getString(DEVICE_NAME, "").orEmpty(),
-        householdId = prefs.getString(HOUSEHOLD_ID, "").orEmpty(),
-        authRejected = prefs.getBoolean(AUTH_REJECTED, false),
+        baseUrl = environment.url,
+        environment = environment,
+        token = session.getString(TOKEN, "").orEmpty(),
+        userName = session.getString(USER_NAME, "").orEmpty(),
+        deviceName = session.getString(DEVICE_NAME, "").orEmpty(),
+        householdId = session.getString(HOUSEHOLD_ID, "").orEmpty(),
+        authRejected = session.getBoolean(AUTH_REJECTED, false),
         backgroundMode = prefs.getBoolean(BACKGROUND, true),
         autoSend = prefs.getBoolean(AUTO_SEND, false),
         tabletView = prefs.getBoolean(TABLET_VIEW, false),

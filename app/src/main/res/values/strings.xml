@@ -356,4 +356,15 @@
     <string name="api_capture_id_taken">Serwer ma już udostępnienie o tym identyfikatorze z innego domu.</string>
     <string name="reason_recipe_limit_reached">Nowy przepis czeka: dom osiągnął limit przepisów. Usuń jakiś przepis i wybierz ponownie „Nowy przepis”, albo zaktualizuj istniejący.</string>
     <string name="reason_llm_budget_exceeded">Dom wykorzystał miesięczny limit odczytu AI (Claude), a bez AI nie udało się odczytać przepisu.</string>
+    <!-- environment switch (production / stage), only for the default household -->
+    <string name="env_title">Serwer</string>
+    <string name="env_desc">Stage to serwer testowy z osobnymi kontami, przepisami i udostępnieniami. Przełączenie uruchamia aplikację ponownie.</string>
+    <string name="env_prod">Produkcja</string>
+    <string name="env_stage">Stage</string>
+    <string name="env_switch">Przełącz</string>
+    <string name="env_confirm_stage">Przełączyć na serwer testowy (stage)? Przepisy i udostępnienia z produkcji zostaną w telefonie i wrócą po przełączeniu z powrotem.</string>
+    <string name="env_confirm_prod">Wrócić na produkcję? Niewysłane udostępnienia ze stage poczekają do następnego przełączenia na stage.</string>
+    <string name="env_banner">STAGE</string>
+    <string name="env_login_stage">Jesteś na serwerze testowym (stage), który ma osobne konta.</string>
+    <string name="env_back_to_prod">Wróć na produkcję</string>
 </resources>
