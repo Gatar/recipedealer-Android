@@ -32,6 +32,15 @@ History moved out of `CLAUDE.md` (2026-11-30). New releases are added here (`rel
   emulator against production: all four platforms sent by themselves, Haiku made recipes (IG 22 / 7, FB Polish
   transcript 6 / 6, TikTok 6 / 3, YT 6 / 4), test data deleted. The release APK itself is not installed anywhere yet; the 1.2.0 debug build is on the tablet
   (2026-12-01, installed over 1.1.1-debug).
+- 1.2.1 (versionCode 10, 2026-12-01): 1.2.0 + translation of new recipes on by default (new installs; saved
+  settings keep their value), Instagram captions with an en dash in `og:title`, the reason why a capture holds no
+  recipe (backend prompt p6, `noRecipeReason` / `noRecipeLink`: Polish text in the detail screens, the inbox row,
+  the notification and the re-read text; "Odczytaj przepis z linku" / "Otwórz link" buttons), AI-chat shares read as
+  a conversation with roles (`User:` / `Assistant:`; more than one question → sent at once, the server picks the
+  final version). Needs backend 538fc19 (older backend: no reason text). Verified with the debug build on the
+  emulator against production: ChatGPT rosół chat (4 + 4 turns; Haiku kept the dried mushrooms asked for later),
+  Instagram advert reel (`incomplete` reason in the detail screen and the inbox row, no link buttons); test captures
+  deleted. The release APK itself is not installed anywhere yet.
 
 ## Milestones
 
