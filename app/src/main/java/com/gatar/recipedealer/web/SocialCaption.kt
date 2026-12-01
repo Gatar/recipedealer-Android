@@ -13,7 +13,7 @@ object SocialCaption {
     private const val MAX_TITLE = 80
 
     private val IG_TITLE = Regex("""^.{1,120}? on Instagram: ["“](.*)["”]\s*\.?$""", RegexOption.DOT_MATCHES_ALL)
-    private val IG_DESCRIPTION = Regex("""^[\d.,\s]+[KkMm]? likes?, [\d.,\s]+[KkMm]? comments? - .{1,120}? on [^:\n]{1,40}: ["“](.*)["”]\s*\.?$""",
+    private val IG_DESCRIPTION = Regex("""^[\d.,\s]+[KkMm]? likes?, [\d.,\s]+[KkMm]? comments? - .{1,120}? (?:on|[–-]) [^:\n]{1,40}: ["“](.*)["”]\s*\.?$""",
         RegexOption.DOT_MATCHES_ALL)
     private val FB_COUNTS = Regex("""^[\d.,\s]+[KkMm]? (views|wyświetle\w*)\s*·\s*[\d.,\s]+[KkMm]? (reactions|reakcj\w*)\s*\|\s*""")
     private val FB_SUFFIX = Regex("""\s*\|\s*[^|\n]{1,100}\s*\|\s*Facebook\s*$""")

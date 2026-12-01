@@ -28,6 +28,8 @@ class SocialCaptionTest {
     @Test fun instagramDescriptionWrapping() {
         assertEquals(caption, SocialCaption.clean("1M likes, 20K comments - janecook on October 9, 2025: \"$caption\". "))
         assertEquals(caption, SocialCaption.clean("3,605 likes, 13 comments - janecook on November 19, 2026: \"$caption\""))
+        // phones (2026-12-01): an en dash instead of "on"
+        assertEquals(caption, SocialCaption.clean("1,060 likes, 20 comments - sprytne.patenty – January 22, 2026: \"$caption\""))
     }
 
     @Test fun facebookWrapping() {

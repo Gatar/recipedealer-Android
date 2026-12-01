@@ -38,7 +38,7 @@ data class AppSettings(
     val listColumns: Int = 0,
     val colorTheme: ColorTheme = ColorTheme.SYSTEM,
     /** Uploads ask the server to translate a new recipe into the device language (header `Translate-To`). */
-    val translateNew: Boolean = false,
+    val translateNew: Boolean = true,
 ) {
     val hasBackend get() = baseUrl.isNotBlank()
 
@@ -110,7 +110,7 @@ class SettingsRepository(context: Context) {
         tagColumn = prefs.getBoolean(TAG_COLUMN, true),
         listColumns = prefs.getInt(LIST_COLUMNS, 0),
         colorTheme = ColorTheme.entries.firstOrNull { it.name == prefs.getString(COLOR_THEME, null) } ?: ColorTheme.SYSTEM,
-        translateNew = prefs.getBoolean(TRANSLATE_NEW, false),
+        translateNew = prefs.getBoolean(TRANSLATE_NEW, true),
     )
 
     private companion object {

@@ -61,7 +61,8 @@ arrives later comes again in the sync feed.
 
 ## Translation of new recipes (backend 2026-11-03, `docs/api.md` "Translation of new recipes")
 - Setting `translateNew` (Settings: "Tłumacz nowe przepisy na język urządzenia (<język>)", the language name from
-  `Locale.getDefault()` in itself; default off). On: every upload carries header `Translate-To: <Locale language>`
+  `Locale.getDefault()` in itself; default on since 1.2.1, user 2026-12-01: a device that already saved its settings
+  keeps its stored value). On: every upload carries header `Translate-To: <Locale language>`
   (`AppSettings.translateTo` → `HttpCaptureSender`), read at upload time. Older backends ignore the header.
 - The server translates a new recipe whose `language` differs into a new machine revision (original in "Historia"),
   then tags it; the capture stays `processing` meanwhile, so the existing wait-for-`done` sync covers it. Only fixed
