@@ -12,6 +12,7 @@ class AiChatTest {
         assertTrue(AiChat.isChat("https://chatgpt.com/share/6b0eaf19-eb94"))
         assertTrue(AiChat.isChat("https://gemini.google.com/share/abc"))
         assertTrue(AiChat.isChat("https://g.co/gemini/share/abc"))
+        assertTrue(AiChat.isChat("https://share.gemini.google/4LalFFu4sWEX"))
         assertTrue(AiChat.isChat("https://claude.ai/share/abc"))
         assertTrue(AiChat.isChat("https://www.perplexity.ai/search/abc"))
         assertFalse(AiChat.isChat("https://www.kwestiasmaku.com/przepis/x"))

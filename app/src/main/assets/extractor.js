@@ -447,6 +447,20 @@
     dropChecklistChrome(doc);
     return doc;
   }
+  // Pages with Trusted Types (Gemini, YouTube) reject HTML strings in innerHTML / DOMParser, which Readability and
+  // the parse of its result need. A default policy (allowed by those pages' CSP, checked on Gemini 2026-12-01) lets
+  // plain strings through again; it only affects this WebView, which never runs the page for the user.
+  function allowHtmlStrings(errors) {
+    try {
+      document.createElement('div').innerHTML = '';
+      return;
+    } catch (e) { /* enforced */ }
+    try {
+      window.trustedTypes.createPolicy('default', { createHTML: function (s) { return s; } });
+    } catch (e) {
+      errors.push('trustedTypes: ' + e.message);
+    }
+  }
   function extractHeuristic(errors, timings) {
     // ingredients / instructions: [{name, items}]; notes: flat strings; servings: the matched line or null.
     var out = { articleTitle: null, recipeHeading: null, usedBodyFallback: false, servings: null, ingredients: [],
@@ -454,7 +468,10 @@
     var article = null;
     var t0 = Date.now();
     try {
-      if (!fromText) article = new Readability(cleanedClone()).parse();
+      if (!fromText) {
+        allowHtmlStrings(errors);
+        article = new Readability(cleanedClone()).parse();
+      }
     } catch (e) {
       errors.push('readability: ' + e.message);
     }

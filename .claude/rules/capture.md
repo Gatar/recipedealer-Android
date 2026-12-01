@@ -29,8 +29,10 @@ comes from the content (`LanguageGuess`), page `lang` only breaks ties. `complet
 that gave ingredients or steps. `BrowserActivity` is the visible WebView (failure notification, background mode off).
 
 Web gotchas:
-- Pages with Trusted Types (Gemini) reject `innerHTML` and `DOMParser` – the extractor reports a readability error
-  and scans the live body; that error in `diagnostics.errors` is expected.
+- Pages with Trusted Types (Gemini, YouTube) reject `innerHTML` and `DOMParser`: the extractor creates a `default`
+  policy that passes strings through (`allowHtmlStrings`, 2026-12-01) before Readability. Before that Readability
+  failed, `readableText` was empty and the body scan glued Gemini's draft answers into one recipe. If the policy is
+  refused (`trustedTypes:` in `diagnostics.errors`), it still falls back to the live body.
 - Loading the same Gemini share link many times in a row gets throttled (answer stops rendering) – not a bug.
 - `WebView.enableSlowWholeDocumentDraw()` is called in `RecipeDealerApp.onCreate` (must precede any WebView).
 - Instagram / Facebook reel pages send a mobile WebView on to `instagram://…` / `fb://…`; followed, the capture was

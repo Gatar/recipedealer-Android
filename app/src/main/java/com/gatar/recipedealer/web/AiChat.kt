@@ -17,7 +17,8 @@ object AiChat {
     data class Turn(val role: String, val text: String)
 
     // same hosts as the backend's LlmInputBuilder.sourceKind
-    private val HOSTS = listOf("chatgpt.com", "chat.openai.com", "gemini.google.com", "claude.ai", "perplexity.ai",
+    // share.gemini.google: Gemini's share links (they redirect to gemini.google.com/share/…)
+    private val HOSTS = listOf("chatgpt.com", "chat.openai.com", "gemini.google.com", "share.gemini.google", "claude.ai", "perplexity.ai",
         "copilot.microsoft.com", "grok.com", "chat.deepseek.com", "chat.mistral.ai")
 
     fun isChat(url: String?): Boolean {
@@ -56,8 +57,10 @@ object AiChat {
     /**
      * Turns in document order with `innerText` (keeps line breaks). Buttons of the answers (suggested follow-ups, copy /
      * share) and menus are left out; on the mobile layout the question itself is a button. Off-screen `innerText` can
-     * be empty (no layout): then the tree is walked with line breaks around block elements. ChatGPT share pages: `li[data-message-role]` (checked 2026-12-01); the other selectors
-     * (ChatGPT app, Claude, Gemini) are the sites' known markup, not checked on live share pages.
+     * be empty (no layout): then the tree is walked with line breaks around block elements. Screen-reader-only labels
+     * are left out (Gemini puts "You said …" before every question). Checked on live share pages (2026-12-01):
+     * ChatGPT `li[data-message-role]`; Gemini `user-query` / `message-content` (no `model-response` there). The
+     * other selectors (ChatGPT app, Claude, Gemini app) are the sites' known markup, not checked.
      */
     private val SCRIPT = """
 (function () {
@@ -65,7 +68,7 @@ object AiChat {
     ['[data-message-role="user"],[data-message-author-role="user"]', 'user'],
     ['[data-message-role="assistant"],[data-message-author-role="assistant"]', 'assistant'],
     ['[data-testid="user-message"],user-query', 'user'],
-    ['.font-claude-response,.font-claude-message,model-response', 'assistant']
+    ['.font-claude-response,.font-claude-message,model-response,message-content', 'assistant']
   ];
   var found = [];
   sel.forEach(function (s) {
@@ -80,12 +83,13 @@ object AiChat {
   });
   var SKIP = /^(SCRIPT|STYLE|SVG|NOSCRIPT)$/i;
   var NOISE = /^(group|status|menu|menuitem)$/;
+  var HIDDEN = '.cdk-visually-hidden,.sr-only,.visually-hidden';
   var BLOCK = /^(P|DIV|LI|UL|OL|H[1-6]|PRE|BLOCKQUOTE|TR|TABLE|SECTION|ARTICLE|HR)$/i;
   // without layout (off-screen WebView) innerText can be empty: walk the tree, a line break around block elements
   function walk(node, parts, skipButtons, root) {
     if (node.nodeType === 3) { parts.push(node.nodeValue); return; }
     if (node.nodeType !== 1 || SKIP.test(node.tagName)) return;
-    if (NOISE.test(node.getAttribute('role') || '')) return;
+    if (NOISE.test(node.getAttribute('role') || '') || node.matches(HIDDEN)) return;
     if (skipButtons && node.tagName === 'BUTTON') return;
     if (node.tagName === 'BR') { parts.push('\n'); return; }
     var block = BLOCK.test(node.tagName);
@@ -102,7 +106,7 @@ object AiChat {
   var out = found.map(function (f) {
     // the answer's buttons are suggested follow-ups, copy / share; the mobile layout puts the question in a button
     var skipButtons = f.role === 'assistant';
-    var noise = '[role=group],[role=status],[role=menu]' + (skipButtons ? ',button' : '');
+    var noise = '[role=group],[role=status],[role=menu],' + HIDDEN + (skipButtons ? ',button' : '');
     var hidden = Array.prototype.slice.call(f.el.querySelectorAll(noise));
     var before = hidden.map(function (h) { return h.style.display; });
     hidden.forEach(function (h) { h.style.display = 'none'; });
