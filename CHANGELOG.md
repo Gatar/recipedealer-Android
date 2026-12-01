@@ -42,6 +42,15 @@ History moved out of `CLAUDE.md` (2026-11-30). New releases are added here (`rel
   Instagram advert reel (`incomplete` reason in the detail screen and the inbox row, no link buttons); test captures
   deleted. The release APK itself is not installed anywhere yet; the 1.2.1 debug build is on the tablet
   (2026-12-01, installed over 1.2.0-debug).
+- 1.3.0 (versionCode 11, 2026-12-01): 1.2.1 + production / stage switch (Settings → Ogólne → "Serwer", only for
+  the default household: `environmentSwitch` of `GET /v1/me`; separate login, captures and cache per environment,
+  orange "STAGE" strip), Gemini shares (`share.gemini.google` links read as an AI chat, turns from `user-query` /
+  `message-content` without the screen-reader labels; a default Trusted Types policy before Readability, which
+  failed on Gemini and YouTube). Needs backend 6a7f300 for the switch (older backend: switch hidden); backend
+  11199a6 (prompt p7) gives the chat's later changes ("no coconut milk"). Verified with the debug build on the
+  emulator: switch to stage and back, Gemini curry share on stage (3 + 3 turns, no errors, server candidate with
+  chickpeas). JVM tests 173 green. The release APK itself is not installed anywhere yet; the 1.3.0 debug build is on
+  the tablet (2026-12-01, installed over 1.2.1-debug, production).
 
 ## Milestones
 
