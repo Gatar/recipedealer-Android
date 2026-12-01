@@ -64,6 +64,30 @@ class BackendClientTest {
         assertTrue(r is ApiResult.Failed && r.code == 404 && r.error != ApiErrors.NOT_FOUND)
     }
 
+    @Test fun transcribeSendsTheAudioPartAndReturnsTheText() = runTest {
+        respond(200, """{"text":"Dwie szklanki mąki.","language":null,"audioSeconds":25.8}""")
+        val t = client().transcribe(byteArrayOf(1, 2, 3), "audio/mp4").valueOrNull()!!
+        server.takeRequest().apply {
+            assertCall("POST", "/api/v1/transcriptions")
+            val body = this.body.readUtf8()
+            assertTrue(body.contains("name=\"audio\"; filename=\"audio.m4a\""))
+            assertTrue(body.contains("Content-Type: audio/mp4"))
+        }
+        assertEquals("Dwie szklanki mąki.", t.text)
+        assertEquals(25.8, t.audioSeconds!!, 0.001)
+    }
+
+    @Test fun transcribeFailures() = runTest {
+        respond(404, """{"error":"no_route"}""")
+        val missing = client().transcribe(byteArrayOf(1), "audio/mp4")
+        assertTrue(missing is ApiResult.Failed && missing.code == 404 && missing.error != ApiErrors.NOT_FOUND)
+        respond(429, """{"error":"llm_budget_exceeded","details":["the household's monthly AI budget is used up"]}""")
+        val budget = client().transcribe(byteArrayOf(1), "audio/mp4")
+        assertTrue(budget is ApiResult.Failed && budget.error == "llm_budget_exceeded")
+        respond(503, """{"error":"transcription_unavailable"}""")
+        assertTrue(client().transcribe(byteArrayOf(1), "audio/mp4") is ApiResult.Retry)
+    }
+
     // --- captures ---
 
     @Test fun captureViewNeedsDecisionFull() = runTest {

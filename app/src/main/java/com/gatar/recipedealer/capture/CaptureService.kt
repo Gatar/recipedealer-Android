@@ -36,8 +36,7 @@ class CaptureService : LifecycleService() {
         running[job.id] = lifecycleScope.launch {
             try {
                 val entry = processor.run(job)
-                ResultNotifier.notify(this@CaptureService, entry)
-                if (container.settings.current.autoSend) container.send(entry.id)
+                ResultNotifier.finish(this@CaptureService, entry, container.settings.current.autoSend, container::send)
             } finally {
                 running.remove(job.id)
                 if (running.isEmpty()) stopSelf() else updateProgress()
@@ -88,8 +87,7 @@ class CaptureService : LifecycleService() {
                 val job = c.processor.loadJob(captureId) ?: return
                 c.appScope.launch(Dispatchers.Main) {
                     val entry = c.processor.run(job)
-                    ResultNotifier.notify(context.applicationContext, entry)
-                    if (c.settings.current.autoSend) c.send(entry.id)
+                    ResultNotifier.finish(context.applicationContext, entry, c.settings.current.autoSend, c::send)
                 }
             }
         }

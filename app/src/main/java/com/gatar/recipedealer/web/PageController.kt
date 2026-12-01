@@ -7,6 +7,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.view.View
 import android.webkit.JavascriptInterface
+import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import com.gatar.recipedealer.model.CaptureJson
@@ -17,6 +18,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlin.coroutines.resume
@@ -62,6 +64,25 @@ class PageController(val webView: WebView, private val scripts: ExtractorScripts
             override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
                 extraClient?.onPageStarted(view, url, favicon)
             }
+
+            /**
+             * Instagram and Facebook send a mobile WebView on to their app (`instagram://…`, `fb://…`); followed, it
+             * ends on "Webpage not available" (ERR_UNKNOWN_URL_SCHEME) and that error page became the capture. Stay
+             * on the web page instead.
+             */
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
+                !isWebNavigation(request.url.toString())
+        }
+    }
+
+    companion object {
+        private val WEB_SCHEMES = setOf("http", "https", "about", "data", "blob", "javascript")
+
+        /** True for URLs a WebView can show; app deep links and `intent:` URLs are not. */
+        fun isWebNavigation(url: String): Boolean {
+            val colon = url.indexOf(':')
+            if (colon <= 0) return true
+            return url.substring(0, colon).lowercase() in WEB_SCHEMES
         }
     }
 
@@ -94,6 +115,17 @@ class PageController(val webView: WebView, private val scripts: ExtractorScripts
     suspend fun runExtractor(): JsonObject? {
         inject()
         return parseResult(eval("JSON.stringify(window.RecipeExtractor.run())"))
+    }
+
+    /** `<title>`, `og:title`, `og:description`, `description` of the current page (a social post's caption). */
+    suspend fun metaTexts(): List<String> {
+        val raw = eval("""JSON.stringify([document.title].concat(Array.prototype.map.call(
+            document.querySelectorAll('meta[property="og:title"],meta[property="og:description"],meta[name="description"]'),
+            function (m) { return m.getAttribute('content') || ''; })))""")
+        return runCatching {
+            val inner = CaptureJson.parseToJsonElement(raw ?: return emptyList()).jsonPrimitive.contentOrNull ?: return emptyList()
+            CaptureJson.parseToJsonElement(inner).jsonArray.mapNotNull { it.jsonPrimitive.contentOrNull }
+        }.getOrDefault(emptyList())
     }
 
     /** Text share / OCR text: `loadText` replaces the current page's body, then `run()`. */

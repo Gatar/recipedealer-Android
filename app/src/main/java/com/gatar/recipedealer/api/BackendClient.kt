@@ -21,6 +21,7 @@ import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import java.io.IOException
+import java.util.concurrent.TimeUnit
 
 /** Outcome of one backend call. */
 sealed interface ApiResult<out T> {
@@ -257,6 +258,15 @@ class BackendClient(
         call(request(url("/v1/blobs")).post(MultipartBody.Builder().setType(MultipartBody.FORM)
             .addFormDataPart("image", "photo.jpg", jpeg.toRequestBody(JPEG)).build()), UploadedPhoto.serializer())
 
+    /**
+     * Speech-to-text of a reel's audio (`POST /v1/transcriptions`, Mistral on the server, up to 90 s there); the text
+     * goes into the capture's `raw.text`. An older server answers 404 ([com.gatar.recipedealer.ui.isMissingRoute]).
+     */
+    suspend fun transcribe(audio: ByteArray, mediaType: String): ApiResult<Transcript> =
+        call(request(url("/v1/transcriptions")).post(MultipartBody.Builder().setType(MultipartBody.FORM)
+            .addFormDataPart("audio", "audio.m4a", audio.toRequestBody(mediaType.toMediaType())).build()),
+            Transcript.serializer(), slowClient)
+
     // --- tags ---
 
     suspend fun tags() = call(get(url("/v1/tags")), TagCatalog.serializer())
@@ -327,12 +337,16 @@ class BackendClient(
 
     private fun <T> encode(serializer: KSerializer<T>, value: T) = ApiJson.encodeToString(serializer, value)
 
-    private suspend fun <T> call(b: Request.Builder, serializer: KSerializer<T>): ApiResult<T> =
-        execute(b) { r -> ApiJson.decodeFromString(serializer, r.body!!.string()) }
+    /** Calls that wait for a slow server-side step (transcription). */
+    private val slowClient by lazy { client.newBuilder().readTimeout(150, TimeUnit.SECONDS).build() }
 
-    private suspend fun <T> execute(b: Request.Builder, parse: (Response) -> T): ApiResult<T> = withContext(Dispatchers.IO) {
+    private suspend fun <T> call(b: Request.Builder, serializer: KSerializer<T>, via: OkHttpClient = client): ApiResult<T> =
+        execute(b, via) { r -> ApiJson.decodeFromString(serializer, r.body!!.string()) }
+
+    private suspend fun <T> execute(b: Request.Builder, via: OkHttpClient = client, parse: (Response) -> T): ApiResult<T> =
+        withContext(Dispatchers.IO) {
         try {
-            client.newCall(b.build()).execute().use { r ->
+            via.newCall(b.build()).execute().use { r ->
                 when (r.code) {
                     in 200..299 -> ApiResult.Ok(parse(r), r.code, r.header("ETag"))
                     304 -> ApiResult.NotModified

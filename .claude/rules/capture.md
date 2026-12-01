@@ -33,6 +33,38 @@ Web gotchas:
   and scans the live body; that error in `diagnostics.errors` is expected.
 - Loading the same Gemini share link many times in a row gets throttled (answer stops rendering) – not a bug.
 - `WebView.enableSlowWholeDocumentDraw()` is called in `RecipeDealerApp.onCreate` (must precede any WebView).
+- Instagram / Facebook reel pages send a mobile WebView on to `instagram://…` / `fb://…`; followed, the capture was
+  the "Webpage not available" error page. `PageController.isWebNavigation` keeps the WebView on http(s) (2026-11-30).
+  The page holds the full caption only in `og:title` / `<title>` (FB cuts `og:description` at ~200 chars); the body is
+  an "open in app" interstitial (IG) or a cookie dialog over a black player (FB). So for these hosts
+  (`SocialCaption`, before the OCR fallback, which is then skipped) the longest cleaned caption goes to `raw.text`
+  (the backend's LLM reads it as "Text shared to the app") and, without list markers, through `loadText` + `run()`;
+  the title is the caption's first line, provenance `heuristic`. A WEB capture with `raw.text` counts as usable
+  (`ResultNotifier`: "Zapisałem opis posta…" instead of the failure). Captions without headings (many Polish ones)
+  give no ingredients / steps on the phone; the backend structures them. Do not tune the heuristic to captions.
+- Social videos (2026-12-01, `SocialMedia`, `SocialPage`, `SocialAudio`): Instagram, Facebook, TikTok, YouTube
+  (Shorts, videos, youtu.be). No late-content retries for them. `SocialPage` runs a script in the loaded page and polls
+  `window.__rdSocial`. What is said in the video joins the caption in `raw.text` under "Spoken in the video
+  (automatic transcript):" (`SocialMedia.rawText`). Only a caption without a transcript goes through the
+  heuristic: with a transcript ingredients and steps stay empty, so the server's heuristic step fails and Haiku reads
+  caption and transcript together (user, 2026-12-01; the server's heuristic also needs ≥ 2 ingredients and steps).
+  - Instagram is loaded with `?l=1` (`SocialMedia.loadUrl`): the plain reel page is an "open in the app" screen
+    without player data (its player data also loads by script, a `fetch` of the HTML does not have it); `?l=1` has
+    the full caption in `og:title` and a DASH manifest with an audio-only track. The capture keeps the address
+    without `l=1` (`withoutLoadParam`).
+  - Facebook: `<video src>` (progressive MP4, ~8 MB for 34 s). TikTok: ASR subtitles (WebVTT) from the page JSON,
+    fetched in the page; the caption from `itemStruct.desc`. YouTube: no stream URLs (SABR); auto-captions need
+    the player's token, so the script switches captions on, takes the `/api/timedtext` URL the player requested
+    (`performance` entries) and fetches it as `fmt=json3`; title from `videoDetails.title` (descriptions often
+    start with a link).
+  - Without subtitles: `SocialAudio` downloads the audio / video with the WebView's cookies and UA (≤ 40 MB), keeps
+    only the AAC track (`MediaExtractor` → `MediaMuxer`, no re-encoding) and `Transcriber` sends it to
+    `POST /v1/transcriptions` (Mistral on the server). Failures (old server 404, 503, offline) only leave a note in
+    `diagnostics.notes` (`transcription: …`); the caption alone still makes the capture.
+  - A social-video capture without ingredients and steps but with `raw.text` is sent at once even with
+    "Wysyłaj automatycznie" off (`ResultNotifier.sendsItself`, user 2026-12-01): only the server can read it, so
+    there is nothing to check in the preview first. Notification "Wysłane – przepis z filmu odczyta serwer.",
+    no send action.
 - Page `lang` is not the content language (AI-chat share pages say `en` for Polish answers).
 - Chrome's link share (`text/plain`, URL in EXTRA_TEXT) carries a ~126×126 page-preview PNG in **ClipData** (no
   EXTRA_STREAM). It must not count as a shared file (it turned link shares into 0 % IMAGE captures):

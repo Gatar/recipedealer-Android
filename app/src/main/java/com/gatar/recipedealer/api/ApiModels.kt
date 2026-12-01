@@ -52,6 +52,10 @@ data class RecipeRef(val recipeId: String, val title: String? = null)
 @Serializable
 data class UploadedPhoto(val blob: String, val ref: String, val width: Int = 0, val height: Int = 0, val sizeBytes: Long = 0)
 
+/** `POST /v1/transcriptions`: speech-to-text of a social video's audio. */
+@Serializable
+data class Transcript(val text: String = "", val language: String? = null, val audioSeconds: Double? = null)
+
 /** One recipe extracted from a capture, waiting for the user's NEW / UPDATE decision. */
 @Serializable
 data class ExtractedCandidate(

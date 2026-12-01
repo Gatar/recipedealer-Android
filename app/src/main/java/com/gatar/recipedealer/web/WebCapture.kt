@@ -5,6 +5,7 @@ import android.view.View
 import android.webkit.WebView
 import com.gatar.recipedealer.capture.CaptureJob
 import com.gatar.recipedealer.capture.Extraction
+import com.gatar.recipedealer.capture.LanguageGuess
 import com.gatar.recipedealer.capture.SourceExtractor
 import com.gatar.recipedealer.model.Group
 import com.gatar.recipedealer.model.OcrRaw
@@ -40,7 +41,12 @@ object WebFailure {
  * Runs the whole web algorithm on one [PageController]: stabilize → extract → Cloudflare wait → consent check →
  * late-content retries → OCR fallback. Used by the background service (off-screen WebView).
  */
-class WebCaptureRunner(private val page: PageController, private val ocr: OcrEngine) {
+class WebCaptureRunner(
+    private val page: PageController,
+    private val ocr: OcrEngine,
+    private val transcriber: Transcriber? = null,
+    private val workDir: java.io.File? = null,
+) {
     suspend fun capture(url: String): Extraction = withContext(Dispatchers.Main) {
         val timings = linkedMapOf<String, Long>()
         val notes = mutableListOf<String>()
@@ -48,7 +54,8 @@ class WebCaptureRunner(private val page: PageController, private val ocr: OcrEng
         val t0 = System.currentTimeMillis()
         fun elapsed() = System.currentTimeMillis() - t0
 
-        page.load(url)
+        val social = SocialMedia.platform(url)
+        page.load(SocialMedia.loadUrl(url))
         val stabilized = page.awaitStable(WebTiming.STABILIZE_TIMEOUT_MS)
         timings["stabilize"] = elapsed()
         notes += "trigger=" + if (stabilized) "stable" else "timeout"
@@ -77,7 +84,8 @@ class WebCaptureRunner(private val page: PageController, private val ocr: OcrEng
         // Late content: no ingredients or no steps yet → again every 5 s up to 30 s after the load.
         var best = WebResult.extraction(output, load())
         var retries = 0
-        while (!best.recipe.hasIngredients || !best.recipe.hasSteps) {
+        // social video pages never grow a recipe card later: their caption and video are read below
+        while (social == null && (!best.recipe.hasIngredients || !best.recipe.hasSteps)) {
             val wait = minOf(WebTiming.LATE_INTERVAL_MS, WebTiming.LATE_UNTIL_MS - elapsed())
             if (wait <= 0) break
             delay(wait)
@@ -92,7 +100,31 @@ class WebCaptureRunner(private val page: PageController, private val ocr: OcrEng
         }
         if (retries > 0) timings["lateRetries"] = retries.toLong()
 
-        if (!best.recipe.hasIngredients || !best.recipe.hasSteps) best = ocrFallback(best, timings, notes, errors)
+        var caption: String? = null
+        var transcript: String? = null
+        var videoTitle: String? = null
+        if (social != null && (!best.recipe.hasIngredients || !best.recipe.hasSteps)) {
+            val media = timed(timings, "socialMedia") { SocialPage(page).media(social) }
+            notes += "socialMedia: " + when (media) {
+                null -> "no answer"
+                else -> listOfNotNull(media.caption?.let { "caption ${it.length}" }, media.transcript?.let { "subtitles ${it.length}" },
+                    media.audioUrl?.let { "audio" }, media.videoUrl?.let { "video" }, media.note).joinToString(", ")
+            }
+            caption = when (social) {
+                // their meta description is often the site's boilerplate: the platform's own field first
+                SocialMedia.Platform.TIKTOK, SocialMedia.Platform.YOUTUBE ->
+                    media?.caption?.trim()?.takeIf { it.isNotEmpty() } ?: SocialCaption.best(page.metaTexts())
+                else -> SocialCaption.best(page.metaTexts())
+            }
+            videoTitle = media?.title?.let(SocialCaption::title)
+            transcript = media?.transcript ?: media?.let { timed(timings, "transcription") { transcribe(it, url, notes) } }
+        }
+        best = when {
+            // the body is an "open in the app" screen, a cookie dialog or a player: OCR would read that
+            caption != null || transcript != null -> captionSource(best, caption, transcript, videoTitle, notes)
+            !best.recipe.hasIngredients || !best.recipe.hasSteps -> ocrFallback(best, timings, notes, errors)
+            else -> best
+        }
         timings["total"] = elapsed()
         best.copy(timingsMs = timings + best.timingsMs.filterKeys { it.startsWith("extractor.") }, notes = notes.toList(),
             errors = (errors + best.errors).distinct())
@@ -129,6 +161,48 @@ class WebCaptureRunner(private val page: PageController, private val ocr: OcrEng
         return e.copy(recipe = recipe, provenance = prov, raw = raw)
     }
 
+    /** Audio (Instagram) or video (Facebook, TikTok without subtitles) → server speech-to-text; null when not possible. */
+    private suspend fun transcribe(media: SocialPage.Media, pageUrl: String, notes: MutableList<String>): String? {
+        val source = media.audioUrl ?: media.videoUrl ?: return null
+        val transcriber = transcriber ?: return null.also { notes += "transcription: not available" }
+        val dir = workDir ?: return null
+        val audio = SocialAudio.fetch(source, pageUrl, page.webView.settings.userAgentString, dir)
+        if (audio is SocialAudio.Outcome.Skipped) return null.also { notes += "transcription: ${audio.reason}" }
+        audio as SocialAudio.Outcome.Audio
+        val result = transcriber.transcribe(audio.bytes, audio.mediaType)
+        notes += "transcription: ${audio.bytes.size} bytes, ${result.note}"
+        return result.text?.takeIf { it.isNotBlank() }
+    }
+
+    /**
+     * Social post: the caption and what is said in the video go to `raw.text` (the backend's LLM reads it); without a
+     * transcript the caption also goes through the text heuristic (`loadText`, as a text share); the recipe's title is
+     * the video's title or the caption's first line. The post keeps its own address (not Instagram's `?l=1`).
+     */
+    private suspend fun captionSource(e: Extraction, caption: String?, transcript: String?, videoTitle: String?,
+                                      notes: MutableList<String>): Extraction {
+        notes += "socialCaption: ${caption?.length ?: 0} chars, transcript: ${transcript?.length ?: 0} chars"
+        // With a transcript the recipe may be partly spoken: no ingredients / steps from the caption alone, so the
+        // server's heuristic step fails and the LLM reads caption and transcript together (user, 2026-12-01).
+        val structured = caption?.takeIf { transcript == null }?.let { page.runOnText(SocialCaption.withoutBullets(it)) }
+            ?.let { ExtractorMerge.merge(it) }
+        val prov = e.provenance.toMutableMap()
+        fun take(key: String, mine: List<Group>, theirs: List<Group>?): List<Group> =
+            if (mine.none { it.items.isNotEmpty() } && !theirs.isNullOrEmpty()) theirs.also { prov[key] = Stage.HEURISTIC } else mine
+        var recipe = e.recipe.copy(
+            ingredientGroups = take("ingredients", e.recipe.ingredientGroups, structured?.recipe?.ingredientGroups),
+            stepGroups = take("steps", e.recipe.stepGroups, structured?.recipe?.stepGroups),
+        )
+        (videoTitle ?: caption?.let(SocialCaption::title) ?: structured?.recipe?.title)?.let {
+            recipe = recipe.copy(title = it)
+            prov["title"] = Stage.HEURISTIC
+        }
+        recipe = recipe.copy(language = LanguageGuess.of(recipe, e.recipe.language))
+        val web = e.raw.web?.let { it.copy(finalUrl = SocialMedia.withoutLoadParam(it.finalUrl), canonicalUrl = SocialMedia.withoutLoadParam(it.canonicalUrl)) }
+        return e.copy(recipe = recipe, provenance = prov, url = SocialMedia.withoutLoadParam(e.url),
+            raw = e.raw.copy(text = SocialMedia.rawText(caption, transcript), web = web))
+    }
+
     private fun score(e: Extraction) =
         (if (e.recipe.hasIngredients) 4 else 0) + (if (e.recipe.hasSteps) 4 else 0) + (if (e.recipe.title != null) 2 else 0) +
             e.recipe.ingredientGroups.sumOf { it.items.size } * 0.001 + e.recipe.stepGroups.sumOf { it.items.size } * 0.001
@@ -150,14 +224,18 @@ fun offscreenWebView(context: Context): WebView {
 }
 
 /** WEB route of the capture service. */
-class WebSourceExtractor(private val context: Context, private val scripts: ExtractorScripts, private val ocr: OcrEngine) :
-    SourceExtractor {
+class WebSourceExtractor(
+    private val context: Context,
+    private val scripts: ExtractorScripts,
+    private val ocr: OcrEngine,
+    private val transcriber: Transcriber? = null,
+) : SourceExtractor {
     override suspend fun extract(job: CaptureJob): Extraction {
         val url = job.route.url ?: return Extraction(errors = listOf("no url"))
         return withContext(Dispatchers.Main) {
             val webView = offscreenWebView(context)
             try {
-                WebCaptureRunner(PageController(webView, scripts), ocr).capture(url)
+                WebCaptureRunner(PageController(webView, scripts), ocr, transcriber, java.io.File(context.cacheDir, "social")).capture(url)
             } finally {
                 webView.stopLoading()
                 webView.destroy()

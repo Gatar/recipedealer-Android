@@ -35,8 +35,8 @@ object Notifications {
             .setSilent(true)
             .build()
 
-    /** "Saved · <title>": tap → preview; action → send. */
-    fun saved(context: Context, entry: CaptureEntry, text: String?) {
+    /** "Saved · <title>": tap → preview; action → send (unless the capture is already being sent). */
+    fun saved(context: Context, entry: CaptureEntry, text: String?, offerSend: Boolean = true) {
         val title = context.getString(R.string.notif_saved, entry.title ?: context.getString(R.string.untitled))
         val b = NotificationCompat.Builder(context, CH_RESULT)
             .setSmallIcon(R.drawable.ic_stat_recipe)
@@ -45,7 +45,7 @@ object Notifications {
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setContentIntent(openCapture(context, entry.id))
             .setAutoCancel(true)
-        if (!context.container.settings.current.autoSend) {
+        if (offerSend && !context.container.settings.current.autoSend) {
             b.addAction(0, context.getString(R.string.action_send), sendAction(context, entry.id))
         }
         notify(context, entry.id, b.build())

@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.webkit.WebView
+import com.gatar.recipedealer.api.ApiResult
 import com.gatar.recipedealer.api.BackendClient
 import com.gatar.recipedealer.api.Session
 import com.gatar.recipedealer.api.TagCatalog
@@ -21,9 +22,11 @@ import com.gatar.recipedealer.model.SourceType
 import com.gatar.recipedealer.ocr.OcrEngine
 import com.gatar.recipedealer.web.ExtractorScripts
 import com.gatar.recipedealer.web.TextSourceExtractor
+import com.gatar.recipedealer.web.Transcriber
 import com.gatar.recipedealer.web.WebSourceExtractor
 import com.gatar.recipedealer.settings.SettingsRepository
 import com.gatar.recipedealer.store.CaptureStore
+import com.gatar.recipedealer.ui.isMissingRoute
 import com.gatar.recipedealer.upload.UploadQueue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -59,7 +62,7 @@ class AppContainer(val context: Context) {
         context, store,
         mapOf(
             SourceType.TEXT to TextSourceExtractor(context, scripts),
-            SourceType.WEB to WebSourceExtractor(context, scripts, ocr),
+            SourceType.WEB to WebSourceExtractor(context, scripts, ocr, Transcriber(::transcribe)),
             SourceType.IMAGE to ImageSourceExtractor(ocr),
             SourceType.PDF to PdfSourceExtractor(ocr),
         ),
@@ -80,6 +83,17 @@ class AppContainer(val context: Context) {
     fun sendAsNew(id: String) {
         store.updateState(id) { it.copy(asNew = true) }
         send(id)
+    }
+
+    /** Speech-to-text of a social video's audio on the server; the note says why there is no text. */
+    private suspend fun transcribe(audio: ByteArray, mediaType: String): Transcriber.Result {
+        val client = backend() ?: return Transcriber.Result(null, "no server")
+        return when (val r = client.transcribe(audio, mediaType)) {
+            is ApiResult.Ok -> Transcriber.Result(r.value.text, "${r.value.text.length} chars, ${r.value.audioSeconds ?: "?"} s")
+            is ApiResult.Failed -> Transcriber.Result(null, if (isMissingRoute(r)) "server without transcription" else "HTTP ${r.code} ${r.error}")
+            is ApiResult.Retry -> Transcriber.Result(null, r.reason)
+            else -> Transcriber.Result(null, r.toString())
+        }
     }
 
     /** Client for the backend in the settings; null without one (local mode). A dead token → login screen. */

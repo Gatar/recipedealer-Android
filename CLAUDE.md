@@ -28,7 +28,8 @@ height > 2.5 × width) keeps its width (≤ 1600 px) and full height (≤ 20 000
 a 1080×11513 page scaled to 1600 px would be ~150 px wide and unreadable for vision.
 
 Own assumption: captures are **not** sent automatically by default – the user reviews and taps "Wyślij" (preview
-or notification action). Setting "Wysyłaj automatycznie" sends right after extraction.
+or notification action). Setting "Wysyłaj automatycznie" sends right after extraction. Exception (user,
+2026-12-01): social-video captures that only the server can structure are always sent (`capture.md`).
 
 ## Layout
 - `model/Capture.kt` – contract data classes (kotlinx.serialization; property order = JSON key order).
