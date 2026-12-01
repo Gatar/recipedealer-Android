@@ -119,9 +119,14 @@ class WebCaptureRunner(
             videoTitle = media?.title?.let(SocialCaption::title)
             transcript = media?.transcript ?: media?.let { timed(timings, "transcription") { transcribe(it, url, notes) } }
         }
+        val turns = if (social == null && AiChat.isChat(url)) timed(timings, "chatTurns") { AiChat.turns(page) } else emptyList()
+        val conversation = AiChat.format(turns)
+        if (AiChat.isChat(url)) notes += "chatTurns: ${turns.count { it.role == "user" }} user, ${turns.count { it.role == "assistant" }} assistant, " +
+            "${turns.sumOf { it.text.length }} chars"
         best = when {
             // the body is an "open in the app" screen, a cookie dialog or a player: OCR would read that
             caption != null || transcript != null -> captionSource(best, caption, transcript, videoTitle, notes)
+            conversation != null -> chatSource(best, conversation, AiChat.hasDrafts(turns), notes)
             !best.recipe.hasIngredients || !best.recipe.hasSteps -> ocrFallback(best, timings, notes, errors)
             else -> best
         }
@@ -201,6 +206,22 @@ class WebCaptureRunner(
         val web = e.raw.web?.let { it.copy(finalUrl = SocialMedia.withoutLoadParam(it.finalUrl), canonicalUrl = SocialMedia.withoutLoadParam(it.canonicalUrl)) }
         return e.copy(recipe = recipe, provenance = prov, url = SocialMedia.withoutLoadParam(e.url),
             raw = e.raw.copy(text = SocialMedia.rawText(caption, transcript), web = web))
+    }
+
+    /**
+     * AI chat: the conversation with its roles replaces the page's readable text (Readability glued the answers
+     * together). After more than one question the answers may be drafts and the phone's heuristic cannot tell the final
+     * version: ingredients and steps stay empty, so the server's LLM reads the whole conversation (user, 2026-12-01).
+     */
+    private fun chatSource(e: Extraction, conversation: String, drafts: Boolean, notes: MutableList<String>): Extraction {
+        val web = e.raw.web?.copy(readableText = conversation)
+        if (!drafts) return e.copy(raw = e.raw.copy(web = web))
+        notes += "chat with several questions: ingredients and steps left to the server"
+        return e.copy(
+            recipe = e.recipe.copy(ingredientGroups = emptyList(), stepGroups = emptyList()),
+            provenance = e.provenance - "ingredients" - "steps",
+            raw = e.raw.copy(web = web),
+        )
     }
 
     private fun score(e: Extraction) =

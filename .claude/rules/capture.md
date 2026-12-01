@@ -66,6 +66,13 @@ Web gotchas:
     there is nothing to check in the preview first. Notification "Wysłane – przepis z filmu odczyta serwer.",
     no send action.
 - Page `lang` is not the content language (AI-chat share pages say `en` for Polish answers).
+- AI-chat shares (2026-12-01, `AiChat`; hosts as the backend's `LlmInputBuilder.sourceKind`): the page script reads
+  the turns with `innerText` (buttons such as suggested follow-ups hidden while reading) and the conversation, as
+  `User:` / `Assistant:` blocks, replaces `raw.web.readableText` (Readability glued the answers together). ChatGPT
+  share pages: `li[data-message-role]` (checked live); the Claude / Gemini selectors are unverified. After more than
+  one question the answers may be drafts (user: people work a recipe out with the chat first): ingredients and steps
+  stay empty, the capture is sent at once like a social video (`ResultNotifier.sendsItself`), and the server's LLM
+  (prompt p6) takes the last complete version plus later changes.
 - Chrome's link share (`text/plain`, URL in EXTRA_TEXT) carries a ~126×126 page-preview PNG in **ClipData** (no
   EXTRA_STREAM). It must not count as a shared file (it turned link shares into 0 % IMAGE captures):
   `ShareRouter.clipDataIsContent`. Shares via `adb am start` never have ClipData – test real-app shapes in

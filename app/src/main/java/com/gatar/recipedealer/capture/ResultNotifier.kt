@@ -7,6 +7,7 @@ import com.gatar.recipedealer.R
 import com.gatar.recipedealer.model.Capture
 import com.gatar.recipedealer.model.SourceType
 import com.gatar.recipedealer.store.CaptureEntry
+import com.gatar.recipedealer.web.AiChat
 import com.gatar.recipedealer.web.BrowserActivity
 import com.gatar.recipedealer.web.SocialMedia
 import com.gatar.recipedealer.web.WebFailure
@@ -41,7 +42,8 @@ object ResultNotifier {
     fun isUsable(c: Capture) = when (c.source.type) {
         SourceType.IMAGE, SourceType.PDF -> c.attachments.isNotEmpty() || !c.raw.ocr?.text.isNullOrBlank() ||
             !c.raw.pdfText.isNullOrBlank()
-        SourceType.WEB -> c.completeness.hasIngredients || c.completeness.hasSteps || !c.raw.text.isNullOrBlank()
+        SourceType.WEB -> c.completeness.hasIngredients || c.completeness.hasSteps || !c.raw.text.isNullOrBlank() ||
+            isChatConversation(c)
         else -> c.completeness.hasIngredients || c.completeness.hasSteps
     }
 
@@ -49,11 +51,17 @@ object ResultNotifier {
      * A social video the phone could not structure, with its caption / transcript in `raw.text`: there is nothing to
      * review before the server reads it, so it is sent at once whatever the auto-send setting (user, 2026-12-01).
      */
-    fun sendsItself(c: Capture) = c.source.type == SourceType.WEB && SocialMedia.platform(c.source.url) != null &&
-        !c.completeness.hasIngredients && !c.completeness.hasSteps && !c.raw.text.isNullOrBlank()
+    fun sendsItself(c: Capture) = c.source.type == SourceType.WEB && !c.completeness.hasIngredients && !c.completeness.hasSteps &&
+        (SocialMedia.platform(c.source.url) != null && !c.raw.text.isNullOrBlank() || isChatConversation(c))
+
+    /** An AI chat whose turns the phone read ([com.gatar.recipedealer.web.AiChat]): the server picks the final version. */
+    private fun isChatConversation(c: Capture) = AiChat.isChat(c.source.url) && !c.raw.web?.readableText.isNullOrBlank()
 
     fun summary(context: Context, c: Capture, sending: Boolean = false): String {
         if (c.source.type == SourceType.WEB && !c.completeness.hasIngredients && !c.completeness.hasSteps) {
+            if (isChatConversation(c) && c.raw.text.isNullOrBlank()) {
+                return context.getString(if (sending) R.string.notif_summary_chat_sent else R.string.notif_summary_chat)
+            }
             return context.getString(if (sending) R.string.notif_summary_caption_sent else R.string.notif_summary_caption)
         }
         val ingredients = c.recipe.ingredientGroups.sumOf { it.items.size }
