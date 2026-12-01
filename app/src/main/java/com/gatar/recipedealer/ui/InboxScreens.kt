@@ -105,7 +105,9 @@ fun InboxScreen(onOpen: (String) -> Unit) {
                         Text(meta.joinToString(" · "), style = MaterialTheme.typography.bodySmall,
                             color = if (v.status == CaptureStates.NEEDS_ATTENTION) MaterialTheme.colorScheme.error
                                 else MaterialTheme.colorScheme.primary)
-                        v.message?.let { Text(it, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+                        (noRecipeText(context, v.reason, v.noRecipeReason) ?: v.message)?.let {
+                            Text(it, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        }
                     }
                     HorizontalDivider()
                 }
