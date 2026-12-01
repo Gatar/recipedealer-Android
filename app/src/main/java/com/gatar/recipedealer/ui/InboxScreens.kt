@@ -208,8 +208,11 @@ fun DecisionScreen(
             if (v != null) {
                 Text(backendStatusLabel(context, v.status), style = MaterialTheme.typography.labelLarge,
                     color = if (v.status == CaptureStates.NEEDS_ATTENTION) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
-                backendReasonText(context, v.reason)?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-                v.message?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                backendReasonText(context, v.reason, v.noRecipeReason)?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                if (noRecipeText(context, v.reason, v.noRecipeReason) == null) {
+                    v.message?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                }
+                v.noRecipeLink?.takeIf { v.reason == Inbox.AWAITING_EXTRACTION }?.let { NoRecipeLink(it) }
             }
             rereadNote?.let { Text(it, style = MaterialTheme.typography.titleSmall) }
             if (busy && rereadNote == null) Text(stringResource(R.string.loading), style = MaterialTheme.typography.bodySmall)
@@ -323,5 +326,29 @@ private fun OptionRow(label: String, selected: Boolean, onSelect: () -> Unit) {
 /** What the local capture knows from the last status poll (offline fallback). */
 private fun cachedView(e: CaptureEntry): CaptureView? = e.state.backendStatus?.let { status ->
     CaptureView(captureId = e.id, status = status, reason = e.state.backendReason, message = e.state.backendMessage,
-        recipes = e.state.backendRecipes, candidates = e.state.candidates, title = e.title, sourceUrl = e.capture?.source?.url)
+        recipes = e.state.backendRecipes, candidates = e.state.candidates, title = e.title, sourceUrl = e.capture?.source?.url,
+        noRecipeReason = e.state.backendNoRecipeReason, noRecipeLink = e.state.backendNoRecipeLink)
+}
+
+/**
+ * The address the source names as the recipe's place (`noRecipeLink`, reason `elsewhere`): read it as a new capture
+ * through the app's own share entry, or open it in the browser.
+ */
+@Composable
+internal fun NoRecipeLink(link: String) {
+    if (!link.startsWith("http://") && !link.startsWith("https://")) return
+    val context = LocalContext.current
+    Text(stringResource(R.string.no_recipe_link, link), style = MaterialTheme.typography.bodyMedium)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Button(onClick = {
+            context.startActivity(android.content.Intent(context, com.gatar.recipedealer.share.ShareActivity::class.java)
+                .setAction(android.content.Intent.ACTION_SEND).setType("text/plain")
+                .putExtra(android.content.Intent.EXTRA_TEXT, link))
+        }) { Text(stringResource(R.string.no_recipe_read_link)) }
+        OutlinedButton(onClick = {
+            runCatching {
+                context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(link)))
+            }
+        }) { Text(stringResource(R.string.no_recipe_open_link)) }
+    }
 }

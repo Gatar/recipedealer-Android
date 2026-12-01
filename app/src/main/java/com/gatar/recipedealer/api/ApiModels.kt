@@ -43,6 +43,10 @@ data class CaptureView(
     val sourceType: String? = null,
     val sourceUrl: String? = null,
     val title: String? = null,
+    /** With AWAITING_EXTRACTION (backend 2026-12-01): only_title | elsewhere | incomplete | not_food. */
+    val noRecipeReason: String? = null,
+    /** Where the source says the recipe is (with `elsewhere`). */
+    val noRecipeLink: String? = null,
 )
 
 @Serializable

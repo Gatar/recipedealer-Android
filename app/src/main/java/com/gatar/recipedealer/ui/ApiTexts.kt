@@ -75,8 +75,12 @@ fun rereadResultText(context: Context, v: CaptureView): String = context.getStri
     else -> R.string.reread_done
 })
 
-/** `CaptureView.reason`; the server's `message` is shown next to it. */
-fun backendReasonText(context: Context, reason: String?): String? = when (reason) {
+/**
+ * `CaptureView.reason`; the server's `message` is shown next to it unless [noRecipeText] explains the reason better.
+ * With `AWAITING_EXTRACTION` the server (2026-12-01) may say why there is no recipe ([noRecipeReason]).
+ */
+fun backendReasonText(context: Context, reason: String?, noRecipeReason: String? = null): String? =
+    noRecipeText(context, reason, noRecipeReason) ?: when (reason) {
     Inbox.PROCESSING_FAILED -> context.getString(R.string.reason_processing_failed)
     Inbox.AWAITING_EXTRACTION -> context.getString(R.string.reason_awaiting_extraction)
     Inbox.LLM_UNAVAILABLE -> context.getString(R.string.reason_llm_unavailable)
@@ -85,4 +89,16 @@ fun backendReasonText(context: Context, reason: String?): String? = when (reason
     Inbox.RECIPE_LIMIT_REACHED -> context.getString(R.string.reason_recipe_limit_reached)
     Inbox.LLM_BUDGET_EXCEEDED -> context.getString(R.string.reason_llm_budget_exceeded)
     else -> reason
+}
+
+/** Why the server found no recipe, in Polish; null without a known reason (older backend, other states). */
+fun noRecipeText(context: Context, reason: String?, noRecipeReason: String?): String? {
+    if (reason != Inbox.AWAITING_EXTRACTION) return null
+    return when (noRecipeReason) {
+        "only_title" -> context.getString(R.string.no_recipe_only_title)
+        "elsewhere" -> context.getString(R.string.no_recipe_elsewhere)
+        "incomplete" -> context.getString(R.string.no_recipe_incomplete)
+        "not_food" -> context.getString(R.string.no_recipe_not_food)
+        else -> null
+    }
 }

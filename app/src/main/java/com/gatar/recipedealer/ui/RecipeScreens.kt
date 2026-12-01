@@ -448,7 +448,8 @@ fun RecipeDetailScreen(
                 if (v.status == CaptureStates.DONE) container.recipeSync.sync()
                 val text = rereadResultText(context, v)
                 if (text == context.getString(R.string.reread_done)) context.getString(R.string.reread_recipe_done)
-                else listOfNotNull(text, backendReasonText(context, v.reason), v.message).joinToString("\n")
+                else listOfNotNull(text, backendReasonText(context, v.reason, v.noRecipeReason),
+                    v.message.takeIf { noRecipeText(context, v.reason, v.noRecipeReason) == null }).joinToString("\n")
             }
         }
         rereading = false

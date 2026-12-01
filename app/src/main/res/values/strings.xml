@@ -157,6 +157,13 @@
     <string name="backend_done">gotowe</string>
     <string name="reason_processing_failed">Serwer nie zdołał przetworzyć tego udostępnienia.</string>
     <string name="reason_awaiting_extraction">Serwer nie odczytał składników ani kroków.</string>
+    <string name="no_recipe_only_title">Nie ma tu przepisu – jest tylko nazwa dania (albo hashtagi i pozdrowienia), a w filmie nikt nie mówi, jak je zrobić. Jeśli przepis jest pokazany na ekranie, zrób zrzut ekranu i udostępnij go.</string>
+    <string name="no_recipe_elsewhere">Przepisu tu nie ma – autor odsyła gdzie indziej (link, opis profilu, komentarze albo dłuższy film).</string>
+    <string name="no_recipe_incomplete">To nie jest pełny przepis – wymienione są tylko produkty, bez ilości i sposobu przygotowania. Takie posty zwykle tylko reklamują danie.</string>
+    <string name="no_recipe_not_food">To nie jest przepis – tu nie ma nic o gotowaniu.</string>
+    <string name="no_recipe_link">Przepis powinien być tutaj: %1$s</string>
+    <string name="no_recipe_open_link">Otwórz link</string>
+    <string name="no_recipe_read_link">Odczytaj przepis z linku</string>
     <string name="reason_llm_unavailable">Odczyt AI na serwerze jest niedostępny (brak lub nieważny klucz API albo brak środków na koncie).</string>
     <string name="reason_llm_request_rejected">AI odrzuciło to udostępnienie (np. załącznika nie da się odczytać).</string>
     <string name="reason_target_gone">Przepis wybrany do aktualizacji został usunięty – wybierz ponownie.</string>

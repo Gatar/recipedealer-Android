@@ -187,8 +187,12 @@ private fun StatusBlock(entry: CaptureEntry) {
             val titles = entry.state.backendTitles.takeIf { it.isNotEmpty() }?.joinToString(prefix = " · ") ?: ""
             Text(stringResource(R.string.backend_status, backendStatusLabel(context, st)) + titles, style = MaterialTheme.typography.bodySmall)
         }
-        backendReasonText(context, entry.state.backendReason)?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-        entry.state.backendMessage?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+        val st = entry.state
+        backendReasonText(context, st.backendReason, st.backendNoRecipeReason)?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+        if (noRecipeText(context, st.backendReason, st.backendNoRecipeReason) == null) {
+            st.backendMessage?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+        }
+        st.backendNoRecipeLink?.takeIf { st.backendReason == Inbox.AWAITING_EXTRACTION }?.let { NoRecipeLink(it) }
         if (c != null) {
             val source = listOfNotNull(c.source.type.name, c.source.siteName, c.share.sourceApp).joinToString(" · ")
             Text(source, style = MaterialTheme.typography.bodySmall)

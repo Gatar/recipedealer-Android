@@ -45,6 +45,8 @@ data class CaptureState(
     val backendMessage: String? = null,
     val backendTitles: List<String> = emptyList(),
     val backendReason: String? = null,
+    val backendNoRecipeReason: String? = null,
+    val backendNoRecipeLink: String? = null,
     val backendRecipes: List<RecipeRef> = emptyList(),
     /** Extracted recipes waiting for the NEW / UPDATE decision (`needs_decision`). */
     val candidates: List<ExtractedCandidate> = emptyList(),

@@ -137,6 +137,8 @@ class Inbox(private val store: CaptureStore, private val backend: () -> BackendC
         val new = old.copy(
             backendStatus = view.status,
             backendReason = view.reason,
+            backendNoRecipeReason = view.noRecipeReason,
+            backendNoRecipeLink = view.noRecipeLink,
             backendMessage = view.message,
             backendRecipes = view.recipes,
             backendTitles = view.recipes.mapNotNull { it.title },
