@@ -357,7 +357,6 @@
     <string name="reason_recipe_limit_reached">Nowy przepis czeka: dom osiągnął limit przepisów. Usuń jakiś przepis i wybierz ponownie „Nowy przepis”, albo zaktualizuj istniejący.</string>
     <string name="reason_llm_budget_exceeded">Dom wykorzystał miesięczny limit odczytu AI (Claude), a bez AI nie udało się odczytać przepisu.</string>
     <!-- environment switch (production / stage), only for the default household -->
-    <string name="env_title">Serwer</string>
     <string name="env_desc">Stage to serwer testowy z osobnymi kontami, przepisami i udostępnieniami. Przełączenie uruchamia aplikację ponownie.</string>
     <string name="env_prod">Produkcja</string>
     <string name="env_stage">Stage</string>

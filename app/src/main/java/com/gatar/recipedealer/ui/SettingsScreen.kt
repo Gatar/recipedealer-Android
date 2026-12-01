@@ -224,8 +224,7 @@ private fun EnvironmentSection(account: AppSettings) {
             dismissButton = { TextButton(onClick = { confirm = null }) { Text(stringResource(R.string.cancel)) } },
         )
     }
-    HorizontalDivider()
-    Text(stringResource(R.string.env_title), style = MaterialTheme.typography.titleMedium)
+    // part of the "Serwer" section above (its title and connection test), no heading of its own
     Text(stringResource(R.string.env_desc), style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant)
     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
