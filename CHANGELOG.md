@@ -25,6 +25,12 @@ History moved out of `CLAUDE.md` (2026-11-30). New releases are added here (`rel
   itself not installed.
 - 1.1.1 (versionCode 8, 2026-11-27): 1.1.0 + server `https://api.recipedealer.com` instead of the IP, deletion
   confirmations say deletion is permanent (backend f3557ed). Debug build installed on the tablet.
+- 1.2.0 (versionCode 9, 2026-12-01): recipes from social videos (Instagram / Facebook reels, TikTok, YouTube
+  Shorts): the caption, plus what is said in the video (TikTok / YouTube auto-captions; IG / FB audio transcribed by
+  the backend's `POST /v1/transcriptions`, Mistral) go to `raw.text`; such captures are sent at once regardless of
+  "Wysyłaj automatycznie". Needs backend 7c9571d (older backend: caption only). Verified with the debug build on the
+  emulator against production: all four platforms sent by themselves, Haiku made recipes (IG 22 / 7, FB Polish
+  transcript 6 / 6, TikTok 6 / 3, YT 6 / 4), test data deleted. The release APK itself is not installed anywhere yet.
 
 ## Milestones
 

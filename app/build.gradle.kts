@@ -14,8 +14,8 @@ android {
         applicationId = "com.gatar.recipedealer"
         minSdk = 34
         targetSdk = 37
-        versionCode = 8
-        versionName = "1.1.1"
+        versionCode = 9
+        versionName = "1.2.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // The server is part of the release, not a user setting (user, 2026-11-25); changed only with a new version.
