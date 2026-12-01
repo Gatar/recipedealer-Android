@@ -30,7 +30,8 @@ History moved out of `CLAUDE.md` (2026-11-30). New releases are added here (`rel
   the backend's `POST /v1/transcriptions`, Mistral) go to `raw.text`; such captures are sent at once regardless of
   "Wysyłaj automatycznie". Needs backend 7c9571d (older backend: caption only). Verified with the debug build on the
   emulator against production: all four platforms sent by themselves, Haiku made recipes (IG 22 / 7, FB Polish
-  transcript 6 / 6, TikTok 6 / 3, YT 6 / 4), test data deleted. The release APK itself is not installed anywhere yet.
+  transcript 6 / 6, TikTok 6 / 3, YT 6 / 4), test data deleted. The release APK itself is not installed anywhere yet; the 1.2.0 debug build is on the tablet
+  (2026-12-01, installed over 1.1.1-debug).
 
 ## Milestones
 
