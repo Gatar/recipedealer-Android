@@ -51,6 +51,16 @@ History moved out of `CLAUDE.md` (2026-11-30). New releases are added here (`rel
   emulator: switch to stage and back, Gemini curry share on stage (3 + 3 turns, no errors, server candidate with
   chickpeas). JVM tests 173 green. The release APK itself is not installed anywhere yet; the 1.3.0 debug build is on
   the tablet (2026-12-01, installed over 1.2.1-debug, production).
+- 1.4.0 (versionCode 12, 2026-12-02): 1.3.0 + simpler main screen (phone: "⋮" menu with new recipe / sort /
+  settings, tags in a centered popup with a count badge; tablet: "+" instead of the pencil), "Nowy przepis" in the
+  bottom bar with every source (manual, gallery photos, PDF / DOCX file, camera, typed address, dictation), DOCX read
+  on the phone (also shared), "Podyktuj przepis" (recording → `POST /v1/transcriptions` → TEXT capture sent as new →
+  processing animation → the new recipe's editor). Needs no new backend (transcription on production since
+  2026-12-01; backend 5cf29ff only docs and the privacy policy). Verified with the debug build on the emulator: main
+  screen at phone and tablet width, dialogs and pickers opening, dictation end to end on stage (synthesized voice,
+  editor after ~25 s), microphone permission (one more tap after the grant). Not verified: a real microphone, a
+  capture from the gallery / camera / file / address through the new dialog, `ShareFlowTest`. JVM tests 179 green.
+  The release APK itself is not installed anywhere yet.
 
 ## Milestones
 
