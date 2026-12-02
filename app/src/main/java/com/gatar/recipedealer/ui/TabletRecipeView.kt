@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -33,19 +34,24 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.gatar.recipedealer.R
 import com.gatar.recipedealer.model.Group
 import com.gatar.recipedealer.model.Recipe
 import com.gatar.recipedealer.recipes.CachedRecipe
+import com.gatar.recipedealer.recipes.RecipeDiff
 import com.gatar.recipedealer.settings.DetailLayout
 
 /** Colors of the recipe cards: the kitchen look or the color theme's ([AppSettings.detailThemed]). */
-private data class CardColors(val page: Color, val card: Color, val ink: Color, val muted: Color)
+/** [mark]: behind text that differs from the other version in the comparison. */
+private data class CardColors(val page: Color, val card: Color, val ink: Color, val muted: Color, val mark: Color)
 
 // Kitchen look: always white with dark text on ecru cards, also in the dark theme (read from a distance).
-private val KitchenColors = CardColors(Color.White, Color(0xFFF3EEDC), Color(0xFF2B2622), Color(0xFF6B6157))
+private val KitchenColors = CardColors(Color.White, Color(0xFFF3EEDC), Color(0xFF2B2622), Color(0xFF6B6157), Color(0xFFFFE08A))
 
 private val LocalCardColors = staticCompositionLocalOf { KitchenColors }
 private val Ink @Composable get() = LocalCardColors.current.ink
@@ -72,13 +78,17 @@ fun TabletRecipeView(
     themed: Boolean,
     banners: @Composable ColumnScope.() -> Unit,
     footer: @Composable ColumnScope.(textColor: Color) -> Unit = {},
+    /** The comparison: text that differs from the other version, highlighted. */
+    marks: RecipeDiff.Marks? = null,
+    /** The comparison shares one scroll between both versions, so a switch keeps the place. */
+    scroll: ScrollState = rememberScrollState(),
 ) {
     val wide = LocalConfiguration.current.screenWidthDp >= 600
     val colors = if (!themed) KitchenColors else MaterialTheme.colorScheme.let {
-        CardColors(it.background, it.surfaceContainerHigh, it.onSurface, it.onSurfaceVariant)
+        CardColors(it.background, it.surfaceContainerHigh, it.onSurface, it.onSurfaceVariant, it.tertiaryContainer)
     }
     CompositionLocalProvider(LocalCardColors provides colors) { Column(
-        Modifier.fillMaxSize().background(colors.page).verticalScroll(rememberScrollState()).padding(Gap),
+        Modifier.fillMaxSize().background(colors.page).verticalScroll(scroll).padding(Gap),
         verticalArrangement = Arrangement.spacedBy(Gap),
     ) {
         banners()
@@ -86,27 +96,27 @@ fun TabletRecipeView(
             DetailLayout.TITLE_BESIDE_PHOTO -> {
                 Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(Gap)) {
                     // a narrow column (this layout on a phone) would break the title inside words
-                    TitleCard(cached, recipe, large = wide, Modifier.weight(1f).fillMaxHeight())
+                    TitleCard(cached, recipe, large = wide, Modifier.weight(1f).fillMaxHeight(), marks?.title.orEmpty())
                     PhotoCard(cached, Modifier.weight(2f))
                 }
-                IngredientsCard(recipe, Modifier.fillMaxWidth())
+                IngredientsCard(recipe, Modifier.fillMaxWidth(), marks?.ingredients)
             }
             DetailLayout.TITLE_ABOVE_PHOTO -> {
-                TitleCard(cached, recipe, large = true, Modifier.fillMaxWidth())
+                TitleCard(cached, recipe, large = true, Modifier.fillMaxWidth(), marks?.title.orEmpty())
                 PhotoCard(cached, Modifier.fillMaxWidth())
-                IngredientsCard(recipe, Modifier.fillMaxWidth())
+                IngredientsCard(recipe, Modifier.fillMaxWidth(), marks?.ingredients)
             }
         }
         if (recipe.stepGroups.isNotEmpty()) {
             Card(Modifier.fillMaxWidth()) {
                 CardTitle(stringResource(R.string.section_steps))
-                Groups(recipe.stepGroups) { i, item -> "${i + 1}.  $item" }
+                Groups(recipe.stepGroups, marks?.steps) { i, item -> "${i + 1}.  $item" }
             }
         }
         if (recipe.notes.isNotEmpty()) {
             Card(Modifier.fillMaxWidth()) {
                 CardTitle("Wskazówki")
-                recipe.notes.forEach { Text("•  $it", style = MaterialTheme.typography.bodyLarge, color = Ink) }
+                recipe.notes.forEachIndexed { i, note -> MarkedText("•  ", note, marks?.notes?.getOrNull(i).orEmpty()) }
             }
         }
         footer(InkMuted)
@@ -115,7 +125,7 @@ fun TabletRecipeView(
 
 /** [large]: the tablet's big title; small in the narrow 1/3 column on a phone. */
 @Composable
-private fun TitleCard(cached: CachedRecipe, recipe: Recipe, large: Boolean, modifier: Modifier) {
+private fun TitleCard(cached: CachedRecipe, recipe: Recipe, large: Boolean, modifier: Modifier, marks: List<IntRange>) {
     Card(modifier) {
         val wide = LocalConfiguration.current.screenWidthDp >= 600
         val titleStyle = when {
@@ -123,7 +133,7 @@ private fun TitleCard(cached: CachedRecipe, recipe: Recipe, large: Boolean, modi
             large -> MaterialTheme.typography.headlineSmall
             else -> MaterialTheme.typography.titleMedium
         }
-        Text(cached.title ?: stringResource(R.string.untitled), style = titleStyle, fontWeight = FontWeight.SemiBold, color = Ink)
+        Text(marked(cached.title ?: stringResource(R.string.untitled), marks), style = titleStyle, fontWeight = FontWeight.SemiBold, color = Ink)
         val meta = listOfNotNull(
             recipe.servings?.text?.let { "Porcje: $it" },
             recipe.times.prepMinutes?.let { "Przygotowanie: $it min" },
@@ -149,11 +159,11 @@ private fun PhotoCard(cached: CachedRecipe, modifier: Modifier) {
 }
 
 @Composable
-private fun IngredientsCard(recipe: Recipe, modifier: Modifier) {
+private fun IngredientsCard(recipe: Recipe, modifier: Modifier, marks: List<List<IntRange>>?) {
     if (recipe.ingredientGroups.isEmpty()) return
     Card(modifier) {
         CardTitle(stringResource(R.string.section_ingredients))
-        Groups(recipe.ingredientGroups) { _, item -> "•  $item" }
+        Groups(recipe.ingredientGroups, marks) { _, item -> "•  $item" }
     }
 }
 
@@ -171,12 +181,38 @@ private fun CardTitle(text: String) {
     Text(text, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold, color = Ink)
 }
 
+/** [marks]: per item across all groups in order ([RecipeDiff.Marks] flattens the groups the same way). */
 @Composable
-private fun Groups(groups: List<Group>, line: (Int, String) -> String) {
+private fun Groups(groups: List<Group>, marks: List<List<IntRange>>?, line: (Int, String) -> String) {
+    var flat = 0
     groups.forEach { g ->
         g.name?.let {
             Text(it, style = MaterialTheme.typography.titleLarge, color = Ink, modifier = Modifier.padding(top = 6.dp))
         }
-        g.items.forEachIndexed { i, item -> Text(line(i, item), style = MaterialTheme.typography.bodyLarge, color = Ink) }
+        g.items.forEachIndexed { i, item ->
+            val full = line(i, item)
+            MarkedText(full.removeSuffix(item), item, marks?.getOrNull(flat).orEmpty())
+            flat++
+        }
+    }
+}
+
+@Composable
+private fun MarkedText(prefix: String, text: String, marks: List<IntRange>) {
+    Text(marked(text, marks, prefix), style = MaterialTheme.typography.bodyLarge, color = Ink)
+}
+
+/** [text] after [prefix], with the [marks] (ranges in [text]) on the mark color. */
+@Composable
+private fun marked(text: String, marks: List<IntRange>, prefix: String = ""): AnnotatedString {
+    val mark = SpanStyle(background = LocalCardColors.current.mark)
+    return buildAnnotatedString {
+        append(prefix)
+        append(text)
+        marks.forEach { r ->
+            val start = prefix.length + r.first.coerceIn(0, text.length)
+            val end = prefix.length + (r.last + 1).coerceIn(0, text.length)
+            if (end > start) addStyle(mark, start, end)
+        }
     }
 }

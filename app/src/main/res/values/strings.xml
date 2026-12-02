@@ -142,6 +142,13 @@
     <string name="compare_current">Obecna</string>
     <string name="compare_replace">Zastąp</string>
     <string name="compare_add_new">Dodaj jako osobny</string>
+    <string name="compare_same">Treść bez zmian.</string>
+    <plurals name="compare_changed">
+        <item quantity="one">Podświetlono %1$d różniącą się linię.</item>
+        <item quantity="few">Podświetlono %1$d różniące się linie.</item>
+        <item quantity="many">Podświetlono %1$d różniących się linii.</item>
+        <item quantity="other">Podświetlono %1$d różniących się linii.</item>
+    </plurals>
     <string name="compare_unsupported">Serwer nie obsługuje jeszcze porównania.</string>
     <string name="shares_partial">Przepis niepełny – do przejrzenia</string>
     <string name="retry_ai">Spróbuj ponownie</string>

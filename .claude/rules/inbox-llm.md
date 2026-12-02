@@ -44,7 +44,12 @@ A processed capture ends in `needs_decision` when there is a real choice: the us
   screen (radio list, also "Porównaj" for the chosen target; no tag choice any more, the server tags new recipes).
   `ui/CompareScreen.kt` (route `compare/{id}/{index}/{recipe}`): `GET /v1/captures/{id}/extracted/{index}` (backend
   d19db85; missing route → "Serwer nie obsługuje jeszcze porównania") shown with `TabletRecipeView`, a segmented
-  toggle "Nowa wersja" / "Obecna" (the current one refreshed from `GET /v1/recipes/{id}`), and "Zastąp" (opens the
+  toggle "Nowa wersja" / "Obecna" in the top bar (never scrolls away; the current one refreshed from
+  `GET /v1/recipes/{id}`). Both versions share one `ScrollState`, so a switch keeps the pixel offset (user: most
+  differences are in the steps at the bottom). What differs is highlighted on the phone (`recipes/RecipeDiff.kt`,
+  no backend): lines aligned by LCS, an unpaired line marked whole, changed lines between the same neighbours paired
+  and only their differing words marked (case, spacing, edge punctuation ignored); the bar says how many lines
+  differ. Then "Zastąp" (opens the
   recipe; the old version stays in Historia), "Dodaj jako osobny", "Odrzuć". All decisions go through
   `decideCandidate` (cancel notification, sync, StatusWorker while the server still tags).
 - "Odrzuć" (an invoice shared by mistake, user 2026-10-28): a waiting capture without recipes (`Inbox.canDiscard`),
