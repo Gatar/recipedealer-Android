@@ -61,6 +61,17 @@ History moved out of `CLAUDE.md` (2026-11-30). New releases are added here (`rel
   editor after ~25 s), microphone permission (one more tap after the grant). Not verified: a real microphone, a
   capture from the gallery / camera / file / address through the new dialog, `ShareFlowTest`. JVM tests 179 green.
   The release APK itself is not installed anywhere yet.
+- 1.5.0 (versionCode 13, 2026-12-02): 1.4.0 + every usable capture sent at once ("Wysyłaj automatycznie" removed,
+  no "Wyślij" action in the notification), "Do decyzji" merged into the Udostępnienia tab ("Czeka na Ciebie",
+  hidden when empty, count badge on the tab; "Moje udostępnienia"), incomplete recipes waiting there with "Brak: …",
+  "Zaakceptuj" / "Popraw", "Spróbuj ponownie" only after an AI reading error (recipe-view re-read, JSON / ZIP export
+  and "Zdecyduj" removed), a similar recipe with "Porównaj" / "Zastąp" / "Dodaj jako osobny" / "Odrzuć", and the
+  comparison screen (toggle fixed in the top bar, both versions on one scroll offset, differing text highlighted on
+  the phone). Needs backend d19db85 (`GET /v1/captures/{id}/extracted/{index}`, on production 2026-12-02; older
+  backend: "Serwer nie obsługuje jeszcze porównania"). Verified with the debug build on the emulator against stage
+  (merged tab, partial recipe, similar recipe, comparison toggle / scroll / highlights); production checked after the
+  promotion (health, logs). JVM tests green. Not verified: `ShareFlowTest` upload (the install wipes the login). The
+  release APK itself is not installed anywhere yet.
 
 ## Milestones
 
