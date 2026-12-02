@@ -147,14 +147,13 @@ private fun GeneralTab(onBack: () -> Unit, onTags: () -> Unit) {
     val account by repo.settings.collectAsStateWithLifecycle()
     var background by remember { mutableStateOf(initial.backgroundMode) }
     var autoSend by remember { mutableStateOf(initial.autoSend) }
-    var tabletView by remember { mutableStateOf(initial.tabletView) }
     var translateNew by remember { mutableStateOf(initial.translateNew) }
     var health by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
 
     fun save() {
         repo.update {
-            it.copy(backgroundMode = background, autoSend = autoSend, tabletView = tabletView, translateNew = translateNew)
+            it.copy(backgroundMode = background, autoSend = autoSend, translateNew = translateNew)
         }
         Toast.makeText(context, R.string.settings_saved, Toast.LENGTH_SHORT).show()
     }
@@ -176,11 +175,15 @@ private fun GeneralTab(onBack: () -> Unit, onTags: () -> Unit) {
     health?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
     EnvironmentSection(account)
     HorizontalDivider()
-    // applied at once (not with "Zapisz"), so the choice can be seen right away
+    // "Wygląd": applied at once (not with "Zapisz"), so the choice can be seen right away
+    Text(stringResource(R.string.settings_look), style = MaterialTheme.typography.titleMedium)
     ColorThemeSelect(account.colorTheme) { theme -> repo.update { it.copy(colorTheme = theme) } }
+    SwitchRow(stringResource(R.string.detail_themed), stringResource(R.string.detail_themed_desc), account.detailThemed) { on ->
+        repo.update { it.copy(detailThemed = on) }
+    }
+    HorizontalDivider()
     SwitchRow(stringResource(R.string.settings_background), stringResource(R.string.settings_background_desc), background) { background = it }
     SwitchRow(stringResource(R.string.settings_autosend), stringResource(R.string.settings_autosend_desc), autoSend) { autoSend = it }
-    SwitchRow(stringResource(R.string.settings_tablet), stringResource(R.string.settings_tablet_desc), tabletView) { tabletView = it }
     SwitchRow(stringResource(R.string.settings_translate, AppSettings.deviceLanguageName()),
         stringResource(R.string.settings_translate_desc), translateNew) { translateNew = it }
     if (repo.current.hasBackend) {

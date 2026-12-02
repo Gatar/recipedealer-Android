@@ -24,6 +24,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -37,62 +39,62 @@ import com.gatar.recipedealer.R
 import com.gatar.recipedealer.model.Group
 import com.gatar.recipedealer.model.Recipe
 import com.gatar.recipedealer.recipes.CachedRecipe
+import com.gatar.recipedealer.settings.DetailLayout
 
-// Kitchen tablet: always white with dark text on ecru cards, also in the dark theme (read from a distance).
-private val PageBackground = Color.White
-private val Ecru = Color(0xFFF3EEDC)
-private val Ink = Color(0xFF2B2622)
-private val InkMuted = Color(0xFF6B6157)
+/** Colors of the recipe cards: the kitchen look or the color theme's ([AppSettings.detailThemed]). */
+private data class CardColors(val page: Color, val card: Color, val ink: Color, val muted: Color)
+
+// Kitchen look: always white with dark text on ecru cards, also in the dark theme (read from a distance).
+private val KitchenColors = CardColors(Color.White, Color(0xFFF3EEDC), Color(0xFF2B2622), Color(0xFF6B6157))
+
+private val LocalCardColors = staticCompositionLocalOf { KitchenColors }
+private val Ink @Composable get() = LocalCardColors.current.ink
+private val InkMuted @Composable get() = LocalCardColors.current.muted
+
+/** The page behind the recipe cards, also the Scaffold's container color. */
+@Composable
+fun recipePageColor(themed: Boolean) = if (themed) MaterialTheme.colorScheme.background else KitchenColors.page
 private val CardShape = RoundedCornerShape(20.dp)
 /** Larger than the corner radius: text and the photo never reach the rounded corners. */
 private val CardPadding = 24.dp
 private val Gap = 20.dp
 
 /**
- * Recipe detail for the kitchen tablet: title (1/3) and photo (2/3) side by side, then ingredients and steps at
- * full width. Chosen in the settings ("Widok tabletu"), not by screen size.
+ * Recipe detail on cards in one of the [DetailLayout]s (the icon on the detail and the settings choose): title beside
+ * the photo (1/3 + 2/3) or one column; the rest at full width. [themed]: the color theme's colors instead of the
+ * kitchen look.
  */
 @Composable
 fun TabletRecipeView(
     cached: CachedRecipe,
     recipe: Recipe,
+    layout: DetailLayout,
+    themed: Boolean,
     banners: @Composable ColumnScope.() -> Unit,
     footer: @Composable ColumnScope.(textColor: Color) -> Unit = {},
 ) {
-    Column(
-        Modifier.fillMaxSize().background(PageBackground).verticalScroll(rememberScrollState()).padding(Gap),
+    val wide = LocalConfiguration.current.screenWidthDp >= 600
+    val colors = if (!themed) KitchenColors else MaterialTheme.colorScheme.let {
+        CardColors(it.background, it.surfaceContainerHigh, it.onSurface, it.onSurfaceVariant)
+    }
+    CompositionLocalProvider(LocalCardColors provides colors) { Column(
+        Modifier.fillMaxSize().background(colors.page).verticalScroll(rememberScrollState()).padding(Gap),
         verticalArrangement = Arrangement.spacedBy(Gap),
     ) {
         banners()
-        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(Gap)) {
-            Card(Modifier.weight(1f).fillMaxHeight()) {
-                // a narrow column (the tablet view on a phone) would break the title inside words
-                val titleStyle = if (LocalConfiguration.current.screenWidthDp >= 600) MaterialTheme.typography.headlineLarge
-                    else MaterialTheme.typography.titleMedium
-                Text(cached.title ?: stringResource(R.string.untitled), style = titleStyle,
-                    fontWeight = FontWeight.SemiBold, color = Ink)
-                val meta = listOfNotNull(
-                    recipe.servings?.text?.let { "Porcje: $it" },
-                    recipe.times.prepMinutes?.let { "Przygotowanie: $it min" },
-                    recipe.times.cookMinutes?.let { "Gotowanie: $it min" },
-                    recipe.times.totalMinutes?.let { "Razem: $it min" },
-                )
-                meta.forEach { Text(it, style = if (LocalConfiguration.current.screenWidthDp >= 600) MaterialTheme.typography.titleMedium
-                    else MaterialTheme.typography.bodySmall, color = InkMuted) }
-            }
-            Card(Modifier.weight(2f)) {
-                val image = cachedImage(cached.imageKey, 1600) { recipeImage(cached, it) }
-                val photo = Modifier.fillMaxWidth().aspectRatio(3f / 2f).clip(RoundedCornerShape(12.dp))
-                if (image != null) Image(image, null, photo, contentScale = ContentScale.Crop)
-                else Box(photo.background(Color.White.copy(alpha = 0.6f)), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Default.Restaurant, null, Modifier.size(64.dp), tint = InkMuted)
+        when (layout) {
+            DetailLayout.TITLE_BESIDE_PHOTO -> {
+                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(Gap)) {
+                    // a narrow column (this layout on a phone) would break the title inside words
+                    TitleCard(cached, recipe, large = wide, Modifier.weight(1f).fillMaxHeight())
+                    PhotoCard(cached, Modifier.weight(2f))
                 }
+                IngredientsCard(recipe, Modifier.fillMaxWidth())
             }
-        }
-        if (recipe.ingredientGroups.isNotEmpty()) {
-            Card(Modifier.fillMaxWidth()) {
-                CardTitle(stringResource(R.string.section_ingredients))
-                Groups(recipe.ingredientGroups) { _, item -> "•  $item" }
+            DetailLayout.TITLE_ABOVE_PHOTO -> {
+                TitleCard(cached, recipe, large = true, Modifier.fillMaxWidth())
+                PhotoCard(cached, Modifier.fillMaxWidth())
+                IngredientsCard(recipe, Modifier.fillMaxWidth())
             }
         }
         if (recipe.stepGroups.isNotEmpty()) {
@@ -108,13 +110,57 @@ fun TabletRecipeView(
             }
         }
         footer(InkMuted)
+    } }
+}
+
+/** [large]: the tablet's big title; small in the narrow 1/3 column on a phone. */
+@Composable
+private fun TitleCard(cached: CachedRecipe, recipe: Recipe, large: Boolean, modifier: Modifier) {
+    Card(modifier) {
+        val wide = LocalConfiguration.current.screenWidthDp >= 600
+        val titleStyle = when {
+            large && wide -> MaterialTheme.typography.headlineLarge
+            large -> MaterialTheme.typography.headlineSmall
+            else -> MaterialTheme.typography.titleMedium
+        }
+        Text(cached.title ?: stringResource(R.string.untitled), style = titleStyle, fontWeight = FontWeight.SemiBold, color = Ink)
+        val meta = listOfNotNull(
+            recipe.servings?.text?.let { "Porcje: $it" },
+            recipe.times.prepMinutes?.let { "Przygotowanie: $it min" },
+            recipe.times.cookMinutes?.let { "Gotowanie: $it min" },
+            recipe.times.totalMinutes?.let { "Razem: $it min" },
+        )
+        val metaStyle = if (wide) MaterialTheme.typography.titleMedium
+            else if (large) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodySmall
+        meta.forEach { Text(it, style = metaStyle, color = InkMuted) }
+    }
+}
+
+@Composable
+private fun PhotoCard(cached: CachedRecipe, modifier: Modifier) {
+    Card(modifier) {
+        val image = cachedImage(cached.imageKey, 1600) { recipeImage(cached, it) }
+        val photo = Modifier.fillMaxWidth().aspectRatio(3f / 2f).clip(RoundedCornerShape(12.dp))
+        if (image != null) Image(image, null, photo, contentScale = ContentScale.Crop)
+        else Box(photo.background(LocalCardColors.current.page.copy(alpha = 0.6f)), contentAlignment = Alignment.Center) {
+            Icon(Icons.Default.Restaurant, null, Modifier.size(64.dp), tint = InkMuted)
+        }
+    }
+}
+
+@Composable
+private fun IngredientsCard(recipe: Recipe, modifier: Modifier) {
+    if (recipe.ingredientGroups.isEmpty()) return
+    Card(modifier) {
+        CardTitle(stringResource(R.string.section_ingredients))
+        Groups(recipe.ingredientGroups) { _, item -> "•  $item" }
     }
 }
 
 @Composable
 private fun Card(modifier: Modifier, content: @Composable ColumnScope.() -> Unit) {
     Column(
-        modifier.clip(CardShape).background(Ecru).padding(CardPadding),
+        modifier.clip(CardShape).background(LocalCardColors.current.card).padding(CardPadding),
         verticalArrangement = Arrangement.spacedBy(10.dp),
         content = content,
     )

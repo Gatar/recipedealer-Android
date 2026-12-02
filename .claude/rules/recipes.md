@@ -21,7 +21,7 @@ paths:
 - List order (user, 2026-11-24): "Najnowsze" = date added, the default; the feed has no `createdAt`, so it sorts by
   `recipeId` (server UUIDv7, made at creation; `updatedAt` moves on tags, thumbnails, translations). Toggle "A–Z".
 - List layout (user, 2026-11-24): `listColumns` setting, icon left of the sort button cycles list → grid 1 → 2
-  (→ 3 only with `tabletView`) → list. Grid cards: photo (3:2 in one column, square otherwise) and the title only.
+  (→ 3 only on a wide screen, `WIDE_SCREEN_DP`) → list. Grid cards: photo (3:2 in one column, square otherwise) and the title only.
 - Editing is online only: `RecipeEditSession` (GET head → POST lock → heartbeat every 2 min → POST revision with
   `Lock-Id` + `If-Match`, or DELETE recipe, or release). `RecipeEditViewModel.onCleared` releases the lock on back /
   cancel; a killed app lets the 5 min lease expire (until then the server reports the phone itself as the editor).
@@ -39,9 +39,17 @@ paths:
   look (Material You from the wallpaper, system light / dark); LIGHT / DARK (sage green) and KITCHEN (terracotta on
   cream) are fixed palettes in `ui/theme/Color.kt` with every surface container role set. `RecipeDealerTheme` sets the
   bar icon colors itself; "is dark" checks use `isDarkScheme()`, never `isSystemInDarkTheme()`.
-- Tablet view (`ui/TabletRecipeView.kt`): a setting (`tabletView`, also the phone/tablet icon on the recipe detail),
-  not chosen by screen size. White page, ecru rounded cards: title 1/3 + photo 2/3, then ingredients, steps, notes.
-  Fixed light colors also in the dark theme. Samsung's eye comfort filter tints screenshots (white looks cream).
+- Recipe detail (`ui/TabletRecipeView.kt`, user 2026-12-02): always on cards (the old Material phone view is gone,
+  its "Źródło" section moved to the footer). Two layouts, setting `detailLayout` (`DetailLayout`; only the layout icon
+  on the detail toggles it, remembered; no choice in Settings, user 2026-12-02): `TITLE_BESIDE_PHOTO` (title 1/3 + photo 2/3, then ingredients;
+  default on a wide screen), `TITLE_ABOVE_PHOTO` (one column; default on a phone). Null = default by screen width; an
+  older version's `tabletView = true` becomes `TITLE_BESIDE_PHOTO`. A third layout (ingredients beside the photo, 1:1)
+  was tried and dropped the same day: it looked bad.
+- Card colors: setting `detailThemed` ("Szczegóły przepisu zgodne z motywem kolorów", default off). Off = the kitchen
+  look (white page, ecru cards, fixed light colors also in the dark theme); on = `background` / `surfaceContainerHigh`
+  / `onSurface` of the color theme. Settings → Ogólne has a "Wygląd" section between dividers: color theme, this
+  switch (both applied at once, not with "Zapisz"). Samsung's eye comfort filter tints screenshots (white
+  looks cream).
 
 ## Tags (agreed with the user 2026-10-25)
 - Two levels `category:tag`; each level has a `name` (stable readable id, `[a-z0-9-]`, e.g. `meal:breakfast`) and

@@ -98,12 +98,12 @@
     <string name="settings_background_desc">Po udostępnieniu zostajesz w aplikacji źródłowej; wynik przyjdzie jako powiadomienie.</string>
     <string name="settings_autosend">Wysyłaj automatycznie</string>
     <string name="settings_autosend_desc">Wysyła zaraz po odczytaniu, bez przeglądania.</string>
-    <string name="settings_tablet">Widok tabletu</string>
-    <string name="settings_tablet_desc">Przepis: tytuł i zdjęcie obok siebie, pod spodem składniki i kroki na dużych kartach.</string>
+    <string name="settings_look">Wygląd</string>
+    <string name="detail_themed">Szczegóły przepisu zgodne z motywem kolorów</string>
+    <string name="detail_themed_desc">Karty przepisu w kolorach motywu zamiast białej strony z jasnymi kartami (czytelnej z daleka, także w ciemnym motywie).</string>
     <string name="settings_translate">Tłumacz nowe przepisy na język urządzenia (%1$s)</string>
     <string name="settings_translate_desc">Serwer tłumaczy nowy przepis w innym języku; oryginał zostaje w historii. Stopnie Fahrenheita, uncje, funty i galony przelicza na jednostki metryczne.</string>
-    <string name="view_tablet">Widok tabletu</string>
-    <string name="view_phone">Widok telefonu</string>
+    <string name="detail_layout_next">Zmień układ przepisu</string>
     <string name="health_ok">Połączenie działa</string>
     <string name="health_unauthorized">Serwer odrzucił logowanie z tego urządzenia – zaloguj się ponownie.</string>
     <string name="health_failed">Błąd połączenia: %1$s</string>

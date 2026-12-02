@@ -10,6 +10,24 @@ import java.util.Locale
 /** The app's colors: SYSTEM is the original look (wallpaper colors, system light / dark); the others are fixed. */
 enum class ColorTheme { SYSTEM, LIGHT, DARK, KITCHEN }
 
+/**
+ * Recipe detail layout (user, 2026-12-02), both on the recipe cards:
+ * [TITLE_BESIDE_PHOTO] title 1/3 + photo 2/3, then ingredients, steps (the original tablet view, the tablet default);
+ * [TITLE_ABOVE_PHOTO] one column: title, photo, ingredients, steps (the phone default).
+ * A third one, ingredients beside the photo, was tried and dropped the same day (looked bad); a stored value of it
+ * reads as "not chosen".
+ */
+enum class DetailLayout {
+    TITLE_BESIDE_PHOTO, TITLE_ABOVE_PHOTO;
+
+    val next get() = entries[(ordinal + 1) % entries.size]
+
+    companion object {
+        /** Before the user picks one: by screen width, like the main screen. */
+        fun default(wide: Boolean) = if (wide) TITLE_BESIDE_PHOTO else TITLE_ABOVE_PHOTO
+    }
+}
+
 data class AppSettings(
     /** Backend base URL: the chosen environment's server (blank → local sender, only in tests). */
     val baseUrl: String = "",
@@ -32,11 +50,13 @@ data class AppSettings(
     val backgroundMode: Boolean = true,
     /** Send right after extraction instead of waiting for the user in the preview. */
     val autoSend: Boolean = false,
-    /** Recipe detail as the kitchen-tablet layout (title + photo side by side, sections on ecru cards). */
-    val tabletView: Boolean = false,
+    /** Recipe detail layout last chosen with the icon on the detail; null = [DetailLayout.default] for the screen width. */
+    val detailLayout: DetailLayout? = null,
+    /** Recipe cards in the color theme's colors; off = the kitchen look (white page, ecru cards, also when dark). */
+    val detailThemed: Boolean = false,
     /** The tag column next to the recipe list. */
     val tagColumn: Boolean = true,
-    /** Recipe list layout: 0 = list, 1–3 = grid of photo cards with that many columns (3 only with [tabletView]). */
+    /** Recipe list layout: 0 = list, 1–3 = grid of photo cards with that many columns (3 only on a wide screen). */
     val listColumns: Int = 0,
     val colorTheme: ColorTheme = ColorTheme.SYSTEM,
     /** Uploads ask the server to translate a new recipe into the device language (header `Translate-To`). */
@@ -44,11 +64,13 @@ data class AppSettings(
 ) {
     val hasBackend get() = baseUrl.isNotBlank()
 
-    /** Most grid columns this device offers: 3 only in the tablet view. */
-    val maxListColumns get() = if (tabletView) 3 else 2
+    /** Most grid columns the screen offers: 3 only on a wide screen (tablet). */
+    fun maxListColumns(wide: Boolean) = if (wide) 3 else 2
 
-    /** [listColumns] limited to what the device offers (a tablet layout of 3 falls back to 2 without the tablet view). */
-    val effectiveListColumns get() = listColumns.coerceIn(0, maxListColumns)
+    /** [listColumns] limited to what the screen offers (a tablet's 3 falls back to 2 on a phone). */
+    fun effectiveListColumns(wide: Boolean) = listColumns.coerceIn(0, maxListColumns(wide))
+
+    fun detailLayout(wide: Boolean) = detailLayout ?: DetailLayout.default(wide)
 
     /** The language a new recipe is translated into, or null when the setting is off. */
     val translateTo: String? get() = if (translateNew) deviceLanguage() else null
@@ -96,7 +118,9 @@ class SettingsRepository(context: Context, private val environment: AppEnvironme
         prefs.edit()
             .putBoolean(BACKGROUND, s.backgroundMode)
             .putBoolean(AUTO_SEND, s.autoSend)
-            .putBoolean(TABLET_VIEW, s.tabletView)
+            .putString(DETAIL_LAYOUT, s.detailLayout?.name)
+            .putBoolean(DETAIL_THEMED, s.detailThemed)
+            .remove(TABLET_VIEW) // carried over into detailLayout by read()
             .putBoolean(TAG_COLUMN, s.tagColumn)
             .putInt(LIST_COLUMNS, s.listColumns)
             .putString(COLOR_THEME, s.colorTheme.name)
@@ -116,12 +140,18 @@ class SettingsRepository(context: Context, private val environment: AppEnvironme
         authRejected = session.getBoolean(AUTH_REJECTED, false),
         backgroundMode = prefs.getBoolean(BACKGROUND, true),
         autoSend = prefs.getBoolean(AUTO_SEND, false),
-        tabletView = prefs.getBoolean(TABLET_VIEW, false),
+        detailLayout = readDetailLayout(),
+        detailThemed = prefs.getBoolean(DETAIL_THEMED, false),
         tagColumn = prefs.getBoolean(TAG_COLUMN, true),
         listColumns = prefs.getInt(LIST_COLUMNS, 0),
         colorTheme = ColorTheme.entries.firstOrNull { it.name == prefs.getString(COLOR_THEME, null) } ?: ColorTheme.SYSTEM,
         translateNew = prefs.getBoolean(TRANSLATE_NEW, true),
     )
+
+    /** Older versions stored only `tabletView`: on means the user chose the tablet layout, off = the default. */
+    private fun readDetailLayout(): DetailLayout? =
+        prefs.getString(DETAIL_LAYOUT, null)?.let { name -> DetailLayout.entries.firstOrNull { it.name == name } }
+            ?: DetailLayout.TITLE_BESIDE_PHOTO.takeIf { prefs.getBoolean(TABLET_VIEW, false) }
 
     private companion object {
         const val TOKEN = "token"
@@ -131,7 +161,10 @@ class SettingsRepository(context: Context, private val environment: AppEnvironme
         const val AUTH_REJECTED = "authRejected"
         const val BACKGROUND = "backgroundMode"
         const val AUTO_SEND = "autoSend"
+        /** Read only, to carry an older version's choice over ([readDetailLayout]). */
         const val TABLET_VIEW = "tabletView"
+        const val DETAIL_LAYOUT = "detailLayout"
+        const val DETAIL_THEMED = "detailThemed"
         const val TAG_COLUMN = "tagColumn"
         const val LIST_COLUMNS = "listColumns"
         const val COLOR_THEME = "colorTheme"

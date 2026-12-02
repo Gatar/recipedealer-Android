@@ -38,8 +38,10 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.material.icons.filled.OpenInBrowser
-import androidx.compose.material.icons.filled.PhoneAndroid
-import androidx.compose.material.icons.filled.TabletAndroid
+import androidx.compose.material.icons.automirrored.filled.ViewQuilt
+import androidx.compose.material.icons.filled.ViewStream
+import androidx.compose.ui.text.style.TextDecoration
+import com.gatar.recipedealer.settings.DetailLayout
 import androidx.compose.ui.graphics.Color
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Add
@@ -173,7 +175,7 @@ fun RecipeListScreen(onOpen: (String) -> Unit, onSettings: () -> Unit, onNewReci
     var tagPopup by rememberSaveable { mutableStateOf(false) }
     val showColumn = wide && settings.tagColumn && used.isNotEmpty()
     /** 0 = list, else the grid's column count. */
-    val columns = settings.effectiveListColumns
+    val columns = settings.effectiveListColumns(wide)
     // a hidden column does not filter (tablet); on the phone the popup's choice filters until cleared
     val filtering = if (wide) showColumn else used.isNotEmpty()
     val activeTags = remember(selectedTags, used, filtering) {
@@ -195,7 +197,8 @@ fun RecipeListScreen(onOpen: (String) -> Unit, onSettings: () -> Unit, onNewReci
                     // shows the current layout; each tap takes the next one: list → 1 → 2 (→ 3 on the tablet) → list
                     IconButton(onClick = {
                         container.settings.update { s ->
-                            s.copy(listColumns = if (s.effectiveListColumns >= s.maxListColumns) 0 else s.effectiveListColumns + 1)
+                            val current = s.effectiveListColumns(wide)
+                            s.copy(listColumns = if (current >= s.maxListColumns(wide)) 0 else current + 1)
                         }
                     }) {
                         Icon(when (columns) {
@@ -479,7 +482,7 @@ fun RecipeDetailScreen(
     var note by remember { mutableStateOf<String?>(null) }
     var mergedInto by remember { mutableStateOf(container.recipes.redirect(recipeId)) }
     val settings by container.settings.settings.collectAsStateWithLifecycle()
-    val tablet = settings.tabletView
+    val layout = settings.detailLayout(LocalConfiguration.current.screenWidthDp >= WIDE_SCREEN_DP)
     val catalog by container.tags.catalog.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     var picking by remember { mutableStateOf(false) }
@@ -573,16 +576,15 @@ fun RecipeDetailScreen(
                             Icon(Icons.AutoMirrored.Default.Label, stringResource(R.string.tags_edit))
                         }
                     }
-                    // the same switch as in the settings, at hand in the kitchen
-                    IconButton(onClick = { container.settings.update { it.copy(tabletView = !it.tabletView) } }) {
-                        if (tablet) Icon(Icons.Default.PhoneAndroid, stringResource(R.string.view_phone))
-                        else Icon(Icons.Default.TabletAndroid, stringResource(R.string.view_tablet))
+                    // shows the current layout; each tap takes the next one and is remembered (the only place to choose it)
+                    IconButton(onClick = { container.settings.update { it.copy(detailLayout = layout.next) } }) {
+                        Icon(layout.icon, stringResource(R.string.detail_layout_next))
                     }
                     cached?.let { actions(it) }
                 },
             )
         },
-        containerColor = if (tablet) Color.White else MaterialTheme.colorScheme.background,
+        containerColor = if (cached != null) recipePageColor(settings.detailThemed) else MaterialTheme.colorScheme.background,
     ) { padding ->
         @Composable
         fun ColumnScope.status() {
@@ -593,11 +595,20 @@ fun RecipeDetailScreen(
             if (cached == null && note == null && mergedInto == null) Text(stringResource(R.string.loading))
             if (cached?.needsReview == true) Banner(stringResource(R.string.recipe_needs_review))
             cached?.lock?.lockedBy?.let { Banner(stringResource(R.string.edit_locked_by, it)) }
-            if (tablet && cached != null) TagChips(cached.tags, catalog)
+            if (cached != null) TagChips(cached.tags, catalog)
         }
-        // [color]: the tablet view has fixed light colors also in the dark theme
+        // [color]: the recipe cards' text color (fixed light colors in the kitchen look, also in the dark theme)
         @Composable
         fun ColumnScope.tools(color: Color = Color.Unspecified) {
+            if (cached != null && (cached.sourceSummary != null || cached.urls.isNotEmpty())) {
+                Text(stringResource(R.string.recipe_source), style = MaterialTheme.typography.titleMedium, color = color)
+                cached.sourceSummary?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = color) }
+                cached.urls.forEach { url ->
+                    Text(url, style = MaterialTheme.typography.bodySmall, color = color,
+                        textDecoration = TextDecoration.Underline,
+                        modifier = Modifier.clickable { runCatching { uri.openUri(url) } })
+                }
+            }
             if (!settings.hasBackend) return
             rereadNote?.let { Text(it, style = MaterialTheme.typography.titleSmall, color = color) }
             Row {
@@ -611,40 +622,23 @@ fun RecipeDetailScreen(
             TagPickerDialog(catalog, cached.tags, onDismiss = { picking = false },
                 onManage = { picking = false; onTags() }, onConfirm = ::saveTags)
         }
-        if (tablet && cached != null) {
+        if (cached != null) {
             val recipe = remember(cached.recipe) { cached.content() }
             Box(Modifier.fillMaxSize().padding(padding)) {
-                TabletRecipeView(cached, recipe, banners = { status() }, footer = { tools(it) })
+                TabletRecipeView(cached, recipe, layout, settings.detailThemed, banners = { status() }, footer = { tools(it) })
             }
             return@Scaffold
         }
-        Column(
-            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            if (cached == null) {
-                status()
-                return@Column
-            }
+        // nothing cached (yet): loading, deleted or merged
+        Column(Modifier.fillMaxSize().padding(padding).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             status()
-            cachedImage(cached.imageKey, 1080) { recipeImage(cached, it) }?.let {
-                Image(it, null, Modifier.fillMaxWidth().heightIn(max = 280.dp).clip(RoundedCornerShape(12.dp)), contentScale = ContentScale.Crop)
-            }
-            val recipe = remember(cached.recipe) { cached.content() }
-            Text(cached.title ?: stringResource(R.string.untitled), style = MaterialTheme.typography.headlineSmall)
-            TagChips(cached.tags, catalog)
-            RecipeContent(recipe, showTitle = false)
-            if (cached.sourceSummary != null || cached.urls.isNotEmpty()) {
-                Text(stringResource(R.string.recipe_source), style = MaterialTheme.typography.titleMedium)
-                cached.sourceSummary?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-                cached.urls.forEach { url ->
-                    Text(url, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.clickable { runCatching { uri.openUri(url) } })
-                }
-            }
-            tools()
         }
     }
+}
+
+private val DetailLayout.icon get() = when (this) {
+    DetailLayout.TITLE_BESIDE_PHOTO -> Icons.AutoMirrored.Default.ViewQuilt
+    DetailLayout.TITLE_ABOVE_PHOTO -> Icons.Default.ViewStream
 }
 
 private val UUID = Regex("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
