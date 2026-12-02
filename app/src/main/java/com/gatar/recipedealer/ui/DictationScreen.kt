@@ -272,8 +272,10 @@ fun DictationScreen(
     val amplitude by vm.amplitude.collectAsStateWithLifecycle()
     var denied by remember { mutableStateOf(false) }
     var confirmLeave by remember { mutableStateOf(false) }
+    // granted → the user taps once more to start (user, 2026-12-02): starting at once turned the next tap, meant as
+    // "start", into "stop"; with "only this time" grants this happens on many first taps
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) vm.start() else denied = true
+        denied = !granted
     }
     fun startRecording() {
         if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) vm.start()

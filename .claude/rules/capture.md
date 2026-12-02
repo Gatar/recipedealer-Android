@@ -105,7 +105,7 @@ Web gotchas:
 
 ## Dictation: "Podyktuj przepis" (user, 2026-12-02)
 - `ui/DictationScreen.kt` (route `dictate`, `DictationViewModel`) + `capture/Dictation.kt`: RECORD_AUDIO asked on the
-  first tap (granted → recording starts at once); `DictationRecorder` = MediaRecorder AAC/MP4 mono 32 kHz 64 kbit/s,
+  first tap (granted → one more tap starts; already granted → the first tap starts; user 2026-12-02); `DictationRecorder` = MediaRecorder AAC/MP4 mono 32 kHz 64 kbit/s,
   pause / resume, stops at 25 min (server limit 15 MB ≈ 31 min). "Gotowe" → `BackendClient.transcribe` (existing
   `POST /v1/transcriptions`, `language` = device language) → `Dictation.send`: a TEXT capture with an empty recipe and
   only `raw.text` (`Recipe dictated by the user (automatic transcript):` + text; no on-device heuristic), action
