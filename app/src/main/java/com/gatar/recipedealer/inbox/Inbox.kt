@@ -164,6 +164,10 @@ class Inbox(private val store: CaptureStore, private val backend: () -> BackendC
         fun canDecide(status: String?, reason: String?) =
             status == CaptureStates.NEEDS_DECISION || (status == CaptureStates.NEEDS_ATTENTION && reason == RECIPE_LIMIT_REACHED)
 
+        /** The one undecided recipe of a capture the list can decide directly (else the decision screen does). */
+        fun singleUndecided(view: CaptureView) =
+            view.candidates.singleOrNull()?.takeIf { it.resolution == null && canDecide(view.status, view.reason) }
+
         fun isPending(status: String?) = status == CaptureStates.ACCEPTED || status == CaptureStates.PROCESSING
 
         /** The server's message for a forced run that left an applied recipe as it was (state `done`). */

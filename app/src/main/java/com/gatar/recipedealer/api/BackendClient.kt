@@ -206,6 +206,10 @@ class BackendClient(
      * Forces the extraction cascade again from the first LLM step; 202 with the capture now `processing`.
      * 409 `extraction_in_progress` / `no_llm_input`, 503 `llm_unavailable`.
      */
+    /** One extracted recipe in full (compare before UPDATE); 404 `not_found` until processing finished; older server: missing route. */
+    suspend fun extracted(captureId: String, index: Int): ApiResult<ExtractedRecipe> =
+        call(get(url("/v1/captures/$captureId/extracted/$index")), ExtractedRecipe.serializer())
+
     suspend fun forceLlmExtraction(captureId: String): ApiResult<CaptureView> =
         call(request(url("/v1/captures/$captureId/llm-extraction")).post(EMPTY), CaptureView.serializer())
 

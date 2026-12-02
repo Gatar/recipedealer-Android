@@ -38,6 +38,15 @@ A processed capture ends in `needs_decision` when there is a real choice: the us
 - The capture detail keeps status, preview, "Wyślij" (a usable draft / failed upload), "Przetwórz ponownie",
   "Otwórz stronę" and delete. JSON / ZIP export, editing a capture, "Wyślij jako nowy", "Zdecyduj", "Odśwież
   status" and the raw JSON are gone. Manual entry sends at once and opens the tab.
+- A similar recipe (user, 2026-12-02): a waiting capture with one undecided recipe (`Inbox.singleUndecided`) looks up
+  `GET /v1/recipes/candidates` in its row (`bestMatch`: same URL first) and shows "Podobny do zapisanego: X" with
+  "Porównaj" · "Zastąp" (UPDATE) · "Dodaj jako osobny" (NEW) · "Odrzuć"; more recipes or other targets: the decision
+  screen (radio list, also "Porównaj" for the chosen target; no tag choice any more, the server tags new recipes).
+  `ui/CompareScreen.kt` (route `compare/{id}/{index}/{recipe}`): `GET /v1/captures/{id}/extracted/{index}` (backend
+  d19db85; missing route → "Serwer nie obsługuje jeszcze porównania") shown with `TabletRecipeView`, a segmented
+  toggle "Nowa wersja" / "Obecna" (the current one refreshed from `GET /v1/recipes/{id}`), and "Zastąp" (opens the
+  recipe; the old version stays in Historia), "Dodaj jako osobny", "Odrzuć". All decisions go through
+  `decideCandidate` (cancel notification, sync, StatusWorker while the server still tags).
 - "Odrzuć" (an invoice shared by mistake, user 2026-10-28): a waiting capture without recipes (`Inbox.canDiscard`),
   confirm dialog → `DELETE /v1/captures/{id}` (backend b8a3535) deletes it on the server and the phone; 404
   `not_found` = already deleted; 409 `capture_applied`; missing route → "Serwer nie obsługuje jeszcze tej funkcji".

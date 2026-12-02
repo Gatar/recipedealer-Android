@@ -43,6 +43,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.gatar.recipedealer.ui.CaptureDetailScreen
 import com.gatar.recipedealer.ui.SharesScreen
+import com.gatar.recipedealer.ui.CompareScreen
 import com.gatar.recipedealer.ui.ShareNavigation
 import com.gatar.recipedealer.inbox.Inbox
 import com.gatar.recipedealer.inbox.Shares
@@ -140,6 +141,7 @@ object Routes {
     const val LIST = "list"
     const val CAPTURE = "capture/{id}"
     const val DECISION = "decision/{id}"
+    const val COMPARE = "compare/{id}/{index}/{recipe}"
     const val SETTINGS = "settings"
     const val MANUAL = "manual"
     const val DICTATE = "dictate"
@@ -148,6 +150,7 @@ object Routes {
     const val PASSWORD = "password"
     fun capture(id: String) = "capture/$id"
     fun decision(id: String) = "decision/$id"
+    fun compare(id: String, index: Int, recipeId: String) = "compare/$id/$index/$recipeId"
     fun recipe(id: String) = "recipe/$id"
     fun edit(id: String, revision: String? = null) = "recipe/$id/edit" + (revision?.let { "?revision=$it" } ?: "")
     fun revisions(id: String) = "recipe/$id/revisions"
@@ -277,6 +280,7 @@ private fun AppNavHost(nav: NavHostController) {
                         decision = { nav.navigate(Routes.decision(it)) },
                         recipe = { nav.navigate(Routes.recipe(it)) },
                         editRecipe = { nav.navigate(Routes.edit(it)) },
+                        compare = { capture, index, recipe -> nav.navigate(Routes.compare(capture, index, recipe)) },
                     ),
                     onSettings = { nav.navigate(Routes.SETTINGS) },
                     onNewRecipe = openNewRecipe,
@@ -292,6 +296,18 @@ private fun AppNavHost(nav: NavHostController) {
                     onOpenRecipe = { nav.navigate(Routes.recipe(it)) },
                     // the capture detail below shows a deleted capture: skip it as well
                     onDiscarded = { if (!nav.popBackStack(Routes.CAPTURE, inclusive = true)) nav.popBackStack() },
+                    onCompare = { index, recipe -> nav.navigate(Routes.compare(back.arguments?.getString("id").orEmpty(), index, recipe)) },
+                )
+            }
+            composable(Routes.COMPARE) { back ->
+                val args = back.arguments
+                CompareScreen(
+                    captureId = args?.getString("id").orEmpty(),
+                    index = args?.getString("index")?.toIntOrNull() ?: 0,
+                    recipeId = args?.getString("recipe").orEmpty(),
+                    onBack = { nav.popBackStack() },
+                    onReplaced = { id -> nav.navigate(Routes.recipe(id)) { popUpTo(Routes.COMPARE) { inclusive = true } } },
+                    onFinished = { nav.popBackStack() },
                 )
             }
             composable(Routes.SETTINGS) {

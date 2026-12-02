@@ -135,6 +135,14 @@
     <string name="shares_mine">Moje udostępnienia</string>
     <string name="shares_not_sent">Nie wysłano na serwer.</string>
     <string name="shares_not_read">Nie udało się odczytać przepisu na telefonie.</string>
+    <string name="shares_similar">Podobny do zapisanego: %1$s</string>
+    <string name="compare">Porównaj</string>
+    <string name="compare_title">Porównanie</string>
+    <string name="compare_new">Nowa wersja</string>
+    <string name="compare_current">Obecna</string>
+    <string name="compare_replace">Zastąp</string>
+    <string name="compare_add_new">Dodaj jako osobny</string>
+    <string name="compare_unsupported">Serwer nie obsługuje jeszcze porównania.</string>
     <string name="shares_partial">Przepis niepełny – do przejrzenia</string>
     <string name="retry_ai">Spróbuj ponownie</string>
     <string name="discard_short">Odrzuć</string>

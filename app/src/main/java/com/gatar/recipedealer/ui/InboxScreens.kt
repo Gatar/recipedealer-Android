@@ -4,6 +4,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -71,6 +73,8 @@ fun DecisionScreen(
     onBack: () -> Unit,
     onOpenRecipe: ((String) -> Unit)? = null,
     onDiscarded: () -> Unit = onBack,
+    /** Extracted index, recipeId of the chosen UPDATE target. */
+    onCompare: ((Int, String) -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val container = context.container
@@ -90,18 +94,12 @@ fun DecisionScreen(
     }
     fun decide(index: Int, resolution: Resolution) = scope.launch {
         busy = true
-        val r = container.inbox.resolve(captureId, index, resolution)
+        val r = decideCandidate(context, captureId, index, resolution)
         error = apiErrorText(context, r)
         // after recipe_gone / already_resolved the inbox reloaded the capture
         view = (r as? ApiResult.Ok)?.value ?: container.inbox.items.value.firstOrNull { it.captureId == captureId }
             ?: container.store.get(captureId)?.let(::cachedView) ?: view
         busy = false
-        if (r is ApiResult.Ok) {
-            Notifications.cancel(context, captureId)
-            container.recipeSync.sync()
-            // the server tags a new recipe before `done`: the StatusWorker syncs again then
-            if (Inbox.isPending(r.value.status)) UploadQueue.scheduleStatus(context, captureId, delaySeconds = 5)
-        }
     }
     var rereadNote by remember { mutableStateOf<String?>(null) }
     /** Forces the LLM extraction, then polls while the screen is open; the StatusWorker notifies if the user leaves. */
@@ -175,7 +173,9 @@ fun DecisionScreen(
             }
             if (Inbox.canDecide(v.status, v.reason)) {
                 v.candidates.forEach { c ->
-                    CandidateCard(captureId, c, enabled = !busy) { decide(c.index, it) }
+                    CandidateCard(captureId, c, enabled = !busy, onCompare = onCompare?.let { f -> { id: String -> f(c.index, id) } }) {
+                        decide(c.index, it)
+                    }
                 }
             }
             if (v.recipes.isNotEmpty()) {
@@ -204,10 +204,35 @@ fun DecisionScreen(
     }
 }
 
+/**
+ * Stores one NEW / UPDATE decision and pulls in what it made; shared by the decision screen, the comparison and the
+ * "Czeka na Ciebie" row.
+ */
+internal suspend fun decideCandidate(
+    context: android.content.Context, captureId: String, index: Int, resolution: Resolution,
+): ApiResult<CaptureView> {
+    val container = context.container
+    val r = container.inbox.resolve(captureId, index, resolution)
+    if (r is ApiResult.Ok) {
+        Notifications.cancel(context, captureId)
+        container.recipeSync.sync()
+        // the server tags a new recipe before `done`: the StatusWorker syncs again then
+        if (Inbox.isPending(r.value.status)) UploadQueue.scheduleStatus(context, captureId, delaySeconds = 5)
+    }
+    return r
+}
+
 private const val NEW = "\u0000new"
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun CandidateCard(captureId: String, c: ExtractedCandidate, enabled: Boolean, onDecide: (Resolution) -> Unit) {
+private fun CandidateCard(
+    captureId: String,
+    c: ExtractedCandidate,
+    enabled: Boolean,
+    onCompare: ((String) -> Unit)?,
+    onDecide: (Resolution) -> Unit,
+) {
     val context = LocalContext.current
     val uri = LocalUriHandler.current
     var options by remember { mutableStateOf<List<RecipeMatch>>(emptyList()) }
@@ -219,14 +244,11 @@ private fun CandidateCard(captureId: String, c: ExtractedCandidate, enabled: Boo
         matchError = apiErrorText(context, r)
     }
     // A stored decision wins; else a URL match (score 1.0) is almost certainly the same recipe; else a new one.
+    // New recipes get their tags from the server (Claude), like every other new recipe (user, 2026-12-02).
     var choice by remember(c, options) {
         mutableStateOf(c.targetRecipeId ?: if (c.resolution == Resolution.NEW) NEW
             else options.firstOrNull { it.matchReason == "URL" }?.recipeId ?: NEW)
     }
-    // tags for a new recipe (an update keeps the recipe's own tags)
-    val catalog by context.container.tags.catalog.collectAsStateWithLifecycle()
-    var tags by remember(c) { mutableStateOf(listOf<String>()) }
-    var picking by remember { mutableStateOf(false) }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(c.title ?: stringResource(R.string.untitled), style = MaterialTheme.typography.titleMedium)
@@ -245,20 +267,17 @@ private fun CandidateCard(captureId: String, c: ExtractedCandidate, enabled: Boo
                 OptionRow(label, choice == m.recipeId) { choice = m.recipeId }
             }
             OptionRow(stringResource(R.string.decision_new), choice == NEW) { choice = NEW }
-            if (choice == NEW && catalog.categories.any { it.tags.isNotEmpty() }) {
-                TagChips(tags, catalog, Modifier.padding(start = 12.dp))
-                TextButton(onClick = { picking = true }) {
-                    Icon(Icons.AutoMirrored.Default.Label, null)
-                    Text(stringResource(R.string.tags_choose), Modifier.padding(start = 8.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(
+                    enabled = enabled,
+                    onClick = { onDecide(if (choice == NEW) Resolution.new() else Resolution.update(choice)) },
+                ) { Text(stringResource(R.string.decision_confirm)) }
+                if (choice != NEW && onCompare != null) {
+                    OutlinedButton(onClick = { onCompare(choice) }, enabled = enabled) { Text(stringResource(R.string.compare)) }
                 }
             }
-            Button(
-                enabled = enabled,
-                onClick = { onDecide(if (choice == NEW) Resolution.new(tags) else Resolution.update(choice)) },
-            ) { Text(stringResource(R.string.decision_confirm)) }
         }
     }
-    if (picking) TagPickerDialog(catalog, tags, onDismiss = { picking = false }) { tags = it; picking = false }
 }
 
 @Composable

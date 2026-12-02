@@ -61,6 +61,19 @@ data class UploadedPhoto(val blob: String, val ref: String, val width: Int = 0, 
 data class Transcript(val text: String = "", val language: String? = null, val audioSeconds: Double? = null)
 
 /** One recipe extracted from a capture, waiting for the user's NEW / UPDATE decision. */
+/**
+ * `GET /v1/captures/{captureId}/extracted/{index}` (backend 2026-12-02): one extracted recipe in full, to compare it
+ * with the recipe an UPDATE would change. [recipe] stays JSON like every backend recipe.
+ */
+@Serializable
+data class ExtractedRecipe(
+    val index: Int,
+    val schemaVersion: Int = 1,
+    val needsReview: Boolean = false,
+    val recipe: JsonObject,
+    val provenance: Map<String, String> = emptyMap(),
+)
+
 @Serializable
 data class ExtractedCandidate(
     val index: Int,

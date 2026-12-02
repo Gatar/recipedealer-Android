@@ -55,6 +55,8 @@ import com.gatar.recipedealer.Notifications
 import com.gatar.recipedealer.R
 import com.gatar.recipedealer.api.ApiResult
 import com.gatar.recipedealer.api.CaptureStates
+import com.gatar.recipedealer.api.RecipeMatch
+import com.gatar.recipedealer.api.Resolution
 import com.gatar.recipedealer.capture.CaptureService
 import com.gatar.recipedealer.container
 import com.gatar.recipedealer.inbox.Inbox
@@ -77,6 +79,8 @@ class ShareNavigation(
     val decision: (String) -> Unit,
     val recipe: (String) -> Unit,
     val editRecipe: (String) -> Unit,
+    /** captureId, extracted index, recipeId of the match. */
+    val compare: (String, Int, String) -> Unit,
 )
 
 /**
@@ -140,6 +144,7 @@ fun SharesScreen(
                         val enabled = busy == null
                         when (w) {
                             is Waiting.Server -> ServerRow(w, enabled, open,
+                                onDecide = { index, resolution -> run(w.key) { decideCandidate(context, w.view.captureId, index, resolution) } },
                                 onRetry = {
                                     run(w.key) {
                                         container.inbox.forceLlm(w.view.captureId).also {
@@ -240,17 +245,46 @@ private fun WaitingRow(
 }
 
 @Composable
-private fun ServerRow(w: Waiting.Server, enabled: Boolean, open: ShareNavigation, onRetry: () -> Unit, onDiscard: () -> Unit) {
+private fun ServerRow(
+    w: Waiting.Server,
+    enabled: Boolean,
+    open: ShareNavigation,
+    onDecide: (Int, Resolution) -> Unit,
+    onRetry: () -> Unit,
+    onDiscard: () -> Unit,
+) {
     val context = LocalContext.current
     val v = w.view
+    // a single undecided recipe like one already saved: decide here, or compare first (user, 2026-12-02)
+    val candidate = Inbox.singleUndecided(v)
+    var match by remember(v.captureId, candidate) { mutableStateOf<RecipeMatch?>(null) }
+    LaunchedEffect(v.captureId, candidate) {
+        val c = candidate ?: return@LaunchedEffect
+        val client = context.container.backend() ?: return@LaunchedEffect
+        match = (client.recipeCandidates(c.title, c.urls.firstOrNull()) as? ApiResult.Ok)?.value?.let(::bestMatch)
+    }
     val title = v.title ?: w.local?.title ?: v.sourceUrl ?: stringResource(R.string.untitled)
     val meta = listOfNotNull(v.receivedAt?.let(::formatInstant), backendStatusLabel(context, v.status),
         v.candidates.size.takeIf { it > 1 }?.let { context.getString(R.string.inbox_candidates, it) }).joinToString(" · ")
-    val note = backendReasonText(context, v.reason, v.noRecipeReason)
-        ?.let { reason -> listOfNotNull(reason, v.message.takeIf { noRecipeText(context, v.reason, v.noRecipeReason) == null }).joinToString(" ") }
+    val note = match?.let { context.getString(R.string.shares_similar, it.title ?: context.getString(R.string.untitled)) }
+        ?: backendReasonText(context, v.reason, v.noRecipeReason)
+            ?.let { reason -> listOfNotNull(reason, v.message.takeIf { noRecipeText(context, v.reason, v.noRecipeReason) == null }).joinToString(" ") }
         ?: v.message
     WaitingRow(sourceIcon(w.local?.type ?: sourceType(v.sourceType)), title, meta, v.status == CaptureStates.NEEDS_ATTENTION, note,
         onClick = { open.decision(v.captureId) }) {
+        val c = candidate
+        val m = match
+        if (c != null && m != null) {
+            OutlinedButton(onClick = { open.compare(v.captureId, c.index, m.recipeId) }, enabled = enabled) {
+                Text(stringResource(R.string.compare))
+            }
+            OutlinedButton(onClick = { onDecide(c.index, Resolution.update(m.recipeId)) }, enabled = enabled) {
+                Text(stringResource(R.string.compare_replace))
+            }
+            TextButton(onClick = { onDecide(c.index, Resolution.new()) }, enabled = enabled) {
+                Text(stringResource(R.string.compare_add_new))
+            }
+        }
         if (Inbox.canRetry(v.status, v.reason)) {
             OutlinedButton(onClick = onRetry, enabled = enabled) { Text(stringResource(R.string.retry_ai)) }
         }

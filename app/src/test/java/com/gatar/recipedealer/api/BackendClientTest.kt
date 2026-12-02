@@ -239,6 +239,22 @@ class BackendClientTest {
         assertEquals(ApiResult.Failed(404, ApiErrors.NOT_FOUND), client().extractionStats(rid))
     }
 
+    @Test fun extractedRecipe() = runTest {
+        respond(200, """{"index":0,"schemaVersion":1,"needsReview":true,
+            "recipe":{"title":"Bigos","ingredientGroups":[{"items":["kapusta"]}],"x-unknown":1},
+            "provenance":{"title":"llm"}}""")
+        respond(404, """{"error":"not_found","details":["extracted recipe 3 of capture x not found"]}""")
+        respond(404, "")
+        val r = (client().extracted(cid, 0) as ApiResult.Ok).value
+        assertEquals(true, r.needsReview)
+        assertEquals("Bigos", RecipeJson.decode(r.recipe).title)
+        assertEquals(mapOf("title" to "llm"), r.provenance)
+        server.takeRequest().assertCall("GET", "/api/v1/captures/$cid/extracted/0")
+        assertEquals(ApiErrors.NOT_FOUND, (client().extracted(cid, 3) as ApiResult.Failed).error)
+        // an older server: no such route
+        assertEquals(ApiResult.Failed(404, null), client().extracted(cid, 0))
+    }
+
     @Test fun deleteCapture() = runTest {
         respond(204)
         respond(409, """{"error":"capture_applied","details":["delete the recipe instead"]}""")
