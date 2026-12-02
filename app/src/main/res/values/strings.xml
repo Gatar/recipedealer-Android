@@ -194,10 +194,11 @@
     <string name="stats_title">Statystyki dla nerdów</string>
     <string name="stats_unsupported">Serwer nie obsługuje jeszcze statystyk.</string>
     <string name="discard">Odrzuć (to nie przepis)</string>
-    <string name="discard_confirm">Usunąć to udostępnienie razem ze zdjęciami / PDF-em z serwera i z tego telefonu? Nie da się tego cofnąć.</string>
+    <string name="discard_confirm">Usunąć to udostępnienie (z serwera i z tego telefonu, razem z jego plikami)? Nie da się tego cofnąć.</string>
     <string name="discard_ok">Usuń</string>
     <string name="api_capture_applied">Z tego udostępnienia powstał już przepis – usuń przepis zamiast udostępnienia.</string>
     <string name="decision_title">Nowy czy aktualizacja?</string>
+    <string name="decision_title_other">Udostępnienie</string>
     <string name="decision_counts">Składniki: %1$d, kroki: %2$d</string>
     <string name="needs_review">Wymaga sprawdzenia</string>
     <string name="decision_stored">Zapisana decyzja: %1$s</string>

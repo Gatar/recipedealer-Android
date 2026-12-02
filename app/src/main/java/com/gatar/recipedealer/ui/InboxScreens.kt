@@ -139,7 +139,7 @@ fun DecisionScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.decision_title), maxLines = 1) },
+                title = { Text(stringResource(if (view?.let { Inbox.canDecide(it.status, it.reason) } != false) R.string.decision_title else R.string.decision_title_other), maxLines = 1) },
                 navigationIcon = {
                     IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Default.ArrowBack, stringResource(R.string.back)) }
                 },
