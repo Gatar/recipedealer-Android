@@ -15,15 +15,12 @@
     </plurals>
     <string name="notif_saved">Zapisano · %1$s</string>
     <string name="notif_summary">Składniki: %1$d, kroki: %2$d, kompletność %3$d%%</string>
-    <string name="notif_summary_caption">Zapisałem opis posta – przepis z niego odczyta serwer po wysłaniu.</string>
-    <string name="notif_summary_caption_sent">Wysłane – przepis z filmu odczyta serwer.</string>
-    <string name="notif_summary_chat">Zapisałem rozmowę z czatem – ostateczną wersję przepisu wybierze serwer po wysłaniu.</string>
+    <string name="notif_summary_caption_sent">Wysłane – przepis z opisu posta odczyta serwer.</string>
     <string name="notif_summary_chat_sent">Wysłane – ostateczną wersję przepisu z rozmowy wybierze serwer.</string>
     <string name="notif_failed">Nie udało się odczytać · %1$s</string>
     <string name="notif_failed_text">Nie znalazłem przepisu. Zrób długi zrzut ekranu strony (albo kilka zwykłych) i udostępnij go tutaj.</string>
     <string name="notif_failed_web_text">Nie znalazłem przepisu na stronie. Dotknij, aby otworzyć stronę i spróbować ręcznie – albo udostępnij długi zrzut ekranu (lub kilka zwykłych).</string>
     <string name="untitled">(bez tytułu)</string>
-    <string name="action_send">Wyślij</string>
 
     <string name="list_title">Przepisy</string>
     <string name="list_empty">Brak zapisanych przepisów.\nUdostępnij link, tekst, zdjęcie lub PDF do aplikacji RecipeDealer.</string>
@@ -96,8 +93,6 @@
     <string name="settings_saved">Zapisano ustawienia</string>
     <string name="settings_background">Przetwarzanie w tle</string>
     <string name="settings_background_desc">Po udostępnieniu zostajesz w aplikacji źródłowej; wynik przyjdzie jako powiadomienie.</string>
-    <string name="settings_autosend">Wysyłaj automatycznie</string>
-    <string name="settings_autosend_desc">Wysyła zaraz po odczytaniu, bez przeglądania.</string>
     <string name="settings_look">Wygląd</string>
     <string name="detail_themed">Szczegóły przepisu zgodne z motywem kolorów</string>
     <string name="detail_themed_desc">Karty przepisu w kolorach motywu zamiast białej strony z jasnymi kartami (czytelnej z daleka, także w ciemnym motywie).</string>

@@ -48,8 +48,6 @@ data class AppSettings(
     val authRejected: Boolean = false,
     /** Share → toast + notification (default); off → the capture screen opens in the app. */
     val backgroundMode: Boolean = true,
-    /** Send right after extraction instead of waiting for the user in the preview. */
-    val autoSend: Boolean = false,
     /** Recipe detail layout last chosen with the icon on the detail; null = [DetailLayout.default] for the screen width. */
     val detailLayout: DetailLayout? = null,
     /** Recipe cards in the color theme's colors; off = the kitchen look (white page, ecru cards, also when dark). */
@@ -117,7 +115,7 @@ class SettingsRepository(context: Context, private val environment: AppEnvironme
             .commit()
         prefs.edit()
             .putBoolean(BACKGROUND, s.backgroundMode)
-            .putBoolean(AUTO_SEND, s.autoSend)
+            .remove(AUTO_SEND)
             .putString(DETAIL_LAYOUT, s.detailLayout?.name)
             .putBoolean(DETAIL_THEMED, s.detailThemed)
             .remove(TABLET_VIEW) // carried over into detailLayout by read()
@@ -139,7 +137,6 @@ class SettingsRepository(context: Context, private val environment: AppEnvironme
         householdId = session.getString(HOUSEHOLD_ID, "").orEmpty(),
         authRejected = session.getBoolean(AUTH_REJECTED, false),
         backgroundMode = prefs.getBoolean(BACKGROUND, true),
-        autoSend = prefs.getBoolean(AUTO_SEND, false),
         detailLayout = readDetailLayout(),
         detailThemed = prefs.getBoolean(DETAIL_THEMED, false),
         tagColumn = prefs.getBoolean(TAG_COLUMN, true),
@@ -160,6 +157,7 @@ class SettingsRepository(context: Context, private val environment: AppEnvironme
         const val HOUSEHOLD_ID = "householdId"
         const val AUTH_REJECTED = "authRejected"
         const val BACKGROUND = "backgroundMode"
+        /** Removed 2026-12-02 (every usable capture is sent): only cleared from older versions' prefs. */
         const val AUTO_SEND = "autoSend"
         /** Read only, to carry an older version's choice over ([readDetailLayout]). */
         const val TABLET_VIEW = "tabletView"

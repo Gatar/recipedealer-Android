@@ -27,9 +27,10 @@ Deviation from §6.5 / §7.2 (told the user): a `screenshot` attachment (long sc
 height > 2.5 × width) keeps its width (≤ 1600 px) and full height (≤ 20 000 px) instead of a 1600 px long edge –
 a 1080×11513 page scaled to 1600 px would be ~150 px wide and unreadable for vision.
 
-Own assumption: captures are **not** sent automatically by default – the user reviews and taps "Wyślij" (preview
-or notification action). Setting "Wysyłaj automatycznie" sends right after extraction. Exception (user,
-2026-12-01): social-video captures that only the server can structure are always sent (`capture.md`).
+Sending (user, 2026-12-02; replaced the "review, then Wyślij" assumption and the "Wysyłaj automatycznie" setting):
+every usable capture (`ResultNotifier.isUsable`) is sent right after extraction; the server decides (auto-NEW, or
+it waits for the user in "Czeka na Ciebie"). An unusable one stays on the phone as failed. Instrumented tests run
+without a login (the install wipes it), so their captures never reach a server.
 
 ## Layout
 - `model/Capture.kt` – contract data classes (kotlinx.serialization; property order = JSON key order).

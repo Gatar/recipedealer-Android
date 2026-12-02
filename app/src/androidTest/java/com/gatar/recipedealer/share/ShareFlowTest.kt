@@ -53,7 +53,7 @@ class ShareFlowTest {
     }
 
     @Test fun sendMultipleImages() {
-        context.container.settings.update { it.copy(backgroundMode = true, autoSend = false) }
+        context.container.settings.update { it.copy(backgroundMode = true) }
         val before = context.container.store.entries.value.map { it.id }.toSet()
         val uris = arrayListOf(
             textImage("a.png", listOf("Składniki", "2 jajka", "1 szklanka mąki")),

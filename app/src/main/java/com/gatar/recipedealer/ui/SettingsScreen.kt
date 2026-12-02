@@ -146,14 +146,13 @@ private fun GeneralTab(onBack: () -> Unit, onTags: () -> Unit) {
     val initial = remember { repo.current }
     val account by repo.settings.collectAsStateWithLifecycle()
     var background by remember { mutableStateOf(initial.backgroundMode) }
-    var autoSend by remember { mutableStateOf(initial.autoSend) }
     var translateNew by remember { mutableStateOf(initial.translateNew) }
     var health by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
 
     fun save() {
         repo.update {
-            it.copy(backgroundMode = background, autoSend = autoSend, translateNew = translateNew)
+            it.copy(backgroundMode = background, translateNew = translateNew)
         }
         Toast.makeText(context, R.string.settings_saved, Toast.LENGTH_SHORT).show()
     }
@@ -183,7 +182,6 @@ private fun GeneralTab(onBack: () -> Unit, onTags: () -> Unit) {
     }
     HorizontalDivider()
     SwitchRow(stringResource(R.string.settings_background), stringResource(R.string.settings_background_desc), background) { background = it }
-    SwitchRow(stringResource(R.string.settings_autosend), stringResource(R.string.settings_autosend_desc), autoSend) { autoSend = it }
     SwitchRow(stringResource(R.string.settings_translate, AppSettings.deviceLanguageName()),
         stringResource(R.string.settings_translate_desc), translateNew) { translateNew = it }
     if (repo.current.hasBackend) {

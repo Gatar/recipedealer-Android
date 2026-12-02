@@ -36,6 +36,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.gatar.recipedealer.MainActivity
 import com.gatar.recipedealer.Notifications
 import com.gatar.recipedealer.R
+import com.gatar.recipedealer.capture.ResultNotifier
 import com.gatar.recipedealer.capture.Extraction
 import com.gatar.recipedealer.container
 import com.gatar.recipedealer.store.CaptureStatus
@@ -130,7 +131,7 @@ class BrowserActivity : ComponentActivity() {
     private fun save(id: String, e: Extraction) {
         val entry = container.processor.complete(id, e) ?: return
         Toast.makeText(this, getString(R.string.notif_saved, entry.title ?: getString(R.string.untitled)), Toast.LENGTH_SHORT).show()
-        if (container.settings.current.autoSend) container.send(id)
+        if (entry.capture?.let(ResultNotifier::isUsable) == true) container.send(id)
         startActivity(MainActivity.openCaptureIntent(this, id))
         finish()
     }

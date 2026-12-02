@@ -42,8 +42,8 @@ object Notifications {
             .setSilent(true)
             .build()
 
-    /** "Saved · <title>": tap → preview; action → send (unless the capture is already being sent). */
-    fun saved(context: Context, entry: CaptureEntry, text: String?, offerSend: Boolean = true) {
+    /** "Saved · <title>" (the capture is being sent): tap → the capture. */
+    fun saved(context: Context, entry: CaptureEntry, text: String?) {
         val title = context.getString(R.string.notif_saved, entry.title ?: context.getString(R.string.untitled))
         val b = NotificationCompat.Builder(context, CH_RESULT)
             .setSmallIcon(R.drawable.ic_stat_recipe)
@@ -53,9 +53,6 @@ object Notifications {
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setContentIntent(openCapture(context, entry.id))
             .setAutoCancel(true)
-        if (offerSend && !context.container.settings.current.autoSend) {
-            b.addAction(0, context.getString(R.string.action_send), sendAction(context, entry.id))
-        }
         notify(context, entry.id, b.build())
     }
 
@@ -122,22 +119,4 @@ object Notifications {
     fun openCapture(context: Context, captureId: String): PendingIntent =
         PendingIntent.getActivity(context, captureId.hashCode(), MainActivity.openCaptureIntent(context, captureId),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-
-    private fun sendAction(context: Context, captureId: String): PendingIntent =
-        PendingIntent.getBroadcast(context, captureId.hashCode(),
-            Intent(context, SendReceiver::class.java).putExtra(SendReceiver.EXTRA_ID, captureId),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-}
-
-/** "Send" action of the result notification. */
-class SendReceiver : BroadcastReceiver() {
-    override fun onReceive(context: Context, intent: Intent) {
-        val id = intent.getStringExtra(EXTRA_ID) ?: return
-        context.container.send(id)
-        Notifications.cancel(context, id)
-    }
-
-    companion object {
-        const val EXTRA_ID = "captureId"
-    }
 }

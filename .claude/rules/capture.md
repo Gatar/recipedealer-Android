@@ -63,17 +63,16 @@ Web gotchas:
     only the AAC track (`MediaExtractor` → `MediaMuxer`, no re-encoding) and `Transcriber` sends it to
     `POST /v1/transcriptions` (Mistral on the server). Failures (old server 404, 503, offline) only leave a note in
     `diagnostics.notes` (`transcription: …`); the caption alone still makes the capture.
-  - A social-video capture without ingredients and steps but with `raw.text` is sent at once even with
-    "Wysyłaj automatycznie" off (`ResultNotifier.sendsItself`, user 2026-12-01): only the server can read it, so
-    there is nothing to check in the preview first. Notification "Wysłane – przepis z filmu odczyta serwer.",
-    no send action.
+  - A social-video capture without ingredients and steps but with `raw.text` counts as usable and is sent like any
+    other (every usable capture is sent since 2026-12-02). Notification "Wysłane – przepis z opisu posta odczyta
+    serwer.".
 - Page `lang` is not the content language (AI-chat share pages say `en` for Polish answers).
 - AI-chat shares (2026-12-01, `AiChat`; hosts as the backend's `LlmInputBuilder.sourceKind`): the page script reads
   the turns with `innerText` (buttons such as suggested follow-ups hidden while reading) and the conversation, as
   `User:` / `Assistant:` blocks, replaces `raw.web.readableText` (Readability glued the answers together). ChatGPT
   share pages: `li[data-message-role]` (checked live); the Claude / Gemini selectors are unverified. After more than
   one question the answers may be drafts (user: people work a recipe out with the chat first): ingredients and steps
-  stay empty, the capture is sent at once like a social video (`ResultNotifier.sendsItself`), and the server's LLM
+  stay empty, the capture is sent like any usable one, and the server's LLM
   (prompt p6) takes the last complete version plus later changes.
 - Chrome's link share (`text/plain`, URL in EXTRA_TEXT) carries a ~126×126 page-preview PNG in **ClipData** (no
   EXTRA_STREAM). It must not count as a shared file (it turned link shares into 0 % IMAGE captures):
