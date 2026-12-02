@@ -190,7 +190,7 @@ fun RecipeListScreen(onOpen: (String) -> Unit, onSettings: () -> Unit, onNewReci
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { if (wide) Text(stringResource(R.string.list_title)) },
+                title = { Text(stringResource(R.string.list_title)) },
                 actions = {
                     // shows the current layout; each tap takes the next one: list → 1 → 2 (→ 3 on the tablet) → list
                     IconButton(onClick = {

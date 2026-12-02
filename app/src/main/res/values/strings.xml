@@ -373,7 +373,6 @@
     <string name="new_recipe_camera">Zrób zdjęcie</string>
     <string name="new_recipe_url">Wpisz adres internetowy</string>
     <string name="new_recipe_dictate">Podyktuj przepis</string>
-    <string name="new_recipe_soon">wkrótce</string>
     <string name="new_recipe_url_hint">https://…</string>
     <string name="new_recipe_url_invalid">To nie wygląda na adres strony</string>
     <string name="new_recipe_url_go">Pobierz przepis</string>
@@ -382,4 +381,29 @@
     <string name="sort_label">Sortowanie</string>
     <string name="tags_filter_title">Filtruj po tagach</string>
     <string name="tags_filter_done">Gotowe</string>
+    <string name="dictation_title">Podyktuj przepis</string>
+    <string name="dictation_hint">Powiedz nazwę dania, składniki z ilościami i kolejne kroki. Możesz robić przerwy – przepis ułoży serwer.</string>
+    <string name="dictation_tap_to_start">Dotknij, aby zacząć</string>
+    <string name="dictation_listening">Słucham…</string>
+    <string name="dictation_paused">Wstrzymane</string>
+    <string name="dictation_pause">Pauza</string>
+    <string name="dictation_resume">Wznów</string>
+    <string name="dictation_done">Gotowe</string>
+    <string name="dictation_permission_denied">Bez dostępu do mikrofonu nie mogę nagrać przepisu. Możesz go włączyć w ustawieniach systemu.</string>
+    <string name="dictation_mic_failed">Nie udało się włączyć mikrofonu.</string>
+    <string name="dictation_too_short">Nagranie jest za krótkie.</string>
+    <string name="dictation_nothing_heard">Nie usłyszałem żadnych słów. Spróbuj jeszcze raz, bliżej telefonu.</string>
+    <string name="dictation_unsupported">Serwer nie obsługuje jeszcze rozpoznawania mowy.</string>
+    <string name="dictation_send_failed">Nie udało się wysłać przepisu.</string>
+    <string name="dictation_slow">Serwer jeszcze układa przepis. Dam znać powiadomieniem, a przepis pojawi się na liście.</string>
+    <string name="dictation_retry">Spróbuj ponownie</string>
+    <string name="dictation_again">Nagraj od nowa</string>
+    <string name="dictation_leave_title">Przerwać dyktowanie?</string>
+    <string name="dictation_leave_text">Nagranie zostanie utracone.</string>
+    <string name="dictation_leave">Przerwij</string>
+    <string name="dictation_step_recording">Nagranie</string>
+    <string name="dictation_step_transcribing">Rozpoznaję mowę</string>
+    <string name="dictation_step_structuring">Układam przepis i dobieram tagi</string>
+    <string name="dictation_step_editor">Otwieram edycję</string>
+    <string name="dictation_heard">Usłyszałem:</string>
 </resources>

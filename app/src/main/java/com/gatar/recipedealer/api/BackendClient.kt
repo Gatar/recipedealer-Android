@@ -259,12 +259,13 @@ class BackendClient(
             .addFormDataPart("image", "photo.jpg", jpeg.toRequestBody(JPEG)).build()), UploadedPhoto.serializer())
 
     /**
-     * Speech-to-text of a reel's audio (`POST /v1/transcriptions`, Mistral on the server, up to 90 s there); the text
-     * goes into the capture's `raw.text`. An older server answers 404 ([com.gatar.recipedealer.ui.isMissingRoute]).
+     * Speech-to-text of a reel's audio or a dictated recipe (`POST /v1/transcriptions`, Mistral on the server, up to
+     * 90 s there; [language] an ISO 639-1 hint); the text goes into the capture's `raw.text`. An older server answers 404 ([com.gatar.recipedealer.ui.isMissingRoute]).
      */
-    suspend fun transcribe(audio: ByteArray, mediaType: String): ApiResult<Transcript> =
+    suspend fun transcribe(audio: ByteArray, mediaType: String, language: String? = null): ApiResult<Transcript> =
         call(request(url("/v1/transcriptions")).post(MultipartBody.Builder().setType(MultipartBody.FORM)
-            .addFormDataPart("audio", "audio.m4a", audio.toRequestBody(mediaType.toMediaType())).build()),
+            .addFormDataPart("audio", "audio.m4a", audio.toRequestBody(mediaType.toMediaType()))
+            .apply { language?.let { addFormDataPart("language", it) } }.build()),
             Transcript.serializer(), slowClient)
 
     // --- tags ---

@@ -95,12 +95,28 @@ Web gotchas:
   (phone and tablet), the "+" in the tablet top bar and the Udostępnienia tab, the phone's "⋮" menu. Items: Wpisz
   ręcznie (manual form), Wybierz zdjęcie (`PickMultipleVisualMedia`, ≤ 10), Wybierz plik PDF / DOCX (`OpenDocument`),
   Zrób zdjęcie (`TakePicture` into `cache/photos/`, deleted after the copy), Wpisz adres internetowy (prefilled from
-  the clipboard, `normalizeUrl` adds `https://`), Podyktuj przepis (disabled, "wkrótce" – next step).
+  the clipboard only when the system classified the clip as a URL: reading it shows a toast; `normalizeUrl` adds
+  `https://`), Podyktuj przepis (below).
 - Everything but manual entry goes through `share/CaptureLauncher` (shared with `ShareActivity`): the same routing,
   copy into app storage and service / `BrowserActivity` as a share; `inApp` opens the capture screen even in
   background mode. `share.action` = `app:gallery` / `app:file` / `app:camera` / `app:url`.
 - DOCX (`capture/DocxText`, also as a share): `word/document.xml` → text (paragraph = line), sent as a TEXT capture
   with the file name as title; images in it are lost. The old binary `.doc` is not read.
+
+## Dictation: "Podyktuj przepis" (user, 2026-12-02)
+- `ui/DictationScreen.kt` (route `dictate`, `DictationViewModel`) + `capture/Dictation.kt`: RECORD_AUDIO asked on the
+  first tap (granted → recording starts at once); `DictationRecorder` = MediaRecorder AAC/MP4 mono 32 kHz 64 kbit/s,
+  pause / resume, stops at 25 min (server limit 15 MB ≈ 31 min). "Gotowe" → `BackendClient.transcribe` (existing
+  `POST /v1/transcriptions`, `language` = device language) → `Dictation.send`: a TEXT capture with an empty recipe and
+  only `raw.text` (`Recipe dictated by the user (automatic transcript):` + text; no on-device heuristic), action
+  `app:dictation`, `sendAsNew` → the screen polls the upload, then `GET /v1/captures/{id}` every 2 s (≤ 4 min;
+  `needs_decision` → NEW for all) → `done`: sync, open the recipe and its editor over it (LLM results are
+  `needsReview`, so the editor offers "Zatwierdzam bez zmian"); `needs_attention` → decision screen; slower →
+  "dam znać powiadomieniem" (the StatusWorker notifies). Back while recording / transcribing asks first.
+- Verified on stage 2026-12-02 (emulator): transcription ~4 s, structuring + tags ~15 s, editor after ~20–25 s.
+- Testing on the emulator (its microphone hears nothing): a debug build uses `files/dictation-test.m4a` or `.wav`
+  instead of the recording when present (`run-as … cp`); macOS `say -v Zosia -o x.wav --file-format=WAVE
+  --data-format=LEI16@16000 "…"` makes one (the sandbox has no AAC encoder). Delete it after the test.
 
 ## Preview, editing, manual entry (§6.7, D5)
 - `capture/RecipeEdits.kt`: `RecipeDraft` (form strings ↔ Recipe, items one per line), `applyEdit` (changed fields →

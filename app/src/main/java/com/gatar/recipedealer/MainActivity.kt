@@ -57,6 +57,7 @@ import com.gatar.recipedealer.ui.RecipeListScreen
 import com.gatar.recipedealer.ui.SettingsScreen
 import com.gatar.recipedealer.ui.TagManagerScreen
 import com.gatar.recipedealer.ui.rememberNewRecipePicker
+import com.gatar.recipedealer.ui.DictationScreen
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -139,6 +140,7 @@ object Routes {
     const val DECISION = "decision/{id}"
     const val SETTINGS = "settings"
     const val MANUAL = "manual"
+    const val DICTATE = "dictate"
     const val TAGS = "tags"
     const val LOGIN = "login"
     const val PASSWORD = "password"
@@ -173,7 +175,7 @@ private fun AppNavHost(nav: NavHostController) {
     LaunchedEffect(settings.needsLogin) {
         if (settings.needsLogin) nav.navigate(Routes.LOGIN) { launchSingleTop = true }
     }
-    val openNewRecipe = rememberNewRecipePicker(onManual = { nav.navigate(Routes.MANUAL) })
+    val openNewRecipe = rememberNewRecipePicker(onManual = { nav.navigate(Routes.MANUAL) }, onDictate = { nav.navigate(Routes.DICTATE) })
     Scaffold(
         // stage: a strip on every screen, so nothing real is saved there by mistake (user, 2026-12-01)
         topBar = { if (settings.environment == AppEnvironment.STAGE) StageBanner() },
@@ -294,6 +296,17 @@ private fun AppNavHost(nav: NavHostController) {
                 })
             }
             composable(Routes.PASSWORD) { PasswordScreen(onBack = { nav.popBackStack() }) }
+            composable(Routes.DICTATE) {
+                DictationScreen(
+                    onBack = { nav.popBackStack() },
+                    // the editor over the recipe: back from the editor shows the new recipe, then the list
+                    onFinished = { id ->
+                        nav.navigate(Routes.recipe(id)) { popUpTo(Routes.DICTATE) { inclusive = true } }
+                        nav.navigate(Routes.edit(id))
+                    },
+                    onDecision = { id -> nav.navigate(Routes.decision(id)) { popUpTo(Routes.DICTATE) { inclusive = true } } },
+                )
+            }
             composable(Routes.MANUAL) {
                 ManualEntryScreen(onBack = { nav.popBackStack() }, onSaved = { id ->
                     nav.navigate(Routes.capture(id)) { popUpTo(nav.graph.findStartDestination().id) }

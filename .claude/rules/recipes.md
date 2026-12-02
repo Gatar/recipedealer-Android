@@ -59,8 +59,8 @@ paths:
   Tag changes against such a backend: a 404 without the backend's `not_found` code = missing route (`isMissingRoute`)
   → "Serwer nie obsługuje jeszcze tagów". `Resolution.tags` is omitted when empty (old body for old backends).
 - Main screen by screen width (user, 2026-12-02; `WIDE_SCREEN_DP` = 600 in `RecipeScreens.kt`, not the "tablet
-  view" setting): wide = title, layout icon, sort button, tag-column toggle, "+" (new recipe), settings; phone = no
-  title, layout icon, tag icon (badge = number of active tags) and a "⋮" menu (Nowy przepis, Sortowanie radio,
+  view" setting): wide = title, layout icon, sort button, tag-column toggle, "+" (new recipe), settings; phone = title
+  (back since 2026-12-02 evening: it fits), layout icon, tag icon (badge = number of active tags) and a "⋮" menu (Nowy przepis, Sortowanie radio,
   Ustawienia). On the phone the tags open `TagFilterPopup` (centered, 2/3 wide, nearly opaque panel, the list behind
   not dimmed so it visibly changes); the user asked for 50 % opacity, chose this after the readability argument. The
   selection filters until cleared (no column there to hide).

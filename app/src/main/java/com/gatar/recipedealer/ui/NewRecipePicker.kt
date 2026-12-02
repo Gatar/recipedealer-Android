@@ -60,7 +60,7 @@ private const val MAX_GALLERY_PHOTOS = 10
  * call it once, high in the tree (the activity-result launchers live here).
  */
 @Composable
-fun rememberNewRecipePicker(onManual: () -> Unit): () -> Unit {
+fun rememberNewRecipePicker(onManual: () -> Unit, onDictate: () -> Unit): () -> Unit {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var open by rememberSaveable { mutableStateOf(false) }
@@ -121,8 +121,7 @@ fun rememberNewRecipePicker(onManual: () -> Unit): () -> Unit {
                         }
                     }
                     Source(Icons.Default.Link, R.string.new_recipe_url) { open = false; askUrl = true }
-                    // dictation comes with the next step (speech through POST /v1/transcriptions)
-                    Source(Icons.Default.Mic, R.string.new_recipe_dictate, note = stringResource(R.string.new_recipe_soon), enabled = false) {}
+                    Source(Icons.Default.Mic, R.string.new_recipe_dictate) { open = false; onDictate() }
                 }
             },
             confirmButton = {},
@@ -139,14 +138,12 @@ fun rememberNewRecipePicker(onManual: () -> Unit): () -> Unit {
 }
 
 @Composable
-private fun Source(icon: ImageVector, label: Int, note: String? = null, enabled: Boolean = true, onClick: () -> Unit) {
-    val color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+private fun Source(icon: ImageVector, label: Int, onClick: () -> Unit) {
     ListItem(
-        headlineContent = { Text(stringResource(label), color = color) },
-        supportingContent = note?.let { { Text(it, color = color) } },
-        leadingContent = { Icon(icon, null, tint = color) },
+        headlineContent = { Text(stringResource(label)) },
+        leadingContent = { Icon(icon, null) },
         colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-        modifier = if (enabled) Modifier.clickable(onClick = onClick) else Modifier,
+        modifier = Modifier.clickable(onClick = onClick),
     )
 }
 
