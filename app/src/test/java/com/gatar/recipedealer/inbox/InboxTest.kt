@@ -171,14 +171,14 @@ class InboxTest {
         assertEquals(1, server.requestCount)
     }
 
-    @Test fun llmFailuresAreInTheInboxAndCanBeReread() = runTest {
+    @Test fun llmFailuresAreInTheInboxAndCanBeRetried() = runTest {
         val rejected = """{"captureId":"$cid","status":"needs_attention","reason":"LLM_REQUEST_REJECTED",
             "message":"Automatic extraction was refused: bad image"}"""
         respond(200, """[$rejected,{"captureId":"other-phone","status":"needs_attention","reason":"LLM_UNAVAILABLE"}]""")
         respond(202, """{"captureId":"$cid","status":"processing"}""")
         inbox.refresh()
         assertEquals(listOf(cid, "other-phone"), inbox.items.value.map { it.captureId })
-        assertTrue(inbox.items.value.all { Inbox.canReread(it.status, it.reason) })
+        assertTrue(inbox.items.value.all { Inbox.canRetry(it.status, it.reason) })
 
         val r = inbox.forceLlm(cid)
         assertEquals(CaptureStates.PROCESSING, (r as ApiResult.Ok).value.status)
@@ -215,26 +215,6 @@ class InboxTest {
         respond(409, """{"error":"extraction_in_progress"}""")
         assertEquals(ApiErrors.EXTRACTION_IN_PROGRESS, (inbox.rereadAndWait(cid) as ApiResult.Failed).error)
         assertEquals(1, server.requestCount)
-    }
-
-    @Test fun captureOfRecipeIsTheNewestRevisionWithOne() = runTest {
-        respond(200, """[{"revisionId":"r3","origin":"USER","userName":"Ania","recipe":{}},
-            {"revisionId":"r2","origin":"MACHINE","captureId":"c2","recipe":{}},
-            {"revisionId":"r1","origin":"MACHINE","captureId":"c1","recipe":{}}]""")
-        respond(200, """[{"revisionId":"r1","origin":"USER","recipe":{}}]""")
-        assertEquals("c2", (inbox.captureOfRecipe(rid) as ApiResult.Ok).value)
-        assertEquals("/v1/recipes/$rid/revisions", server.takeRequest().path)
-        assertEquals(null, (inbox.captureOfRecipe(rid) as ApiResult.Ok).value)
-    }
-
-    @Test fun rereadOnlyForFailedExtraction() {
-        assertTrue(Inbox.canReread(CaptureStates.NEEDS_ATTENTION, Inbox.AWAITING_EXTRACTION))
-        assertTrue(Inbox.canReread(CaptureStates.NEEDS_ATTENTION, Inbox.PROCESSING_FAILED))
-        assertTrue(Inbox.canReread(CaptureStates.NEEDS_ATTENTION, Inbox.LLM_BUDGET_EXCEEDED))
-        assertTrue(!Inbox.canReread(CaptureStates.NEEDS_ATTENTION, Inbox.TARGET_GONE))
-        assertTrue(!Inbox.canReread(CaptureStates.NEEDS_ATTENTION, Inbox.RECIPE_LIMIT_REACHED))
-        assertTrue(!Inbox.canReread(CaptureStates.NEEDS_DECISION, null))
-        assertTrue(!Inbox.canReread(CaptureStates.DONE, null))
     }
 
     @Test fun aNewRecipeOverTheLimitIsDecidedAgain() {

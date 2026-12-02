@@ -6,7 +6,6 @@ import com.gatar.recipedealer.api.BackendClient
 import com.gatar.recipedealer.api.CaptureStates
 import com.gatar.recipedealer.api.CaptureView
 import com.gatar.recipedealer.api.Resolution
-import com.gatar.recipedealer.api.failure
 import kotlinx.coroutines.delay
 import com.gatar.recipedealer.store.CaptureStore
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -66,7 +65,7 @@ class Inbox(private val store: CaptureStore, private val backend: () -> BackendC
         return last
     }
 
-    /** "Ponownie odczytaj AI": the server runs the extraction again from the first LLM step; the capture is `processing`. */
+    /** "Spróbuj ponownie": the server runs the extraction again from the first LLM step; the capture is `processing`. */
     suspend fun forceLlm(captureId: String): ApiResult<CaptureView> {
         val r = (backend() ?: return NO_BACKEND).forceLlmExtraction(captureId)
         if (r is ApiResult.Ok) record(r.value)
@@ -93,16 +92,6 @@ class Inbox(private val store: CaptureStore, private val backend: () -> BackendC
             (load(captureId) as? ApiResult.Ok)?.value?.let { v = it }
         }
         return ApiResult.Ok(v)
-    }
-
-    /**
-     * The capture behind a recipe for "Ponownie odczytaj AI": the newest revision that came from one (user edits
-     * have none). Null when no revision has a capture.
-     */
-    suspend fun captureOfRecipe(recipeId: String): ApiResult<String?> {
-        val r = (backend() ?: return NO_BACKEND).revisions(recipeId)
-        if (r !is ApiResult.Ok) return r.failure()
-        return ApiResult.Ok(r.value.firstNotNullOfOrNull { it.captureId })
     }
 
     /**
@@ -163,11 +152,13 @@ class Inbox(private val store: CaptureStore, private val backend: () -> BackendC
         const val LLM_BUDGET_EXCEEDED = "LLM_BUDGET_EXCEEDED"
 
         /**
-         * A failed extraction: "Ponownie odczytaj AI" is the way out (not for TARGET_GONE / RECIPE_LIMIT_REACHED, which
-         * wait for a new decision).
+         * The AI reading itself failed (an error, not a judgement): "Spróbuj ponownie" may help. Not offered when the AI
+         * read the source and found no recipe there (`AWAITING_EXTRACTION`), nor for a recipe that exists: a new
+         * reading costs money and would change nothing (user, 2026-12-02).
          */
-        fun canReread(status: String?, reason: String?) =
-            status == CaptureStates.NEEDS_ATTENTION && reason != TARGET_GONE && reason != RECIPE_LIMIT_REACHED
+        val RETRYABLE = setOf(PROCESSING_FAILED, LLM_UNAVAILABLE, LLM_REQUEST_REJECTED, LLM_BUDGET_EXCEEDED)
+
+        fun canRetry(status: String?, reason: String?) = status == CaptureStates.NEEDS_ATTENTION && reason in RETRYABLE
 
         /** The candidates can be decided: `needs_decision`, or a NEW that waits for room under the recipe limit. */
         fun canDecide(status: String?, reason: String?) =
@@ -179,7 +170,7 @@ class Inbox(private val store: CaptureStore, private val backend: () -> BackendC
         const val NO_COMPLETE_RECIPE = "Automatic extraction found no complete recipe"
 
         /**
-         * Something the user can do now: a decision, or help with a failure ("Ponownie odczytaj AI", "Odrzuć").
+         * Something the user can do now: a decision, or help with a failure ("Spróbuj ponownie", "Odrzuć").
          * Also `AWAITING_EXTRACTION` since the server reads photos / PDFs itself: it does not come back to them.
          */
         fun needsUser(view: CaptureView) = view.status in WAITING

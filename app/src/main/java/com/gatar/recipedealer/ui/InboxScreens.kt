@@ -63,59 +63,6 @@ import com.gatar.recipedealer.store.CaptureEntry
 import com.gatar.recipedealer.upload.UploadQueue
 import kotlinx.coroutines.launch
 
-/** "Do decyzji": captures of the whole household waiting for a decision or for help. */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun InboxScreen(onOpen: (String) -> Unit) {
-    val context = LocalContext.current
-    val container = context.container
-    val items by container.inbox.items.collectAsStateWithLifecycle()
-    // photos / PDFs have no server title until a recipe is read: this phone's captures know their file name
-    val entries by container.store.entries.collectAsStateWithLifecycle()
-    val scope = rememberCoroutineScope()
-    var refreshing by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf<String?>(null) }
-    fun refresh() = scope.launch {
-        refreshing = true
-        error = apiErrorText(context, container.inbox.refresh())
-        refreshing = false
-    }
-    LaunchedEffect(Unit) { refresh() }
-    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.inbox_title)) }) }) { padding ->
-        PullToRefreshBox(refreshing, onRefresh = { refresh() }, Modifier.fillMaxSize().padding(padding)) {
-            LazyColumn(Modifier.fillMaxSize()) {
-                error?.let { item { Text(it, Modifier.padding(16.dp), color = MaterialTheme.colorScheme.error) } }
-                if (items.isEmpty() && error == null) {
-                    item {
-                        Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
-                            Text(stringResource(R.string.inbox_empty), textAlign = TextAlign.Center)
-                        }
-                    }
-                }
-                items(items, key = { it.captureId }) { v ->
-                    Column(
-                        Modifier.fillMaxWidth().clickable { onOpen(v.captureId) }.padding(horizontal = 16.dp, vertical = 12.dp),
-                        verticalArrangement = Arrangement.spacedBy(2.dp),
-                    ) {
-                        val title = v.title ?: entries.firstOrNull { it.id == v.captureId }?.title ?: v.sourceUrl
-                        Text(title ?: stringResource(R.string.untitled), style = MaterialTheme.typography.titleMedium,
-                            maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        val meta = listOfNotNull(v.receivedAt?.let(::formatInstant), backendStatusLabel(context, v.status),
-                            v.candidates.size.takeIf { it > 1 }?.let { context.getString(R.string.inbox_candidates, it) })
-                        Text(meta.joinToString(" · "), style = MaterialTheme.typography.bodySmall,
-                            color = if (v.status == CaptureStates.NEEDS_ATTENTION) MaterialTheme.colorScheme.error
-                                else MaterialTheme.colorScheme.primary)
-                        (noRecipeText(context, v.reason, v.noRecipeReason) ?: v.message)?.let {
-                            Text(it, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        }
-                    }
-                    HorizontalDivider()
-                }
-            }
-        }
-    }
-}
-
 /** NEW / UPDATE per extracted candidate of one capture (this phone's or another one's). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -186,7 +133,7 @@ fun DecisionScreen(
             Notifications.cancel(context, captureId)
             onDiscarded()
         } else {
-            error = if (isMissingRoute(r)) context.getString(R.string.discard_unsupported) else apiErrorText(context, r)
+            error = if (isMissingRoute(r)) context.getString(R.string.server_too_old) else apiErrorText(context, r)
         }
     }
     LaunchedEffect(captureId) { load() }
@@ -220,8 +167,8 @@ fun DecisionScreen(
             if (busy && rereadNote == null) Text(stringResource(R.string.loading), style = MaterialTheme.typography.bodySmall)
             error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             if (v == null) return@Column
-            if (Inbox.canReread(v.status, v.reason)) {
-                Button(onClick = { reread() }, enabled = !busy) { Text(stringResource(R.string.reread_ai)) }
+            if (Inbox.canRetry(v.status, v.reason)) {
+                Button(onClick = { reread() }, enabled = !busy) { Text(stringResource(R.string.retry_ai)) }
             }
             if (Inbox.isPending(v.status)) {
                 TextButton(onClick = { load() }, enabled = !busy) { Text(stringResource(R.string.refresh_status)) }

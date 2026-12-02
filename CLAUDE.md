@@ -48,8 +48,9 @@ without a login (the install wipes it), so their captures never reach a server.
   merge redirects), `RecipeSync` (`GET /v1/recipes` paging; no / malformed cursor → full sync that drops recipes
   the feed no longer lists), `SyncWorker` (hourly + "now"; also refreshes the inbox), `ImageCache` (blobs with the
   token, forever; `recipe.images[0]` URLs without the token).
-- `ui/` – Compose screens; bottom tabs in `MainActivity` (Przepisy · Do decyzji · Udostępnienia), decision screen
-  per capture, recipe list / detail from the cache.
+- `ui/` – Compose screens; bottom tabs in `MainActivity` (Przepisy · Nowy przepis · Udostępnienia), decision screen
+  per capture, recipe list / detail from the cache. Udostępnienia = "Czeka na Ciebie" + "Moje udostępnienia"
+  (`inbox/Shares.kt`, `inbox-llm.md`).
 - Seed assets (§10, do not rewrite): `app/src/main/assets/{extractor.js,Readability.js,stability-observer.js}`,
   fixtures in `app/src/androidTest/assets/fixtures/`, `tools/generate-extractor-fixtures.js`,
   `app/src/test/resources/expected-recipe/` (PoC merge output – starting point only), `recipe-photos/`, `poc-runs/`.

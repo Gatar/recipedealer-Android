@@ -80,5 +80,5 @@ paths:
   Revoking a device frees its name (server V23): a later login with it adds a new device.
 - Errors: `owner_required`, `last_owner`, `default_household`, `household_limit_reached`, `invalid_invitation_code`,
   `recipe_limit_reached`, `llm_budget_exceeded`, `capture_id_taken` have Polish texts (`ApiTexts`). Reasons
-  `RECIPE_LIMIT_REACHED` (the decision screen shows the candidates again: `Inbox.canDecide`; no "Ponownie odczytaj
-  AI") and `LLM_BUDGET_EXCEEDED` (re-read stays offered; the server answers 409 until next month).
+  `RECIPE_LIMIT_REACHED` (the decision screen shows the candidates again: `Inbox.canDecide`; no "Spróbuj
+  ponownie") and `LLM_BUDGET_EXCEEDED` ("Spróbuj ponownie" stays offered; the server answers 409 until next month).

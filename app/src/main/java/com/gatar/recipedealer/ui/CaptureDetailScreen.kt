@@ -55,6 +55,8 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.gatar.recipedealer.R
 import com.gatar.recipedealer.capture.CaptureService
+import com.gatar.recipedealer.capture.ResultNotifier
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import com.gatar.recipedealer.container
 import com.gatar.recipedealer.model.Capture
 import com.gatar.recipedealer.model.CaptureJson
@@ -67,21 +69,14 @@ import com.gatar.recipedealer.upload.UploadQueue
 import com.gatar.recipedealer.web.BrowserActivity
 import com.gatar.recipedealer.store.CaptureStatus
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-fun CaptureDetailScreen(
-    id: String,
-    onBack: () -> Unit,
-    onDecide: (String) -> Unit = {},
-    extraActions: @Composable (CaptureEntry) -> Unit = {},
-) {
+fun CaptureDetailScreen(id: String, onBack: () -> Unit) {
     val context = LocalContext.current
     val container = context.container
     val entries by container.store.entries.collectAsStateWithLifecycle()
     val entry = entries.firstOrNull { it.id == id }
     var confirmDelete by remember { mutableStateOf(false) }
-    var editing by rememberSaveable(stateSaver = NullableDraftSaver) { mutableStateOf<RecipeDraft?>(null) }
-    val editable = entry?.capture != null && entry.state.status in setOf(CaptureStatus.DRAFT, CaptureStatus.FAILED)
     Scaffold(
         topBar = {
             TopAppBar(
@@ -98,44 +93,17 @@ fun CaptureDetailScreen(
         },
     ) { padding ->
         if (entry == null) return@Scaffold
-        val draft = editing
-        if (draft != null && entry.capture != null) {
-            Column(
-                Modifier.fillMaxSize().padding(padding).imePadding().verticalScroll(rememberScrollState()).padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                // a photo goes into the capture's images[0] (blob:<sha256>): the new recipe's photo on the server
-                RecipeEditor(draft, rememberPhotoPicker { ref -> editing = editing?.copy(imageUrl = ref) }) { editing = it }
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = {
-                        val c = container.store.get(id)?.capture ?: return@Button
-                        container.store.saveCapture(RecipeEdits.applyEdit(c, draft.toRecipe(c.recipe)))
-                        editing = null
-                    }) { Text(stringResource(R.string.save_recipe)) }
-                    OutlinedButton(onClick = { editing = null }) { Text(stringResource(R.string.cancel)) }
-                }
-            }
-            return@Scaffold
-        }
         Column(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             StatusBlock(entry)
+            // what still helps a capture on this phone; the server's side is on the decision screen
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 val c = entry.capture
-                if (c != null && editable) {
+                val stuck = entry.state.status in setOf(CaptureStatus.DRAFT, CaptureStatus.FAILED)
+                if (c != null && stuck && ResultNotifier.isUsable(c)) {
                     Button(onClick = { container.send(id); Notifications.cancel(context, id) }) { Text(stringResource(R.string.send)) }
-                    if (container.settings.current.hasBackend) {
-                        OutlinedButton(onClick = { container.sendAsNew(id); Notifications.cancel(context, id) }) {
-                            Text(stringResource(R.string.send_as_new))
-                        }
-                    }
-                    OutlinedButton(onClick = { editing = RecipeDraft.from(c.recipe) }) { Text(stringResource(R.string.edit)) }
-                }
-                if (c != null) {
-                    OutlinedButton(onClick = { Exporter.shareJson(context, container.store, id) }) { Text(stringResource(R.string.share_json)) }
-                    OutlinedButton(onClick = { Exporter.shareZip(context, container.store, id) }) { Text(stringResource(R.string.export_zip)) }
                 }
                 if (entry.state.status == CaptureStatus.FAILED && container.processor.loadJob(id) != null) {
                     OutlinedButton(onClick = { CaptureService.restart(context, id) }) { Text(stringResource(R.string.reprocess)) }
@@ -146,20 +114,8 @@ fun CaptureDetailScreen(
                         Text(stringResource(R.string.open_page))
                     }
                 }
-                if (entry.state.status == CaptureStatus.SENT && entry.state.destination != LocalCaptureSender.DESTINATION) {
-                    val waiting = entry.state.backendStatus in Inbox.WAITING
-                    if (Inbox.canReread(entry.state.backendStatus, entry.state.backendReason)) {
-                        // the decision screen runs it and waits for the result
-                        Button(onClick = { onDecide(id) }) { Text(stringResource(R.string.reread_ai)) }
-                    } else if (waiting || entry.state.backendRecipes.isNotEmpty()) {
-                        Button(onClick = { onDecide(id) }) { Text(stringResource(R.string.decide)) }
-                    }
-                    OutlinedButton(onClick = { UploadQueue.scheduleStatusNow(context, id) }) { Text(stringResource(R.string.refresh_status)) }
-                }
-                extraActions(entry)
             }
             entry.capture?.let { RecipeView(it, container.store.filesDir(id)) }
-            entry.capture?.let { RawJson(it) }
         }
     }
     if (confirmDelete) {
@@ -276,18 +232,5 @@ private fun Groups(groups: List<Group>, numbered: Boolean) {
     groups.forEach { g ->
         g.name?.let { Text(it, style = MaterialTheme.typography.titleSmall) }
         g.items.forEachIndexed { i, item -> Text(if (numbered) "${i + 1}. $item" else "• $item") }
-    }
-}
-
-@Composable
-private fun RawJson(c: Capture) {
-    var open by rememberSaveable { mutableStateOf(false) }
-    TextButton(onClick = { open = !open }) { Text(stringResource(R.string.raw_json)) }
-    if (open) {
-        val json = remember(c) { CaptureJson.encodeToString(Capture.serializer(), c) }
-        SelectionContainer {
-            Text(json.take(50_000), fontFamily = FontFamily.Monospace, fontSize = 11.sp,
-                modifier = Modifier.horizontalScroll(rememberScrollState()))
-        }
     }
 }

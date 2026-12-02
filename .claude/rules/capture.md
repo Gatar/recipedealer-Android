@@ -120,4 +120,5 @@ Web gotchas:
 ## Preview, editing, manual entry (§6.7, D5)
 - `capture/RecipeEdits.kt`: `RecipeDraft` (form strings ↔ Recipe, items one per line), `applyEdit` (changed fields →
   provenance `user`, raw untouched, completeness recomputed), `manualCapture` (`MANUAL`, provenance `manual`).
-- Editing only while DRAFT / FAILED: a sent capture cannot change (idempotent PUT answers 200 and keeps the old one).
+- A capture is not edited on the phone any more (2026-12-02: sent at once, fixed in the recipe editor afterwards); a
+  sent capture cannot change anyway (idempotent PUT answers 200 and keeps the old one).

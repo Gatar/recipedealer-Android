@@ -67,7 +67,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.AlertDialog
-import com.gatar.recipedealer.api.CaptureStates
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -503,45 +502,6 @@ fun RecipeDetailScreen(
             else -> note = apiErrorText(context, r)
         }
     }
-    var confirmReread by remember { mutableStateOf(false) }
-    var rereading by remember { mutableStateOf(false) }
-    var rereadNote by remember { mutableStateOf<String?>(null) }
-    /** "Ponownie odczytaj AI": the newest capture behind the recipe through the LLM steps again; the result is a revision. */
-    fun reread() = scope.launch {
-        rereading = true
-        rereadNote = context.getString(R.string.loading)
-        val captureId = container.inbox.captureOfRecipe(recipeId)
-        val id = (captureId as? ApiResult.Ok)?.value
-        if (id == null) {
-            rereadNote = apiErrorText(context, captureId) ?: context.getString(R.string.reread_no_capture)
-            rereading = false
-            return@launch
-        }
-        val r = container.inbox.rereadAndWait(id) { rereadNote = context.getString(R.string.reread_running) }
-        rereadNote = when {
-            isMissingRoute(r) -> context.getString(R.string.reread_unsupported)
-            r !is ApiResult.Ok -> apiErrorText(context, r)
-            else -> {
-                val v = r.value
-                if (v.status == CaptureStates.DONE) container.recipeSync.sync()
-                val text = rereadResultText(context, v)
-                if (text == context.getString(R.string.reread_done)) context.getString(R.string.reread_recipe_done)
-                else listOfNotNull(text, backendReasonText(context, v.reason, v.noRecipeReason),
-                    v.message.takeIf { noRecipeText(context, v.reason, v.noRecipeReason) == null }).joinToString("\n")
-            }
-        }
-        rereading = false
-    }
-    if (confirmReread) {
-        AlertDialog(
-            onDismissRequest = { confirmReread = false },
-            text = { Text(stringResource(R.string.reread_recipe_confirm)) },
-            confirmButton = {
-                TextButton(onClick = { confirmReread = false; reread() }) { Text(stringResource(R.string.reread_ai)) }
-            },
-            dismissButton = { TextButton(onClick = { confirmReread = false }) { Text(stringResource(R.string.cancel)) } },
-        )
-    }
     LaunchedEffect(recipeId) {
         val client = container.backend() ?: return@LaunchedEffect
         when (val r = client.recipe(recipeId, container.recipes.get(recipeId)?.detailEtag)) {
@@ -610,13 +570,9 @@ fun RecipeDetailScreen(
                 }
             }
             if (!settings.hasBackend) return
-            rereadNote?.let { Text(it, style = MaterialTheme.typography.titleSmall, color = color) }
-            Row {
-                TextButton(onClick = { confirmReread = true }, enabled = !rereading) {
-                    Text(stringResource(R.string.reread_ai), color = color)
-                }
-                TextButton(onClick = onStats) { Text(stringResource(R.string.stats_title), color = color) }
-            }
+            // no "read again with AI" here (user, 2026-12-02): a recipe exists, so the reading worked; another one
+            // costs money and changes nothing. A failed reading is retried from "Czeka na Ciebie".
+            TextButton(onClick = onStats) { Text(stringResource(R.string.stats_title), color = color) }
         }
         if (picking && cached != null) {
             TagPickerDialog(catalog, cached.tags, onDismiss = { picking = false },

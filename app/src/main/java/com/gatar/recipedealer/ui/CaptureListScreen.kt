@@ -1,9 +1,12 @@
 package com.gatar.recipedealer.ui
 
+import android.content.Context
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,23 +17,32 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Notes
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.PictureAsPdf
+import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -39,28 +51,77 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.gatar.recipedealer.Notifications
 import com.gatar.recipedealer.R
+import com.gatar.recipedealer.api.ApiResult
+import com.gatar.recipedealer.api.CaptureStates
+import com.gatar.recipedealer.capture.CaptureService
 import com.gatar.recipedealer.container
 import com.gatar.recipedealer.inbox.Inbox
+import com.gatar.recipedealer.inbox.Shares
+import com.gatar.recipedealer.inbox.Shares.Waiting
 import com.gatar.recipedealer.model.SourceType
+import com.gatar.recipedealer.recipes.RecipeEditSession
 import com.gatar.recipedealer.store.CaptureEntry
 import com.gatar.recipedealer.store.CaptureStatus
+import com.gatar.recipedealer.upload.UploadQueue
+import com.gatar.recipedealer.web.BrowserActivity
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 
+/** Where a tap on a share leads. */
+class ShareNavigation(
+    /** One of this phone's captures: what it became, its decision, or its detail. */
+    val share: (CaptureEntry) -> Unit,
+    val capture: (String) -> Unit,
+    val decision: (String) -> Unit,
+    val recipe: (String) -> Unit,
+    val editRecipe: (String) -> Unit,
+)
+
+/**
+ * "Udostępnienia" (user, 2026-12-02; "Do decyzji" merged into it): "Czeka na Ciebie" – what the household has to
+ * decide or fix, hidden when empty – then "Moje udostępnienia", this phone's history.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CaptureListScreen(
-    onOpen: (String) -> Unit,
+fun SharesScreen(
+    open: ShareNavigation,
     onSettings: (() -> Unit)? = null,
-    onManual: (() -> Unit)? = null,
+    onNewRecipe: (() -> Unit)? = null,
 ) {
-    val container = LocalContext.current.container
+    val context = LocalContext.current
+    val container = context.container
     val entries by container.store.entries.collectAsStateWithLifecycle()
+    val inbox by container.inbox.items.collectAsStateWithLifecycle()
+    val recipes by container.recipes.recipes.collectAsStateWithLifecycle()
+    val waiting = Shares.waiting(inbox, entries, recipes)
+    val mine = Shares.mine(entries, waiting)
+    val scope = rememberCoroutineScope()
+    var refreshing by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf<String?>(null) }
+    var confirmDiscard by remember { mutableStateOf<String?>(null) }
+    fun refresh() = scope.launch {
+        refreshing = true
+        error = apiErrorText(context, container.inbox.refresh())
+        container.recipeSync.sync()
+        refreshing = false
+    }
+    /** Runs [action] for row [key]: one at a time, its error shown above the list. */
+    fun run(key: String, action: suspend () -> ApiResult<*>) = scope.launch {
+        busy = key
+        val r = action()
+        error = if (isMissingRoute(r)) context.getString(R.string.server_too_old) else apiErrorText(context, r)
+        busy = null
+    }
+    LaunchedEffect(Unit) { refresh() }
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.tab_captures)) },
                 actions = {
-                    onManual?.let {
+                    onNewRecipe?.let {
                         IconButton(onClick = it) { Icon(Icons.Default.Add, stringResource(R.string.new_recipe)) }
                     }
                     onSettings?.let {
@@ -70,23 +131,184 @@ fun CaptureListScreen(
             )
         },
     ) { padding ->
-        if (entries.isEmpty()) {
-            Box(Modifier.fillMaxSize().padding(padding).padding(32.dp), contentAlignment = Alignment.Center) {
-                Text(stringResource(R.string.list_empty), textAlign = TextAlign.Center)
-            }
-        } else {
-            LazyColumn(Modifier.fillMaxSize().padding(padding)) {
-                items(entries, key = { it.id }) { entry ->
-                    CaptureRow(entry, onClick = { onOpen(entry.id) }, onRetry = { container.send(entry.id) })
+        PullToRefreshBox(refreshing, onRefresh = { refresh() }, Modifier.fillMaxSize().padding(padding)) {
+            LazyColumn(Modifier.fillMaxSize()) {
+                error?.let { item { Text(it, Modifier.padding(16.dp), color = MaterialTheme.colorScheme.error) } }
+                if (waiting.isNotEmpty()) {
+                    item { SectionHeader(stringResource(R.string.shares_waiting)) }
+                    items(waiting, key = { it.key }) { w ->
+                        val enabled = busy == null
+                        when (w) {
+                            is Waiting.Server -> ServerRow(w, enabled, open,
+                                onRetry = {
+                                    run(w.key) {
+                                        container.inbox.forceLlm(w.view.captureId).also {
+                                            if (it is ApiResult.Ok) {
+                                                Notifications.cancel(context, w.view.captureId)
+                                                UploadQueue.scheduleStatus(context, w.view.captureId, delaySeconds = 10)
+                                            }
+                                        }
+                                    }
+                                },
+                                onDiscard = { confirmDiscard = w.view.captureId })
+                            is Waiting.Local -> LocalRow(w, enabled, open)
+                            is Waiting.Partial -> PartialRow(w, enabled, open,
+                                onAccept = { run(w.key) { acceptUnchanged(context, scope, w.recipe.recipeId) } })
+                        }
+                        HorizontalDivider()
+                    }
+                }
+                item { SectionHeader(stringResource(R.string.shares_mine)) }
+                if (mine.isEmpty()) {
+                    item {
+                        Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
+                            Text(stringResource(R.string.list_empty), textAlign = TextAlign.Center)
+                        }
+                    }
+                }
+                items(mine, key = { "mine:" + it.id }) { entry ->
+                    CaptureRow(entry, onClick = { open.share(entry) })
                     HorizontalDivider()
                 }
             }
         }
     }
+    confirmDiscard?.let { id ->
+        AlertDialog(
+            onDismissRequest = { confirmDiscard = null },
+            text = { Text(stringResource(R.string.discard_confirm)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmDiscard = null
+                    run("server:$id") {
+                        container.inbox.discard(id).also { if (it is ApiResult.Ok) Notifications.cancel(context, id) }
+                    }
+                }) { Text(stringResource(R.string.discard_ok)) }
+            },
+            dismissButton = { TextButton(onClick = { confirmDiscard = null }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
+}
+
+/**
+ * "Zaakceptuj" of an incomplete recipe: the unchanged head saved as the user's ("Zatwierdzam bez zmian" without
+ * opening the editor), so it no longer needs review.
+ */
+private suspend fun acceptUnchanged(context: Context, scope: CoroutineScope, recipeId: String): ApiResult<*> {
+    val container = context.container
+    val client = container.backend() ?: return Inbox.NO_BACKEND
+    val session = RecipeEditSession(client, container.recipes, recipeId, scope)
+    val started = session.start()
+    val initial = session.state.value.initial
+    if (started !is ApiResult.Ok || initial == null) {
+        session.cancel()
+        return started
+    }
+    val saved = session.save(initial)
+    if (saved !is ApiResult.Ok) session.cancel()
+    return saved
 }
 
 @Composable
-private fun CaptureRow(entry: CaptureEntry, onClick: () -> Unit, onRetry: () -> Unit) {
+private fun SectionHeader(text: String) {
+    Text(text, Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp),
+        style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun WaitingRow(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    title: String,
+    meta: String,
+    attention: Boolean,
+    note: String?,
+    onClick: () -> Unit,
+    actions: @Composable () -> Unit = {},
+) {
+    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp)) {
+        Icon(icon, null, Modifier.padding(top = 2.dp))
+        Spacer(Modifier.width(16.dp))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(meta, style = MaterialTheme.typography.bodySmall,
+                color = if (attention) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
+            note?.let { Text(it, style = MaterialTheme.typography.bodySmall, maxLines = 3, overflow = TextOverflow.Ellipsis) }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { actions() }
+        }
+    }
+}
+
+@Composable
+private fun ServerRow(w: Waiting.Server, enabled: Boolean, open: ShareNavigation, onRetry: () -> Unit, onDiscard: () -> Unit) {
+    val context = LocalContext.current
+    val v = w.view
+    val title = v.title ?: w.local?.title ?: v.sourceUrl ?: stringResource(R.string.untitled)
+    val meta = listOfNotNull(v.receivedAt?.let(::formatInstant), backendStatusLabel(context, v.status),
+        v.candidates.size.takeIf { it > 1 }?.let { context.getString(R.string.inbox_candidates, it) }).joinToString(" · ")
+    val note = backendReasonText(context, v.reason, v.noRecipeReason)
+        ?.let { reason -> listOfNotNull(reason, v.message.takeIf { noRecipeText(context, v.reason, v.noRecipeReason) == null }).joinToString(" ") }
+        ?: v.message
+    WaitingRow(sourceIcon(w.local?.type ?: sourceType(v.sourceType)), title, meta, v.status == CaptureStates.NEEDS_ATTENTION, note,
+        onClick = { open.decision(v.captureId) }) {
+        if (Inbox.canRetry(v.status, v.reason)) {
+            OutlinedButton(onClick = onRetry, enabled = enabled) { Text(stringResource(R.string.retry_ai)) }
+        }
+        if (Inbox.canDiscard(v.status, v.recipes)) {
+            TextButton(onClick = onDiscard, enabled = enabled) { Text(stringResource(R.string.discard_short)) }
+        }
+    }
+}
+
+@Composable
+private fun LocalRow(w: Waiting.Local, enabled: Boolean, open: ShareNavigation) {
+    val context = LocalContext.current
+    val container = context.container
+    val e = w.entry
+    val note = e.state.error ?: stringResource(if (w.usable) R.string.shares_not_sent else R.string.shares_not_read)
+    WaitingRow(sourceIcon(e.type), e.title ?: stringResource(R.string.untitled),
+        formatInstant(e.capturedAt) + " · " + statusText(e), attention = true, note = note, onClick = { open.capture(e.id) }) {
+        if (w.usable) {
+            OutlinedButton(onClick = { container.send(e.id); Notifications.cancel(context, e.id) }, enabled = enabled) {
+                Text(stringResource(R.string.send))
+            }
+        }
+        if (e.type == SourceType.WEB && container.processor.webUrl(e.id) != null) {
+            OutlinedButton(onClick = { context.startActivity(BrowserActivity.intent(context, e.id)) }, enabled = enabled) {
+                Text(stringResource(R.string.open_page))
+            }
+        }
+        if (e.state.status == CaptureStatus.FAILED && container.processor.loadJob(e.id) != null) {
+            TextButton(onClick = { CaptureService.restart(context, e.id) }, enabled = enabled) { Text(stringResource(R.string.reprocess)) }
+        }
+    }
+}
+
+@Composable
+private fun PartialRow(w: Waiting.Partial, enabled: Boolean, open: ShareNavigation, onAccept: () -> Unit) {
+    val context = LocalContext.current
+    WaitingRow(Icons.Default.Restaurant, w.recipe.title ?: stringResource(R.string.untitled),
+        stringResource(R.string.shares_partial), attention = true, note = missingText(context, w.missing),
+        onClick = { open.recipe(w.recipe.recipeId) }) {
+        OutlinedButton(onClick = onAccept, enabled = enabled) { Text(stringResource(R.string.accept)) }
+        TextButton(onClick = { open.editRecipe(w.recipe.recipeId) }, enabled = enabled) { Text(stringResource(R.string.edit)) }
+    }
+}
+
+/** "Brak: składników, kroków przygotowania". */
+fun missingText(context: Context, missing: Set<Shares.Missing>): String =
+    context.getString(R.string.missing_parts, missing.sorted().joinToString(", ") {
+        context.getString(when (it) {
+            Shares.Missing.TITLE -> R.string.missing_title
+            Shares.Missing.INGREDIENTS -> R.string.missing_ingredients
+            Shares.Missing.STEPS -> R.string.missing_steps
+        })
+    })
+
+private fun sourceType(s: String?): SourceType? = s?.let { runCatching { SourceType.valueOf(it.uppercase()) }.getOrNull() }
+
+@Composable
+private fun CaptureRow(entry: CaptureEntry, onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -101,13 +323,6 @@ private fun CaptureRow(entry: CaptureEntry, onClick: () -> Unit, onRetry: () -> 
                 style = MaterialTheme.typography.bodySmall,
                 color = statusColor(entry.state.status),
             )
-            entry.state.error?.let {
-                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error,
-                    maxLines = 2, overflow = TextOverflow.Ellipsis)
-            }
-        }
-        if (entry.state.status == CaptureStatus.FAILED && entry.capture != null) {
-            TextButton(onClick = onRetry) { Text(stringResource(R.string.retry)) }
         }
     }
 }

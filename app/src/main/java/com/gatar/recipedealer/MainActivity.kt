@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Inbox
 import androidx.compose.material3.IconButton
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
@@ -43,10 +42,14 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.gatar.recipedealer.ui.CaptureDetailScreen
-import com.gatar.recipedealer.ui.CaptureListScreen
+import com.gatar.recipedealer.ui.SharesScreen
+import com.gatar.recipedealer.ui.ShareNavigation
+import com.gatar.recipedealer.inbox.Inbox
+import com.gatar.recipedealer.inbox.Shares
+import com.gatar.recipedealer.store.CaptureEntry
+import com.gatar.recipedealer.store.CaptureStatus
 import com.gatar.recipedealer.ui.DecisionScreen
 import com.gatar.recipedealer.ui.ExtractionStatsScreen
-import com.gatar.recipedealer.ui.InboxScreen
 import com.gatar.recipedealer.ui.LoginScreen
 import com.gatar.recipedealer.ui.PasswordScreen
 import com.gatar.recipedealer.ui.ManualEntryScreen
@@ -106,7 +109,7 @@ class MainActivity : ComponentActivity() {
     private fun target(intent: Intent): String? = when {
         intent.getBooleanExtra(EXTRA_LOGIN, false) -> Routes.LOGIN
         intent.getStringExtra(EXTRA_DECISION_ID) != null -> Routes.decision(intent.getStringExtra(EXTRA_DECISION_ID)!!)
-        else -> intent.getStringExtra(EXTRA_CAPTURE_ID)?.let(Routes::capture)
+        else -> intent.getStringExtra(EXTRA_CAPTURE_ID)?.let { id -> Routes.ofCapture(container.store.get(id), id) }
     }
 
     companion object {
@@ -135,7 +138,6 @@ object Routes {
     const val REVISIONS = "recipe/{id}/revisions"
     const val STATS = "recipe/{id}/stats"
     const val LIST = "list"
-    const val INBOX = "inbox"
     const val CAPTURE = "capture/{id}"
     const val DECISION = "decision/{id}"
     const val SETTINGS = "settings"
@@ -150,13 +152,22 @@ object Routes {
     fun edit(id: String, revision: String? = null) = "recipe/$id/edit" + (revision?.let { "?revision=$it" } ?: "")
     fun revisions(id: String) = "recipe/$id/revisions"
     fun stats(id: String) = "recipe/$id/stats"
+
+    /** A capture opens what it became: its decision while the server waits, its recipe once applied, else its detail. */
+    fun ofCapture(entry: CaptureEntry?, id: String): String {
+        val st = entry?.state ?: return capture(id)
+        return when {
+            st.status == CaptureStatus.SENT && st.backendStatus in Inbox.WAITING -> decision(id)
+            st.status == CaptureStatus.SENT && st.backendRecipes.isNotEmpty() -> recipe(st.backendRecipes.first().recipeId)
+            else -> capture(id)
+        }
+    }
 }
 
 private data class Tab(val route: String, val label: Int, val icon: ImageVector)
 
 private val TABS = listOf(
     Tab(Routes.RECIPES, R.string.list_title, Icons.Default.Restaurant),
-    Tab(Routes.INBOX, R.string.tab_inbox, Icons.Default.Inbox),
     Tab(Routes.LIST, R.string.tab_captures, Icons.Default.Share),
 )
 
@@ -166,6 +177,9 @@ private fun AppNavHost(nav: NavHostController) {
     val current by nav.currentBackStackEntryAsState()
     val route = current?.destination?.route
     val inbox by container.inbox.items.collectAsStateWithLifecycle()
+    val entries by container.store.entries.collectAsStateWithLifecycle()
+    val recipes by container.recipes.recipes.collectAsStateWithLifecycle()
+    val waiting = Shares.waiting(inbox, entries, recipes).size
     val settings by container.settings.settings.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) {
         container.inbox.refresh()
@@ -182,10 +196,7 @@ private fun AppNavHost(nav: NavHostController) {
         bottomBar = {
             if (TABS.any { it.route == route }) {
                 NavigationBar {
-                    // "Do decyzji" only when something waits (user, 2026-11-24); it stays while open, so the last
-                    // decision does not pull the screen away
-                    val shown = TABS.filter { it.route != Routes.INBOX || inbox.isNotEmpty() || route == Routes.INBOX }
-                    shown.forEachIndexed { i, tab ->
+                    TABS.forEachIndexed { i, tab ->
                         // "Nowy przepis" right after "Przepisy": the middle of two tabs, the same place with three
                         if (i == 1) NewRecipeItem(openNewRecipe)
                         NavigationBarItem(
@@ -198,14 +209,14 @@ private fun AppNavHost(nav: NavHostController) {
                                 }
                             },
                             icon = {
-                                if (tab.route == Routes.INBOX && inbox.isNotEmpty()) {
-                                    BadgedBox(badge = { Badge { Text(inbox.size.toString()) } }) { Icon(tab.icon, null) }
+                                // "Czeka na Ciebie" counts on the Udostępnienia tab (it replaced "Do decyzji", user 2026-12-02)
+                                if (tab.route == Routes.LIST && waiting > 0) {
+                                    BadgedBox(badge = { Badge { Text(waiting.toString()) } }) { Icon(tab.icon, null) }
                                 } else Icon(tab.icon, null)
                             },
                             label = { Text(stringResource(tab.label)) },
                         )
                     }
-                    if (shown.size == 1) NewRecipeItem(openNewRecipe)
                 }
             }
         },
@@ -259,19 +270,20 @@ private fun AppNavHost(nav: NavHostController) {
                 })
             }
             composable(Routes.LIST) {
-                CaptureListScreen(
-                    onOpen = { nav.navigate(Routes.capture(it)) },
+                SharesScreen(
+                    open = ShareNavigation(
+                        share = { nav.navigate(Routes.ofCapture(it, it.id)) },
+                        capture = { nav.navigate(Routes.capture(it)) },
+                        decision = { nav.navigate(Routes.decision(it)) },
+                        recipe = { nav.navigate(Routes.recipe(it)) },
+                        editRecipe = { nav.navigate(Routes.edit(it)) },
+                    ),
                     onSettings = { nav.navigate(Routes.SETTINGS) },
-                    onManual = openNewRecipe,
+                    onNewRecipe = openNewRecipe,
                 )
             }
-            composable(Routes.INBOX) { InboxScreen(onOpen = { nav.navigate(Routes.decision(it)) }) }
             composable(Routes.CAPTURE) { back ->
-                CaptureDetailScreen(
-                    id = back.arguments?.getString("id").orEmpty(),
-                    onBack = { nav.popBackStack() },
-                    onDecide = { nav.navigate(Routes.decision(it)) },
-                )
+                CaptureDetailScreen(id = back.arguments?.getString("id").orEmpty(), onBack = { nav.popBackStack() })
             }
             composable(Routes.DECISION) { back ->
                 DecisionScreen(
@@ -308,8 +320,10 @@ private fun AppNavHost(nav: NavHostController) {
                 )
             }
             composable(Routes.MANUAL) {
+                // sent like any capture; the Udostępnienia tab shows where it went
                 ManualEntryScreen(onBack = { nav.popBackStack() }, onSaved = { id ->
-                    nav.navigate(Routes.capture(id)) { popUpTo(nav.graph.findStartDestination().id) }
+                    container.send(id)
+                    nav.navigate(Routes.LIST) { popUpTo(nav.graph.findStartDestination().id) }
                 })
             }
         }

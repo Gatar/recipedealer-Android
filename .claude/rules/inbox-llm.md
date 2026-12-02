@@ -21,17 +21,32 @@ A processed capture ends in `needs_decision` when there is a real choice: the us
 2026-10-27 a candidate that matches no recipe becomes a new recipe without asking (capture goes straight to `done`);
 `StatusWorker` syncs on every `done`, so such a recipe shows up right away.
 `StatusWorker` polls while `accepted` / `processing`, then notifies on `needs_decision` / `needs_attention`
-(tap → decision screen). Every `needs_attention` is in "Do decyzji" (user, 2026-10-28), also `AWAITING_EXTRACTION`
-(the server reads photos / PDFs itself now and does not come back to them), `LLM_UNAVAILABLE` /
-`LLM_REQUEST_REJECTED`, with a Polish reason + the server's `message`. `recipe_gone` / `already_resolved` reload the
-capture. Server messages come in English.
-"Odrzuć (to nie przepis)" (user, 2026-10-28; e.g. an invoice shared by mistake): decision screen, a waiting capture
-without recipes (`Inbox.canDiscard`), confirm dialog → `DELETE /v1/captures/{id}` (backend b8a3535) deletes it on the
-server and the phone; 404 `not_found` = already deleted; 409 `capture_applied`; missing route → "nie obsługuje".
-Every `needs_attention` but `TARGET_GONE` (`Inbox.canReread`) offers "Ponownie odczytaj AI" on the
-decision screen (the capture detail links there): `POST …/llm-extraction`, then the screen polls every 3 s (≤ 3 min)
-and says how it ended (failed again / no complete recipe, recipe unchanged / done); `StatusWorker` notifies if the
-user left. 503 `llm_unavailable` is `Failed`, not `Retry`.
+(tap → decision screen). `recipe_gone` / `already_resolved` reload the capture. Server messages come in English.
+
+## Udostępnienia tab (user, 2026-12-02: "Do decyzji" merged into it)
+`ui/CaptureListScreen.kt` (`SharesScreen`), logic in `inbox/Shares.kt` (JVM-tested in `SharesTest`):
+- "Czeka na Ciebie", hidden when empty, count as a badge on the tab: every `needs_decision` / `needs_attention`
+  of the household (`GET /v1/captures`, other phones too) with the Polish reason (`backendReasonText`, `noRecipeText`,
+  plus the server's `message`); this phone's DRAFT / FAILED captures (nothing read, never sent, upload failed:
+  "Wyślij" when usable, "Otwórz stronę", "Przetwórz ponownie"); recipes that need review **and** lack title,
+  ingredients or steps (`Shares.partial`; a complete LLM reading also needs review and does not count) with
+  "Brak: …", "Zaakceptuj" (the unchanged head saved through `RecipeEditSession`, like "Zatwierdzam bez zmian") and
+  "Popraw" (editor).
+- "Moje udostępnienia": this phone's captures without those above. A tap opens what the capture became
+  (`Routes.ofCapture`: decision while the server waits, recipe once applied, else the capture detail); the result
+  notification's tap goes the same way.
+- The capture detail keeps status, preview, "Wyślij" (a usable draft / failed upload), "Przetwórz ponownie",
+  "Otwórz stronę" and delete. JSON / ZIP export, editing a capture, "Wyślij jako nowy", "Zdecyduj", "Odśwież
+  status" and the raw JSON are gone. Manual entry sends at once and opens the tab.
+- "Odrzuć" (an invoice shared by mistake, user 2026-10-28): a waiting capture without recipes (`Inbox.canDiscard`),
+  confirm dialog → `DELETE /v1/captures/{id}` (backend b8a3535) deletes it on the server and the phone; 404
+  `not_found` = already deleted; 409 `capture_applied`; missing route → "Serwer nie obsługuje jeszcze tej funkcji".
+- "Spróbuj ponownie" (`Inbox.canRetry`, user 2026-12-02) only when the AI reading itself failed:
+  `PROCESSING_FAILED`, `LLM_UNAVAILABLE`, `LLM_REQUEST_REJECTED`, `LLM_BUDGET_EXCEEDED`. Never for
+  `AWAITING_EXTRACTION` (the AI read the source and found no recipe) and never for an existing recipe: a new reading
+  costs money and changes nothing (the recipe view's "Ponownie odczytaj AI" is gone). In the row:
+  `POST …/llm-extraction`, then the `StatusWorker`; on the decision screen it polls every 3 s (≤ 3 min) and says how
+  it ended. 503 `llm_unavailable` is `Failed`, not `Retry`.
 
 ## LLM extraction (backend 2026-10-28)
 Backend: `RecipeDealerBE-PoC/CLAUDE.md` and its `.claude/rules/llm.md`, shapes in `docs/api.md`. Cascade heuristic
@@ -48,11 +63,7 @@ arrives later comes again in the sync feed.
   without `not_found` → `isMissingRoute`. A forced run that finds no complete recipe never changes an already applied
   recipe (the capture returns to its state, message in English); a run on a recipe whose head the user wrote only adds
   a proposal (machine revision).
-- From a capture: decision screen (see above).
-- From a recipe: "Ponownie odczytaj AI" at the end of the recipe view, phone and tablet view (next to the stats),
-  confirm dialog → `Inbox.captureOfRecipe` (newest revision with a `captureId` from
-  `GET /v1/recipes/{recipeId}/revisions`; the field is omitted on user edits; offered only when some revision has one) →
-  `Inbox.rereadAndWait` (shared with the decision screen) → sync on `done`.
+- From the app: "Spróbuj ponownie" only (Udostępnienia tab above); the server endpoint itself has no limits.
 - "Statystyki dla nerdów" (`ui/StatsScreen.kt`, route `recipe/{id}/stats`): text button at the end of the recipe view
   (phone and tablet view; `TabletRecipeView` footer) → `GET /v1/recipes/{recipeId}/extraction-stats`: totals, per
   model, runs oldest first with Polish step / status labels, raw validation errors, tokens, latency, cost in USD
