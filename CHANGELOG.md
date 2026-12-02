@@ -71,7 +71,8 @@ History moved out of `CLAUDE.md` (2026-11-30). New releases are added here (`rel
   backend: "Serwer nie obsługuje jeszcze porównania"). Verified with the debug build on the emulator against stage
   (merged tab, partial recipe, similar recipe, comparison toggle / scroll / highlights); production checked after the
   promotion (health, logs). JVM tests green. Not verified: `ShareFlowTest` upload (the install wipes the login). The
-  release APK itself is not installed anywhere yet.
+  release APK itself is not installed anywhere yet; the 1.5.0 debug build is on the tablet (2026-12-02, installed over
+  the previous debug build).
 
 ## Milestones
 
