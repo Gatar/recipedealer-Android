@@ -90,6 +90,18 @@ Web gotchas:
   white, ≤ 10 pages, original attached as `document-N.pdf`.
 - `am start` has no array-of-URI extra: SEND_MULTIPLE is covered by `ShareFlowTest` (instrumented).
 
+## In-app sources: "Nowy przepis" (user, 2026-12-02)
+- `ui/NewRecipePicker.kt` (`rememberNewRecipePicker`, held once in `MainActivity`): bottom bar item after "Przepisy"
+  (phone and tablet), the "+" in the tablet top bar and the Udostępnienia tab, the phone's "⋮" menu. Items: Wpisz
+  ręcznie (manual form), Wybierz zdjęcie (`PickMultipleVisualMedia`, ≤ 10), Wybierz plik PDF / DOCX (`OpenDocument`),
+  Zrób zdjęcie (`TakePicture` into `cache/photos/`, deleted after the copy), Wpisz adres internetowy (prefilled from
+  the clipboard, `normalizeUrl` adds `https://`), Podyktuj przepis (disabled, "wkrótce" – next step).
+- Everything but manual entry goes through `share/CaptureLauncher` (shared with `ShareActivity`): the same routing,
+  copy into app storage and service / `BrowserActivity` as a share; `inApp` opens the capture screen even in
+  background mode. `share.action` = `app:gallery` / `app:file` / `app:camera` / `app:url`.
+- DOCX (`capture/DocxText`, also as a share): `word/document.xml` → text (paragraph = line), sent as a TEXT capture
+  with the file name as title; images in it are lost. The old binary `.doc` is not read.
+
 ## Preview, editing, manual entry (§6.7, D5)
 - `capture/RecipeEdits.kt`: `RecipeDraft` (form strings ↔ Recipe, items one per line), `applyEdit` (changed fields →
   provenance `user`, raw untouched, completeness recomputed), `manualCapture` (`MANUAL`, provenance `manual`).

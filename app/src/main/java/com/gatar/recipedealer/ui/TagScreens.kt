@@ -57,6 +57,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -160,6 +165,44 @@ fun TagColumn(
                         Modifier.padding(horizontal = 6.dp, vertical = 4.dp).clip(PillShape)
                             .toggleable(on, role = Role.Checkbox) { onToggle(tag.id) })
                 }
+            }
+        }
+    }
+}
+
+/**
+ * The phone's tag filter (user, 2026-12-02): a centered panel 2/3 of the screen wide over the recipe list, which is
+ * not dimmed, so the list visibly changes with every tap beside and below it. The panel itself is opaque: at 94 % the
+ * list's titles already showed through the pills on the emulator (50 % as first asked would be unreadable).
+ */
+@Composable
+fun TagFilterPopup(
+    used: List<UsedCategory>,
+    selected: Set<String>,
+    collapsed: Set<String>,
+    onToggle: (String) -> Unit,
+    onFold: (String) -> Unit,
+    onClear: () -> Unit,
+    onManage: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        (LocalView.current.parent as? DialogWindowProvider)?.window?.setDimAmount(0f)
+        val maxHeight = (LocalConfiguration.current.screenHeightDp * 0.7f).dp
+        Surface(
+            Modifier.fillMaxWidth(2f / 3f).heightIn(max = maxHeight),
+            shape = RoundedCornerShape(20.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            shadowElevation = 12.dp,
+        ) {
+            Column {
+                Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.tags_filter_title), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                    TextButton(onClick = onDismiss) { Text(stringResource(R.string.tags_filter_done)) }
+                }
+                TagColumn(used, selected, collapsed, onToggle, onFold, onClear, onManage,
+                    Modifier.weight(1f, fill = false).padding(bottom = 8.dp))
             }
         }
     }

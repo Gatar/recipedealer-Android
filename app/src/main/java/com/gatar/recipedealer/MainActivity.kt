@@ -56,6 +56,11 @@ import com.gatar.recipedealer.ui.RevisionsScreen
 import com.gatar.recipedealer.ui.RecipeListScreen
 import com.gatar.recipedealer.ui.SettingsScreen
 import com.gatar.recipedealer.ui.TagManagerScreen
+import com.gatar.recipedealer.ui.rememberNewRecipePicker
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.filled.Add
 import com.gatar.recipedealer.ui.theme.RecipeDealerTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.unit.dp
@@ -168,6 +173,7 @@ private fun AppNavHost(nav: NavHostController) {
     LaunchedEffect(settings.needsLogin) {
         if (settings.needsLogin) nav.navigate(Routes.LOGIN) { launchSingleTop = true }
     }
+    val openNewRecipe = rememberNewRecipePicker(onManual = { nav.navigate(Routes.MANUAL) })
     Scaffold(
         // stage: a strip on every screen, so nothing real is saved there by mistake (user, 2026-12-01)
         topBar = { if (settings.environment == AppEnvironment.STAGE) StageBanner() },
@@ -176,7 +182,10 @@ private fun AppNavHost(nav: NavHostController) {
                 NavigationBar {
                     // "Do decyzji" only when something waits (user, 2026-11-24); it stays while open, so the last
                     // decision does not pull the screen away
-                    TABS.filter { it.route != Routes.INBOX || inbox.isNotEmpty() || route == Routes.INBOX }.forEach { tab ->
+                    val shown = TABS.filter { it.route != Routes.INBOX || inbox.isNotEmpty() || route == Routes.INBOX }
+                    shown.forEachIndexed { i, tab ->
+                        // "Nowy przepis" right after "Przepisy": the middle of two tabs, the same place with three
+                        if (i == 1) NewRecipeItem(openNewRecipe)
                         NavigationBarItem(
                             selected = route == tab.route,
                             onClick = {
@@ -194,6 +203,7 @@ private fun AppNavHost(nav: NavHostController) {
                             label = { Text(stringResource(tab.label)) },
                         )
                     }
+                    if (shown.size == 1) NewRecipeItem(openNewRecipe)
                 }
             }
         },
@@ -203,7 +213,7 @@ private fun AppNavHost(nav: NavHostController) {
                 RecipeListScreen(
                     onOpen = { nav.navigate(Routes.recipe(it)) },
                     onSettings = { nav.navigate(Routes.SETTINGS) },
-                    onManual = { nav.navigate(Routes.MANUAL) },
+                    onNewRecipe = openNewRecipe,
                     onTags = { nav.navigate(Routes.TAGS) },
                 )
             }
@@ -250,7 +260,7 @@ private fun AppNavHost(nav: NavHostController) {
                 CaptureListScreen(
                     onOpen = { nav.navigate(Routes.capture(it)) },
                     onSettings = { nav.navigate(Routes.SETTINGS) },
-                    onManual = { nav.navigate(Routes.MANUAL) },
+                    onManual = openNewRecipe,
                 )
             }
             composable(Routes.INBOX) { InboxScreen(onOpen = { nav.navigate(Routes.decision(it)) }) }
@@ -291,6 +301,22 @@ private fun AppNavHost(nav: NavHostController) {
             }
         }
     }
+}
+
+/** The bottom bar's "Nowy przepis": opens the source picker, never selected; a filled circle sets it apart from the tabs. */
+@Composable
+private fun RowScope.NewRecipeItem(onClick: () -> Unit) {
+    NavigationBarItem(
+        selected = false,
+        onClick = onClick,
+        icon = {
+            Box(
+                Modifier.size(40.dp).background(MaterialTheme.colorScheme.primary, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) { Icon(Icons.Default.Add, null, tint = MaterialTheme.colorScheme.onPrimary) }
+        },
+        label = { Text(stringResource(R.string.new_recipe)) },
+    )
 }
 
 /** Shown on every screen while the app talks to stage; sits under the status bar. */

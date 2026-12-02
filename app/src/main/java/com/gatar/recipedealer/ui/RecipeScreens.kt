@@ -42,6 +42,14 @@ import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material.icons.filled.TabletAndroid
 import androidx.compose.ui.graphics.Color
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.RadioButton
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
@@ -101,6 +109,9 @@ import java.io.File
 import java.text.Collator
 import java.util.Locale
 
+/** From this screen width on the recipe list keeps the tablet's top bar and tag column. */
+private const val WIDE_SCREEN_DP = 600
+
 /**
  * ADDED: newest first by date added. The sync feed has no creation time, but `recipeId` is the server's UUIDv7, made
  * when the recipe is created, so its text order is the creation order (`updatedAt` also moves on tag changes, late
@@ -111,7 +122,7 @@ private enum class RecipeSort { ADDED, TITLE }
 /** "Przepisy": the offline recipe cache (sync feed), pull-to-refresh syncs. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun RecipeListScreen(onOpen: (String) -> Unit, onSettings: () -> Unit, onManual: () -> Unit, onTags: () -> Unit) {
+fun RecipeListScreen(onOpen: (String) -> Unit, onSettings: () -> Unit, onNewRecipe: () -> Unit, onTags: () -> Unit) {
     val context = LocalContext.current
     val container = context.container
     val recipes by container.recipes.recipes.collectAsStateWithLifecycle()
@@ -156,12 +167,17 @@ fun RecipeListScreen(onOpen: (String) -> Unit, onSettings: () -> Unit, onManual:
     val foldedCategories = remember(used, flippedCategories) {
         used.filterIndexed { i, uc -> (i >= 2) != (uc.category.name in flippedCategories) }.map { it.category.name }.toSet()
     }
-    val showColumn = settings.tagColumn && used.isNotEmpty()
+    // A wide screen (tablet) keeps the full top bar and the tag column; a phone has no title, a "⋮" menu and the tags
+    // in a popup (user, 2026-12-02). By screen width, not by the "tablet view" setting (that one is the recipe's look).
+    val wide = LocalConfiguration.current.screenWidthDp >= WIDE_SCREEN_DP
+    var tagPopup by rememberSaveable { mutableStateOf(false) }
+    val showColumn = wide && settings.tagColumn && used.isNotEmpty()
     /** 0 = list, else the grid's column count. */
     val columns = settings.effectiveListColumns
-    // a hidden column does not filter
-    val activeTags = remember(selectedTags, used, showColumn) {
-        if (!showColumn) emptySet()
+    // a hidden column does not filter (tablet); on the phone the popup's choice filters until cleared
+    val filtering = if (wide) showColumn else used.isNotEmpty()
+    val activeTags = remember(selectedTags, used, filtering) {
+        if (!filtering) emptySet()
         else selectedTags.filter { id -> used.any { uc -> uc.tags.any { it.first.id == id } } }.toSet()
     }
     val unfiltered: List<ListRow> = when {
@@ -174,7 +190,7 @@ fun RecipeListScreen(onOpen: (String) -> Unit, onSettings: () -> Unit, onManual:
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.list_title)) },
+                title = { if (wide) Text(stringResource(R.string.list_title)) },
                 actions = {
                     // shows the current layout; each tap takes the next one: list → 1 → 2 (→ 3 on the tablet) → list
                     IconButton(onClick = {
@@ -189,18 +205,33 @@ fun RecipeListScreen(onOpen: (String) -> Unit, onSettings: () -> Unit, onManual:
                             else -> Icons.Default.ViewModule
                         }, stringResource(R.string.list_layout_next))
                     }
-                    TextButton(onClick = { sort = if (sort == RecipeSort.ADDED) RecipeSort.TITLE else RecipeSort.ADDED }) {
-                        Icon(Icons.AutoMirrored.Default.Sort, null)
-                        Text(stringResource(if (sort == RecipeSort.TITLE) R.string.sort_title else R.string.sort_added))
-                    }
-                    if (used.isNotEmpty()) {
-                        IconButton(onClick = { container.settings.update { it.copy(tagColumn = !it.tagColumn) } }) {
-                            Icon(Icons.AutoMirrored.Default.Label,
-                                stringResource(if (settings.tagColumn) R.string.tags_column_hide else R.string.tags_column_show))
+                    if (wide) {
+                        TextButton(onClick = { sort = if (sort == RecipeSort.ADDED) RecipeSort.TITLE else RecipeSort.ADDED }) {
+                            Icon(Icons.AutoMirrored.Default.Sort, null)
+                            Text(stringResource(if (sort == RecipeSort.TITLE) R.string.sort_title else R.string.sort_added))
                         }
                     }
-                    IconButton(onClick = onManual) { Icon(Icons.Default.Edit, stringResource(R.string.manual_entry)) }
-                    IconButton(onClick = onSettings) { Icon(Icons.Default.Settings, stringResource(R.string.settings)) }
+                    if (used.isNotEmpty()) {
+                        if (wide) {
+                            IconButton(onClick = { container.settings.update { it.copy(tagColumn = !it.tagColumn) } }) {
+                                Icon(Icons.AutoMirrored.Default.Label,
+                                    stringResource(if (settings.tagColumn) R.string.tags_column_hide else R.string.tags_column_show))
+                            }
+                        } else {
+                            // the count tells that a filter is on while the popup is closed
+                            IconButton(onClick = { tagPopup = true }) {
+                                BadgedBox(badge = { if (activeTags.isNotEmpty()) Badge { Text(activeTags.size.toString()) } }) {
+                                    Icon(Icons.AutoMirrored.Default.Label, stringResource(R.string.tags_filter_title))
+                                }
+                            }
+                        }
+                    }
+                    if (wide) {
+                        IconButton(onClick = onNewRecipe) { Icon(Icons.Default.Add, stringResource(R.string.new_recipe)) }
+                        IconButton(onClick = onSettings) { Icon(Icons.Default.Settings, stringResource(R.string.settings)) }
+                    } else {
+                        PhoneMenu(sort, onSort = { sort = it }, onNewRecipe = onNewRecipe, onSettings = onSettings)
+                    }
                 },
             )
         },
@@ -271,6 +302,50 @@ fun RecipeListScreen(onOpen: (String) -> Unit, onSettings: () -> Unit, onManual:
                     modifier = Modifier.weight(1f).fillMaxHeight(),
                 )
             }
+        }
+        if (tagPopup && !wide) {
+            TagFilterPopup(
+                used = used,
+                selected = activeTags,
+                collapsed = foldedCategories,
+                onToggle = { id -> selectedTags = if (id in activeTags) activeTags - id else activeTags + id },
+                onFold = { name -> flippedCategories = if (name in flippedCategories) flippedCategories - name else flippedCategories + name },
+                onClear = { selectedTags = emptySet() },
+                onManage = { tagPopup = false; onTags() },
+                onDismiss = { tagPopup = false },
+            )
+        }
+    }
+}
+
+/** The phone's "⋮" menu: new recipe, the sort order (the current one checked), settings. */
+@Composable
+private fun PhoneMenu(sort: RecipeSort, onSort: (RecipeSort) -> Unit, onNewRecipe: () -> Unit, onSettings: () -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { open = true }) { Icon(Icons.Default.MoreVert, stringResource(R.string.menu_more)) }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.new_recipe)) },
+                leadingIcon = { Icon(Icons.Default.Add, null) },
+                onClick = { open = false; onNewRecipe() },
+            )
+            HorizontalDivider()
+            Text(stringResource(R.string.sort_label), Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            listOf(RecipeSort.ADDED to R.string.sort_added, RecipeSort.TITLE to R.string.sort_title).forEach { (s, label) ->
+                DropdownMenuItem(
+                    text = { Text(stringResource(label)) },
+                    leadingIcon = { RadioButton(selected = sort == s, onClick = null) },
+                    onClick = { open = false; onSort(s) },
+                )
+            }
+            HorizontalDivider()
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.settings)) },
+                leadingIcon = { Icon(Icons.Default.Settings, null) },
+                onClick = { open = false; onSettings() },
+            )
         }
     }
 }

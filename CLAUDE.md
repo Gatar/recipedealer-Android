@@ -33,7 +33,8 @@ or notification action). Setting "Wysyłaj automatycznie" sends right after extr
 
 ## Layout
 - `model/Capture.kt` – contract data classes (kotlinx.serialization; property order = JSON key order).
-- `share/` – `ShareActivity` (translucent trampoline, copies shared files into app storage), `ShareRouter`.
+- `share/` – `ShareActivity` (translucent trampoline), `CaptureLauncher` (copies files into app storage, starts the
+  capture; also the in-app "Nowy przepis" sources), `ShareRouter`.
 - `capture/` – `CaptureService` (shortService FGS), `CaptureProcessor`, `CaptureBuilder`, extractors per source.
 - `store/CaptureStore.kt` – file-based store: `files/captures/<id>/{capture.json,state.json,job.json,files/}`.
 - `upload/` – `CaptureSender` (local / HTTP), upload runner.

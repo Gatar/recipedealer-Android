@@ -34,31 +34,16 @@ class ShareActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         if (savedInstanceState != null) return
         val request = readRequest(intent)
-        val route = ShareRouter.route(request)
-        if (route == null) {
+        if (ShareRouter.route(request) == null && request.files.none(com.gatar.recipedealer.capture.DocxText::isDocx)) {
             Toast.makeText(this, R.string.share_nothing, Toast.LENGTH_LONG).show()
             finish()
             return
         }
         lifecycleScope.launch {
-            val job = container.processor.start(request, route)
-            val copied = withContext(Dispatchers.IO) { copyFiles(route.files, File(job.filesDir, CaptureProcessor.INCOMING)) }
-            val local = request.copy(files = copied)
-            val localRoute = route.copy(files = copied)
-            val background = container.settings.current.backgroundMode
-            when {
-                background -> {
-                    CaptureService.start(this@ShareActivity, local, localRoute)
-                    Toast.makeText(this@ShareActivity, R.string.share_toast, Toast.LENGTH_SHORT).show()
-                }
-                route.type == SourceType.WEB -> {
-                    container.processor.saveJob(CaptureJob(local, localRoute, job.filesDir))
-                    startActivity(BrowserActivity.intent(this@ShareActivity, request.captureId))
-                }
-                else -> {
-                    CaptureService.start(this@ShareActivity, local, localRoute)
-                    startActivity(MainActivity.openCaptureIntent(this@ShareActivity, request.captureId))
-                }
+            when (CaptureLauncher.launch(this@ShareActivity, request, inApp = false)) {
+                CaptureLauncher.Outcome.BACKGROUND -> Toast.makeText(this@ShareActivity, R.string.share_toast, Toast.LENGTH_SHORT).show()
+                CaptureLauncher.Outcome.NOTHING -> Toast.makeText(this@ShareActivity, R.string.share_nothing, Toast.LENGTH_LONG).show()
+                CaptureLauncher.Outcome.OPENED -> Unit
             }
             finish()
             overrideActivityTransition(Activity.OVERRIDE_TRANSITION_CLOSE, 0, 0)
@@ -90,28 +75,8 @@ class ShareActivity : ComponentActivity() {
             subject = intent.getStringExtra(Intent.EXTRA_SUBJECT),
             title = intent.getCharSequenceExtra(Intent.EXTRA_TITLE)?.toString(),
             referrer = referrer?.takeIf { it.scheme == "android-app" }?.host,
-            files = uris.map { SharedFile(it.toString(), contentResolver.getType(it) ?: intent.type, displayName(it)) },
+            files = uris.map { CaptureLauncher.sharedFile(this, it, intent.type) },
             extras = extras,
         )
     }
-
-    private fun displayName(uri: Uri): String? = runCatching {
-        contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
-            if (c.moveToFirst()) c.getString(0) else null
-        }
-    }.getOrNull() ?: uri.lastPathSegment
-
-    /** Copies each file to [dir]; the returned entries point at the local copies. Unreadable files are dropped. */
-    private fun copyFiles(files: List<SharedFile>, dir: File): List<SharedFile> {
-        dir.mkdirs()
-        return files.mapIndexedNotNull { i, f ->
-            val target = File(dir, "%02d-%s".format(i, safeName(f.displayName ?: "file")))
-            runCatching {
-                contentResolver.openInputStream(Uri.parse(f.uri))!!.use { input -> target.outputStream().use { input.copyTo(it) } }
-                f.copy(uri = target.absolutePath)
-            }.getOrNull()
-        }
-    }
-
-    private fun safeName(s: String) = s.replace(Regex("[^\\p{L}\\p{N}._ -]"), "_").take(80)
 }

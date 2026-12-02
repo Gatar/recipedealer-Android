@@ -366,4 +366,20 @@
     <string name="env_banner">STAGE</string>
     <string name="env_login_stage">Jesteś na serwerze testowym (stage), który ma osobne konta.</string>
     <string name="env_back_to_prod">Wróć na produkcję</string>
+    <string name="new_recipe">Nowy przepis</string>
+    <string name="new_recipe_manual">Wpisz ręcznie</string>
+    <string name="new_recipe_gallery">Wybierz zdjęcie</string>
+    <string name="new_recipe_file">Wybierz plik PDF / DOCX</string>
+    <string name="new_recipe_camera">Zrób zdjęcie</string>
+    <string name="new_recipe_url">Wpisz adres internetowy</string>
+    <string name="new_recipe_dictate">Podyktuj przepis</string>
+    <string name="new_recipe_soon">wkrótce</string>
+    <string name="new_recipe_url_hint">https://…</string>
+    <string name="new_recipe_url_invalid">To nie wygląda na adres strony</string>
+    <string name="new_recipe_url_go">Pobierz przepis</string>
+    <string name="new_recipe_nothing">Nie udało się odczytać wybranego pliku</string>
+    <string name="menu_more">Więcej</string>
+    <string name="sort_label">Sortowanie</string>
+    <string name="tags_filter_title">Filtruj po tagach</string>
+    <string name="tags_filter_done">Gotowe</string>
 </resources>

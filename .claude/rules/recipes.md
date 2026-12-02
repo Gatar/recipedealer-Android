@@ -58,7 +58,13 @@ paths:
   = backend without tags = empty catalog), `TagFilter` (column content, AND across categories / OR inside one, slug).
   Tag changes against such a backend: a 404 without the backend's `not_found` code = missing route (`isMissingRoute`)
   → "Serwer nie obsługuje jeszcze tagów". `Resolution.tags` is omitted when empty (old body for old backends).
-- Recipe list: tag column on the right (1/4 width) with only the tags some cached recipe carries, as centered pills
+- Main screen by screen width (user, 2026-12-02; `WIDE_SCREEN_DP` = 600 in `RecipeScreens.kt`, not the "tablet
+  view" setting): wide = title, layout icon, sort button, tag-column toggle, "+" (new recipe), settings; phone = no
+  title, layout icon, tag icon (badge = number of active tags) and a "⋮" menu (Nowy przepis, Sortowanie radio,
+  Ustawienia). On the phone the tags open `TagFilterPopup` (centered, 2/3 wide, nearly opaque panel, the list behind
+  not dimmed so it visibly changes); the user asked for 50 % opacity, chose this after the readability argument. The
+  selection filters until cleared (no column there to hide).
+- Recipe list: tag column on the right (tablet only) (1/4 width) with only the tags some cached recipe carries, as centered pills
   (fixed muted sage colors, light / dark: tag lighter than its category, selected tag stronger); category pills fold,
   only the first two start unfolded; no counts shown; the label icon in the top bar hides it (`tagColumn` setting; a
   hidden column does not filter). `ui/TagScreens.kt`: column, chips, picker, `TagManagerScreen` (online; up/down

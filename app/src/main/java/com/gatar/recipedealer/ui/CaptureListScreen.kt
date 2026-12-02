@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Notes
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.PictureAsPdf
@@ -60,7 +61,7 @@ fun CaptureListScreen(
                 title = { Text(stringResource(R.string.tab_captures)) },
                 actions = {
                     onManual?.let {
-                        IconButton(onClick = it) { Icon(Icons.Default.Edit, stringResource(R.string.manual_entry)) }
+                        IconButton(onClick = it) { Icon(Icons.Default.Add, stringResource(R.string.new_recipe)) }
                     }
                     onSettings?.let {
                         IconButton(onClick = it) { Icon(Icons.Default.Settings, stringResource(R.string.settings)) }
