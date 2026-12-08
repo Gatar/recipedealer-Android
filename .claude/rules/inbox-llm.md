@@ -71,13 +71,17 @@ Thumbnails need no app change (same `thumbnailBlob`): the server cuts the dish p
 (turned upright; none when the photo shows only text) and takes the largest image of PDFs; a recipe whose thumbnail
 arrives later comes again in the sync feed.
 
-- Force LLM: `POST /v1/captures/{captureId}/llm-extraction`, no body, any device, no limits. Responses: 202
+- Force LLM: `POST /v1/captures/{captureId}/llm-extraction`, no body, any device. Since backend 2026-12-08 only for
+  `needs_attention` with a reason in `Inbox.RETRYABLE` and at most twice per capture (409 `not_retryable` /
+  `retry_limit_reached`, Polish texts); re-reads of other captures are the admin's. Responses: 202
   CaptureView (`processing`, then poll like after an upload: `StatusWorker`); 409 `extraction_in_progress` ("trwa już
   odczyt"); 409 `no_llm_input` (nothing an LLM could read); 503 `llm_unavailable` (no API key on the server); 404
   without `not_found` → `isMissingRoute`. A forced run that finds no complete recipe never changes an already applied
   recipe (the capture returns to its state, message in English); a run on a recipe whose head the user wrote only adds
   a proposal (machine revision).
-- From the app: "Spróbuj ponownie" only (Udostępnienia tab above); the server endpoint itself has no limits.
+- From the app: "Spróbuj ponownie" only (Udostępnienia tab above).
+- Waiting for a plan limit (`LLM_BUDGET_EXCEEDED`, `RECIPE_LIMIT_REACHED` before the AI step): the server reads the
+  capture by itself once the limit allows; the app says which limit in Polish (`accounts.md`, Errors).
 - "Statystyki dla nerdów" (`ui/StatsScreen.kt`, route `recipe/{id}/stats`): text button at the end of the recipe view
   (phone and tablet view; `TabletRecipeView` footer) → `GET /v1/recipes/{recipeId}/extraction-stats`: totals, per
   model, runs oldest first with Polish step / status labels, raw validation errors, tokens, latency, cost in USD

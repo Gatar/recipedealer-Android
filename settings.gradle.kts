@@ -24,3 +24,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "RecipeDealer"
 include(":app")
+// Block Store trial (accounts plan §6, stage 3): a separate small app, installable next to RecipeDealer
+include(":blockstore-probe")

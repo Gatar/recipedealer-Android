@@ -598,6 +598,21 @@ class BackendClientTest {
         assertNull(member.household.llmBudgetUsd)
     }
 
+    @Test fun mePlanLimitsAndUsage() = runTest {
+        respond(200, """{"userId":"u1","userName":"Ania","role":"owner","deviceId":"d1","deviceName":"Pixel 9",
+            "household":{"householdId":"h1","name":"Dom","recipeLimit":25,"recipeCount":12,"userLimit":10,"userCount":3,
+            "llmBudgetUsd":0.50,"llmSpentUsd":0.0123,"createdAt":"…","plan":"premium","premiumUntil":"2027-01-31T23:00:00Z",
+            "limits":{"recipes":25,"aiTotal":10,"aiMonthly":null,"aiMissesPerDay":10},
+            "usage":{"recipes":12,"aiTotal":4,"aiThisMonth":2,"aiCredits":3,"aiMissesToday":1,
+            "aiByUser":[{"userId":"u1","userName":"Ania","aiThisMonth":2,"aiTotal":4}]}}}""")
+        val h = client().me().valueOrNull()!!.household
+        assertEquals(Plans.PREMIUM, h.plan)
+        assertEquals("2027-01-31T23:00:00Z", h.premiumUntil)
+        assertEquals(PlanLimits(recipes = 25, aiTotal = 10, aiMonthly = null, aiMissesPerDay = 10), h.limits)
+        assertEquals(3, h.usage!!.aiCredits)
+        assertEquals(listOf(AiUserUsage("u1", "Ania", 2, 4)), h.usage!!.aiByUser)
+    }
+
     @Test fun membersRolesAndDevices() = runTest {
         val members = """[{"userId":"u1","userName":"Ania","role":"owner","createdAt":"…",
             "devices":[{"deviceId":"d1","deviceName":"Pixel 9","createdAt":"…","lastUsedAt":"…","current":true}]},

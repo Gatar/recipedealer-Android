@@ -70,8 +70,10 @@ fun rememberNewRecipePicker(onManual: () -> Unit, onDictate: () -> Unit): () -> 
     fun start(request: ShareRequest, afterwards: () -> Unit = {}) = scope.launch {
         val outcome = CaptureLauncher.launch(context, request, inApp = true)
         afterwards()
-        if (outcome == CaptureLauncher.Outcome.NOTHING) {
-            Toast.makeText(context, R.string.new_recipe_nothing, Toast.LENGTH_LONG).show()
+        when (outcome) {
+            CaptureLauncher.Outcome.NOTHING -> Toast.makeText(context, R.string.new_recipe_nothing, Toast.LENGTH_LONG).show()
+            is CaptureLauncher.Outcome.Refused -> Toast.makeText(context, outcome.message, Toast.LENGTH_LONG).show()
+            else -> Unit
         }
     }
 

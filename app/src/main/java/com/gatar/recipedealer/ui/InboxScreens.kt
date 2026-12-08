@@ -155,8 +155,8 @@ fun DecisionScreen(
             if (v != null) {
                 Text(backendStatusLabel(context, v.status), style = MaterialTheme.typography.labelLarge,
                     color = if (v.status == CaptureStates.NEEDS_ATTENTION) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
-                backendReasonText(context, v.reason, v.noRecipeReason)?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-                if (noRecipeText(context, v.reason, v.noRecipeReason) == null) {
+                backendReasonText(context, v.reason, v.noRecipeReason, v.message)?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                if (replacesMessage(context, v.reason, v.noRecipeReason, v.message) == null) {
                     v.message?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
                 }
                 v.noRecipeLink?.takeIf { v.reason == Inbox.AWAITING_EXTRACTION }?.let { NoRecipeLink(it) }

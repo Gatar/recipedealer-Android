@@ -1,13 +1,16 @@
 package com.gatar.recipedealer.share
 
 import android.content.Context
+import android.graphics.pdf.PdfRenderer
 import android.net.Uri
 import android.provider.OpenableColumns
 import com.gatar.recipedealer.MainActivity
+import com.gatar.recipedealer.R
 import com.gatar.recipedealer.capture.CaptureJob
 import com.gatar.recipedealer.capture.CaptureProcessor
 import com.gatar.recipedealer.capture.CaptureService
 import com.gatar.recipedealer.capture.DocxText
+import com.gatar.recipedealer.capture.Limits
 import com.gatar.recipedealer.container
 import com.gatar.recipedealer.model.SourceType
 import com.gatar.recipedealer.web.BrowserActivity
@@ -24,7 +27,13 @@ import java.util.UUID
  * [CaptureService] or, for a web page with background mode off, in the visible [BrowserActivity].
  */
 object CaptureLauncher {
-    enum class Outcome { BACKGROUND, OPENED, NOTHING }
+    sealed interface Outcome {
+        data object BACKGROUND : Outcome
+        data object OPENED : Outcome
+        data object NOTHING : Outcome
+        /** Not started; [message] tells the user why (e.g. a PDF with too many pages). */
+        data class Refused(val message: String) : Outcome
+    }
 
     /** A request for the in-app sources (gallery, camera, file picker, typed address); [action] names the source. */
     fun inAppRequest(action: String, text: String? = null, files: List<SharedFile> = emptyList()) = ShareRequest(
@@ -49,6 +58,16 @@ object CaptureLauncher {
     suspend fun launch(context: Context, original: ShareRequest, inApp: Boolean): Outcome {
         val request = withContext(Dispatchers.IO) { wordToText(context, original) }
         val route = ShareRouter.route(request) ?: return Outcome.NOTHING
+        if (route.type == SourceType.PDF) {
+            // the server takes at most 10 pages per capture (one capture is one recipe): say so before any work
+            val pages = withContext(Dispatchers.IO) { route.files.sumOf { pdfPages(context, Uri.parse(it.uri)) } }
+            if (pages > Limits.MAX_PDF_PAGES) {
+                val text = context.resources.getQuantityString(
+                    if (route.files.size == 1) R.plurals.pdf_too_many_pages else R.plurals.pdfs_too_many_pages,
+                    pages, pages, Limits.MAX_PDF_PAGES)
+                return Outcome.Refused(text)
+            }
+        }
         val processor = context.container.processor
         val job = processor.start(request, route)
         val copied = withContext(Dispatchers.IO) { copyFiles(context, route.files, File(job.filesDir, CaptureProcessor.INCOMING)) }
@@ -90,6 +109,11 @@ object CaptureLauncher {
             files = r.files - docs.toSet(),
         )
     }
+
+    /** Pages of a PDF; 1 when it cannot be opened here (the server counts such a PDF as one page too). */
+    private fun pdfPages(context: Context, uri: Uri): Int = runCatching {
+        context.contentResolver.openFileDescriptor(uri, "r")!!.use { fd -> PdfRenderer(fd).use { it.pageCount } }
+    }.getOrDefault(1)
 
     fun displayName(context: Context, uri: Uri): String? = runCatching {
         context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->

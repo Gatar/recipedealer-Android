@@ -144,8 +144,8 @@ private fun StatusBlock(entry: CaptureEntry) {
             Text(stringResource(R.string.backend_status, backendStatusLabel(context, st)) + titles, style = MaterialTheme.typography.bodySmall)
         }
         val st = entry.state
-        backendReasonText(context, st.backendReason, st.backendNoRecipeReason)?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-        if (noRecipeText(context, st.backendReason, st.backendNoRecipeReason) == null) {
+        backendReasonText(context, st.backendReason, st.backendNoRecipeReason, st.backendMessage)?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+        if (replacesMessage(context, st.backendReason, st.backendNoRecipeReason, st.backendMessage) == null) {
             st.backendMessage?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
         }
         st.backendNoRecipeLink?.takeIf { st.backendReason == Inbox.AWAITING_EXTRACTION }?.let { NoRecipeLink(it) }

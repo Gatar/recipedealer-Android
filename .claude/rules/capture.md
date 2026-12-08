@@ -86,7 +86,14 @@ Web gotchas:
   OCR, JPEG attachments. No on-device structuring (recipe stays empty; backend does it). OCR text of several
   images / pages is joined with `\f`; `lines[].page` is the image / page index.
 - PDF: text layer (`PdfRenderer.Page.getTextContents()`, API 35+ or ext S ≥ 13) + OCR of each page at 1600 px on
-  white, ≤ 10 pages, original attached as `document-N.pdf`.
+  white, ≤ 10 pages, original attached as `document-N.pdf`. The server refuses a capture with more than 10 pages (PDF
+  pages and photos together, 400 `too_many_pages`, backend 2026-12-08), so `CaptureLauncher` counts the pages of the
+  shared PDFs before anything starts (`PdfRenderer.pageCount` on the content URI; unreadable = 1, as on the server)
+  and over 10 returns `Outcome.Refused` → toast "PDF ma 34 strony, najwyżej 10. Udostępnij tylko strony z przepisem."
+  (no capture is stored). Images need no check: the extractor keeps the first 10.
+- Upload refusals (`Uploader.invalidText`): `too_many_pages` in Polish with the counts from `details`; 413 (also
+  `capture_too_large`, JSON part > 1 MiB) "Za duże dla serwera"; 429 `too_many_captures` (household's captures in
+  24 h) stays a retry with the WorkManager backoff, shown as "Ponowię: dom wysłał w ciągu doby …".
 - `am start` has no array-of-URI extra: SEND_MULTIPLE is covered by `ShareFlowTest` (instrumented).
 
 ## In-app sources: "Nowy przepis" (user, 2026-12-02)

@@ -267,8 +267,11 @@ private fun ServerRow(
     val meta = listOfNotNull(v.receivedAt?.let(::formatInstant), backendStatusLabel(context, v.status),
         v.candidates.size.takeIf { it > 1 }?.let { context.getString(R.string.inbox_candidates, it) }).joinToString(" · ")
     val note = match?.let { context.getString(R.string.shares_similar, it.title ?: context.getString(R.string.untitled)) }
-        ?: backendReasonText(context, v.reason, v.noRecipeReason)
-            ?.let { reason -> listOfNotNull(reason, v.message.takeIf { noRecipeText(context, v.reason, v.noRecipeReason) == null }).joinToString(" ") }
+        ?: backendReasonText(context, v.reason, v.noRecipeReason, v.message)
+            ?.let { reason ->
+                listOfNotNull(reason, v.message.takeIf { replacesMessage(context, v.reason, v.noRecipeReason, v.message) == null })
+                    .joinToString(" ")
+            }
         ?: v.message
     WaitingRow(sourceIcon(w.local?.type ?: sourceType(v.sourceType)), title, meta, v.status == CaptureStates.NEEDS_ATTENTION, note,
         onClick = { open.decision(v.captureId) }) {

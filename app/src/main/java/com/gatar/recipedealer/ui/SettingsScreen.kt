@@ -74,12 +74,13 @@ fun SettingsScreen(onBack: () -> Unit, onTags: () -> Unit, onLogin: () -> Unit, 
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var confirmLogout by remember { mutableStateOf(false) }
     val state = rememberAccountState()
-    // once per login (also after logging in from a tab), when a tab needs it
+    // once per login (also after logging in from a tab), when a tab needs it; "Mój dom" every time it opens, so the
+    // plan counters are current
     LaunchedEffect(account.token, account.needsLogin, tab) {
         if (account.needsLogin) {
             state.me = null
             state.error = null
-        } else if (tab != 0 && state.me == null && !state.busy) state.reload()
+        } else if (tab != 0 && (state.me == null || tab == HOUSEHOLD_TAB) && !state.busy) state.reload()
     }
 
     if (confirmLogout) {
@@ -293,3 +294,6 @@ private fun SwitchRow(title: String, desc: String, checked: Boolean, onChange: (
         Switch(checked = checked, onCheckedChange = onChange)
     }
 }
+
+/** Index of "Mój dom" among the Settings tabs. */
+private const val HOUSEHOLD_TAB = 2

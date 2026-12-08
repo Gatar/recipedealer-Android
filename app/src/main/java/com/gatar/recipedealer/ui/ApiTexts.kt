@@ -20,7 +20,7 @@ fun apiErrorText(context: Context, r: ApiResult<*>): String? = when (r) {
     is ApiResult.Unauthorized -> context.getString(R.string.health_unauthorized)
     is ApiResult.Retry -> context.getString(R.string.api_offline, r.reason)
     is ApiResult.Locked -> context.getString(R.string.edit_locked_by, r.lockedBy ?: "?")
-    is ApiResult.Failed -> accountErrorText(context, r) ?: when (r.error) {
+    is ApiResult.Failed -> accountErrorText(context, r) ?: limitErrorText(context, r) ?: when (r.error) {
         Inbox.NO_BACKEND.error -> context.getString(R.string.api_no_backend)
         ApiErrors.RECIPE_GONE -> context.getString(R.string.api_recipe_gone)
         ApiErrors.ALREADY_RESOLVED -> context.getString(R.string.api_already_resolved)
@@ -35,6 +35,46 @@ fun apiErrorText(context: Context, r: ApiResult<*>): String? = when (r) {
         else -> null
     }.let { text -> listOfNotNull(text ?: "HTTP ${r.code}: ${r.error ?: "?"}", r.details.joinToString("\n").ifEmpty { null }).joinToString("\n") }
 }
+
+/** Plan limits and the retry rule (backend 2026-12-08): the Polish text says it all, without the English details. */
+private fun limitErrorText(context: Context, r: ApiResult.Failed): String? = when (r.error) {
+    ApiErrors.LLM_BUDGET_EXCEEDED -> r.details.firstNotNullOfOrNull { aiLimitText(context, it) }
+        ?: context.getString(R.string.api_llm_budget_exceeded)
+    ApiErrors.NOT_RETRYABLE -> context.getString(R.string.api_not_retryable)
+    ApiErrors.RETRY_LIMIT_REACHED -> context.getString(R.string.api_retry_limit_reached)
+    ApiErrors.RECIPE_TOO_LARGE -> context.getString(R.string.api_recipe_too_large)
+    else -> null
+}
+
+/**
+ * Which AI limit stopped a reading, from the server's English message (`ProcessingService` constants, also the
+ * details of a 409 `llm_budget_exceeded`); null for another message.
+ */
+private fun aiLimitText(context: Context, message: String?): String? = when {
+    message == null -> null
+    message.startsWith(AI_LIMIT_MESSAGE) -> context.getString(R.string.limit_ai_recipes)
+    message.startsWith(MISS_LIMIT_MESSAGE) -> context.getString(R.string.limit_ai_misses)
+    message.startsWith(BUDGET_MESSAGE) -> context.getString(R.string.limit_ai_budget)
+    else -> null
+}
+
+private const val AI_LIMIT_MESSAGE = "The household used the AI recipes of its plan"
+private const val MISS_LIMIT_MESSAGE = "Too many AI readings found no recipe"
+private const val BUDGET_MESSAGE = "The household used its monthly budget"
+private const val RECIPE_LIMIT_MESSAGE = "The household has reached its recipe limit"
+
+/**
+ * A Polish text that says everything the server's English `message` says, so the message is not shown: why no
+ * recipe was found, or which limit a waiting capture waits for. Null otherwise.
+ */
+fun replacesMessage(context: Context, reason: String?, noRecipeReason: String?, message: String?): String? =
+    noRecipeText(context, reason, noRecipeReason) ?: when (reason) {
+        Inbox.LLM_BUDGET_EXCEEDED -> aiLimitText(context, message)
+        // waiting before the AI step (no recipe read yet); a NEW refused at the limit has its own text
+        Inbox.RECIPE_LIMIT_REACHED -> context.getString(R.string.limit_recipes_waiting)
+            .takeIf { message?.startsWith(RECIPE_LIMIT_MESSAGE) == true }
+        else -> null
+    }
 
 /** Login, registration, password, household: the Polish text says it all, without the server's English details. */
 private fun accountErrorText(context: Context, r: ApiResult.Failed): String? = when (r.error) {
@@ -76,11 +116,11 @@ fun rereadResultText(context: Context, v: CaptureView): String = context.getStri
 })
 
 /**
- * `CaptureView.reason`; the server's `message` is shown next to it unless [noRecipeText] explains the reason better.
+ * `CaptureView.reason`; the server's `message` is shown next to it unless [replacesMessage] explains the reason better.
  * With `AWAITING_EXTRACTION` the server (2026-12-01) may say why there is no recipe ([noRecipeReason]).
  */
-fun backendReasonText(context: Context, reason: String?, noRecipeReason: String? = null): String? =
-    noRecipeText(context, reason, noRecipeReason) ?: when (reason) {
+fun backendReasonText(context: Context, reason: String?, noRecipeReason: String? = null, message: String? = null): String? =
+    replacesMessage(context, reason, noRecipeReason, message) ?: when (reason) {
     Inbox.PROCESSING_FAILED -> context.getString(R.string.reason_processing_failed)
     Inbox.AWAITING_EXTRACTION -> context.getString(R.string.reason_awaiting_extraction)
     Inbox.LLM_UNAVAILABLE -> context.getString(R.string.reason_llm_unavailable)

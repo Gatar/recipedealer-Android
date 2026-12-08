@@ -40,10 +40,11 @@ class ShareActivity : ComponentActivity() {
             return
         }
         lifecycleScope.launch {
-            when (CaptureLauncher.launch(this@ShareActivity, request, inApp = false)) {
+            when (val it = CaptureLauncher.launch(this@ShareActivity, request, inApp = false)) {
                 CaptureLauncher.Outcome.BACKGROUND -> Toast.makeText(this@ShareActivity, R.string.share_toast, Toast.LENGTH_SHORT).show()
                 CaptureLauncher.Outcome.NOTHING -> Toast.makeText(this@ShareActivity, R.string.share_nothing, Toast.LENGTH_LONG).show()
                 CaptureLauncher.Outcome.OPENED -> Unit
+                is CaptureLauncher.Outcome.Refused -> Toast.makeText(this@ShareActivity, it.message, Toast.LENGTH_LONG).show()
             }
             finish()
             overrideActivityTransition(Activity.OVERRIDE_TRANSITION_CLOSE, 0, 0)

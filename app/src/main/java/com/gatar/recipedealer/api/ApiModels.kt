@@ -371,7 +371,46 @@ data class HouseholdView(
     val llmBudgetUsd: Double? = null,
     val llmSpentUsd: Double = 0.0,
     val createdAt: String? = null,
+    /** [Plans.FREE] or [Plans.PREMIUM]; null from backends before plans (2026-12-08), like [limits] and [usage]. */
+    val plan: String? = null,
+    /** End of premium; null = no end, or not premium. */
+    val premiumUntil: String? = null,
+    val limits: PlanLimits? = null,
+    val usage: PlanUsage? = null,
 )
+
+object Plans {
+    const val FREE = "free"
+    const val PREMIUM = "premium"
+}
+
+/** Effective limits of the household's plan; null = no limit. */
+@Serializable
+data class PlanLimits(
+    val recipes: Int? = null,
+    /** AI recipes in the household's whole life (free plan). */
+    val aiTotal: Int? = null,
+    /** AI recipes per calendar month, Polish time (premium). */
+    val aiMonthly: Int? = null,
+    /** AI readings without a recipe within 24 hours. */
+    val aiMissesPerDay: Int? = null,
+)
+
+/** Counters next to [PlanLimits]; AI recipes include readings in progress. */
+@Serializable
+data class PlanUsage(
+    val recipes: Int = 0,
+    val aiTotal: Int = 0,
+    val aiThisMonth: Int = 0,
+    /** Extra AI recipes from the admin, used once the plan's are used up. */
+    val aiCredits: Int = 0,
+    val aiMissesToday: Int = 0,
+    /** Users with AI recipes (others left out). */
+    val aiByUser: List<AiUserUsage> = emptyList(),
+)
+
+@Serializable
+data class AiUserUsage(val userId: String, val userName: String, val aiThisMonth: Int = 0, val aiTotal: Int = 0)
 
 /** `GET /v1/me`: the token's user, device and household. */
 @Serializable

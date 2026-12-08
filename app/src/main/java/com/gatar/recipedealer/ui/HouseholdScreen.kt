@@ -52,6 +52,7 @@ import com.gatar.recipedealer.api.LoginCode
 import com.gatar.recipedealer.api.Me
 import com.gatar.recipedealer.api.Member
 import com.gatar.recipedealer.api.MemberDevice
+import com.gatar.recipedealer.api.Plans
 import com.gatar.recipedealer.api.Roles
 import com.gatar.recipedealer.container
 import com.gatar.recipedealer.inbox.Inbox
@@ -361,14 +362,54 @@ private fun CodeDialog(title: String, code: String, how: String, shareText: Stri
     )
 }
 
+/**
+ * The plan and its counters (backend 2026-12-08: `plan`, `limits`, `usage`): recipes, AI recipes (free: in the
+ * household's whole life; premium: this month), extra AI recipes, readings without a recipe in 24 h, users, and AI
+ * recipes per person. Older backends: the counters of [HouseholdView] alone. The monthly cost fuse is shown only in
+ * the default household (for everyone else it is a hidden safety net, `docs/accounts-simplification.md`).
+ */
 @Composable
 private fun Limits(h: HouseholdView) {
     val context = LocalContext.current
-    fun limit(count: String, max: String?) =
-        if (max == null) context.getString(R.string.household_unlimited, count) else "$count / $max"
-    LabeledValue(stringResource(R.string.household_recipes), limit(h.recipeCount.toString(), h.recipeLimit?.toString()))
-    LabeledValue(stringResource(R.string.household_users), limit(h.userCount.toString(), h.userLimit?.toString()))
-    LabeledValue(stringResource(R.string.household_claude), limit(dollars(h.llmSpentUsd), h.llmBudgetUsd?.let(::dollars)))
+    fun limit(count: Int, max: Int?) =
+        if (max == null) context.getString(R.string.household_unlimited, count.toString())
+        else context.getString(R.string.household_count_of, count, max)
+    val limits = h.limits
+    val usage = h.usage
+    if (limits == null || usage == null) {
+        LabeledValue(stringResource(R.string.household_recipes), limit(h.recipeCount, h.recipeLimit))
+        LabeledValue(stringResource(R.string.household_users), limit(h.userCount, h.userLimit))
+        LabeledValue(stringResource(R.string.household_claude),
+            if (h.llmBudgetUsd == null) context.getString(R.string.household_unlimited, dollars(h.llmSpentUsd))
+            else "${dollars(h.llmSpentUsd)} / ${dollars(h.llmBudgetUsd)}")
+        return
+    }
+    LabeledValue(stringResource(R.string.household_plan), when {
+        h.plan != Plans.PREMIUM -> stringResource(R.string.plan_free)
+        h.premiumUntil != null -> stringResource(R.string.plan_premium_until, formatDate(h.premiumUntil))
+        else -> stringResource(R.string.plan_premium)
+    })
+    LabeledValue(stringResource(R.string.household_recipes), limit(usage.recipes, limits.recipes))
+    when {
+        limits.aiMonthly != null -> LabeledValue(stringResource(R.string.household_ai_monthly), limit(usage.aiThisMonth, limits.aiMonthly))
+        limits.aiTotal != null -> LabeledValue(stringResource(R.string.household_ai_total), limit(usage.aiTotal, limits.aiTotal))
+        else -> LabeledValue(stringResource(R.string.household_ai_monthly), limit(usage.aiThisMonth, null))
+    }
+    if (usage.aiCredits > 0) LabeledValue(stringResource(R.string.household_ai_credits), usage.aiCredits.toString())
+    LabeledValue(stringResource(R.string.household_ai_misses), limit(usage.aiMissesToday, limits.aiMissesPerDay))
+    Text(stringResource(if (limits.aiMonthly != null) R.string.household_ai_hint_monthly else R.string.household_ai_hint_total),
+        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    LabeledValue(stringResource(R.string.household_users), limit(h.userCount, h.userLimit))
+    if (h.householdId == AppSettings.DEFAULT_HOUSEHOLD_ID) {
+        LabeledValue(stringResource(R.string.household_claude),
+            if (h.llmBudgetUsd == null) context.getString(R.string.household_unlimited, dollars(h.llmSpentUsd))
+            else "${dollars(h.llmSpentUsd)} / ${dollars(h.llmBudgetUsd)}")
+    }
+    if (usage.aiByUser.isNotEmpty()) {
+        LabeledValue(stringResource(R.string.household_ai_by_user), usage.aiByUser.joinToString("\n") {
+            context.getString(R.string.household_ai_user, it.userName, it.aiThisMonth, it.aiTotal)
+        })
+    }
 }
 
 /** Cents are enough here ("Statystyki dla nerdów" show 4 decimals). */

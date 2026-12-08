@@ -7,8 +7,8 @@ import java.io.File
 sealed interface SendResult {
     /** 201 (created) or 200 (already there – retry after a lost response). */
     data class Accepted(val created: Boolean, val destination: String) : SendResult
-    /** 400: schema validation failed; do not retry. */
-    data class Invalid(val details: List<String>) : SendResult
+    /** 400: schema validation failed, too many pages, …; do not retry. [error]: the server's code, if any. */
+    data class Invalid(val details: List<String>, val error: String? = null) : SendResult
     /** 401 / 403: stop the queue, ask for the token. */
     data class Unauthorized(val code: Int) : SendResult
     /** 413: keep failed, report. */

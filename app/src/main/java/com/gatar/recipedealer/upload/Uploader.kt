@@ -1,5 +1,6 @@
 package com.gatar.recipedealer.upload
 
+import com.gatar.recipedealer.api.ApiErrors
 import com.gatar.recipedealer.store.CaptureStatus
 import com.gatar.recipedealer.store.CaptureStore
 import kotlinx.coroutines.CancellationException
@@ -24,16 +25,30 @@ class CaptureUploadRunner(private val store: CaptureStore) {
             when (result) {
                 is SendResult.Accepted -> s.copy(status = CaptureStatus.SENT, error = null, attempts = attempts,
                     destination = result.destination, needsAuth = false)
-                is SendResult.Invalid -> s.copy(status = CaptureStatus.FAILED, attempts = attempts,
-                    error = "Odrzucony przez serwer: " + result.details.joinToString("; "))
+                is SendResult.Invalid -> s.copy(status = CaptureStatus.FAILED, attempts = attempts, error = invalidText(result))
                 is SendResult.Unauthorized -> s.copy(status = CaptureStatus.FAILED, attempts = attempts, needsAuth = true,
                     error = "Brak autoryzacji (${result.code}) – sprawdź token w ustawieniach")
                 SendResult.TooLarge -> s.copy(status = CaptureStatus.FAILED, attempts = attempts,
-                    error = "Za duży (413)")
+                    error = "Za duże dla serwera (413)")
                 is SendResult.Retry -> s.copy(status = CaptureStatus.QUEUED, attempts = attempts,
                     error = "Ponowię: ${result.reason}")
             }
         }
         return result
+    }
+
+    companion object {
+        /** Polish text for a refused upload; the server's English details only for unknown refusals. */
+        fun invalidText(r: SendResult.Invalid): String = when (r.error) {
+            ApiErrors.TOO_MANY_PAGES -> {
+                // "the capture has 34 pages (PDF pages and photos together); at most 10 per capture"
+                val numbers = r.details.firstNotNullOfOrNull { PAGES.find(it) }?.groupValues
+                if (numbers != null) "Za dużo stron (${numbers[1]}), najwyżej ${numbers[2]} w jednym udostępnieniu."
+                else "Za dużo stron w jednym udostępnieniu (najwyżej 10)."
+            }
+            else -> "Odrzucony przez serwer: " + r.details.joinToString("; ")
+        }
+
+        private val PAGES = Regex("""has (\d+) pages.*at most (\d+)""")
     }
 }

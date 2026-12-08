@@ -303,6 +303,19 @@
     <string name="household_users">Użytkownicy</string>
     <string name="household_claude">Odczyt AI (Claude) w tym miesiącu</string>
     <string name="household_unlimited">%1$s (bez limitu)</string>
+    <string name="household_count_of">%1$d z %2$d</string>
+    <string name="household_plan">Plan</string>
+    <string name="plan_free">Darmowy</string>
+    <string name="plan_premium">Premium</string>
+    <string name="plan_premium_until">Premium do %1$s</string>
+    <string name="household_ai_total">Przepisy AI (łącznie)</string>
+    <string name="household_ai_monthly">Przepisy AI w tym miesiącu</string>
+    <string name="household_ai_credits">Dodatkowe przepisy AI</string>
+    <string name="household_ai_misses">Odczyty AI bez przepisu (ostatnie 24 godziny)</string>
+    <string name="household_ai_hint_total">Przepis AI to udostępnienie, z którego AI odczytało przepis (zdjęcie, PDF, film, strona bez gotowego przepisu). Usunięcie przepisu nie zwalnia miejsca. Odczyt, który nie znalazł przepisu, się nie liczy.</string>
+    <string name="household_ai_hint_monthly">Przepis AI to udostępnienie, z którego AI odczytało przepis (zdjęcie, PDF, film, strona bez gotowego przepisu). Limit odnawia się 1. dnia miesiąca. Odczyt, który nie znalazł przepisu, się nie liczy.</string>
+    <string name="household_ai_by_user">Przepisy AI według osób</string>
+    <string name="household_ai_user">%1$s: %2$d w tym miesiącu, %3$d łącznie</string>
     <string name="household_members">Domownicy i urządzenia</string>
     <string name="household_self">(Ty)</string>
     <string name="household_this_device">(to urządzenie)</string>
@@ -363,10 +376,29 @@
     <string name="api_last_owner">Jesteś jedynym właścicielem domu – najpierw zrób właścicielem kogoś innego.</string>
     <string name="api_default_household">Tego domu nie można usunąć.</string>
     <string name="api_recipe_limit_reached">Dom ma już tyle przepisów, ile pozwala limit. Usuń jakiś przepis albo zaktualizuj istniejący.</string>
-    <string name="api_llm_budget_exceeded">Dom wykorzystał miesięczny limit odczytu AI (Claude). Spróbuj w przyszłym miesiącu.</string>
+    <string name="api_not_retryable">Tego udostępnienia nie można odczytać ponownie: jego odczyt nie zakończył się błędem.</string>
+    <string name="api_retry_limit_reached">To udostępnienie odczytywano już ponownie dwa razy. Więcej prób nie będzie.</string>
+    <string name="api_recipe_too_large">Przepis jest za duży: najwyżej 200 znaków tytułu, 200 składników, 100 kroków i 64 kB tekstu.</string>
+    <string name="limit_ai_recipes">Dom wykorzystał przepisy AI swojego planu (Ustawienia → Mój dom). To udostępnienie zostanie odczytane samo, gdy limit znów na to pozwoli.</string>
+    <string name="limit_ai_misses">Za dużo odczytów AI bez przepisu w ostatnich 24 godzinach. To udostępnienie zostanie odczytane samo później.</string>
+    <string name="limit_ai_budget">Dom wykorzystał miesięczny limit kosztów AI. To udostępnienie zostanie odczytane samo w przyszłym miesiącu.</string>
+    <string name="limit_recipes_waiting">Dom ma już tyle przepisów, ile pozwala plan. To udostępnienie zostanie odczytane samo, gdy usuniesz jakiś przepis.</string>
+    <plurals name="pdf_too_many_pages">
+        <item quantity="one">PDF ma %1$d stronę, najwyżej %2$d. Udostępnij tylko strony z przepisem.</item>
+        <item quantity="few">PDF ma %1$d strony, najwyżej %2$d. Udostępnij tylko strony z przepisem.</item>
+        <item quantity="many">PDF ma %1$d stron, najwyżej %2$d. Udostępnij tylko strony z przepisem.</item>
+        <item quantity="other">PDF ma %1$d stron, najwyżej %2$d. Udostępnij tylko strony z przepisem.</item>
+    </plurals>
+    <plurals name="pdfs_too_many_pages">
+        <item quantity="one">Pliki PDF mają razem %1$d stronę, najwyżej %2$d. Udostępnij tylko strony z przepisem.</item>
+        <item quantity="few">Pliki PDF mają razem %1$d strony, najwyżej %2$d. Udostępnij tylko strony z przepisem.</item>
+        <item quantity="many">Pliki PDF mają razem %1$d stron, najwyżej %2$d. Udostępnij tylko strony z przepisem.</item>
+        <item quantity="other">Pliki PDF mają razem %1$d stron, najwyżej %2$d. Udostępnij tylko strony z przepisem.</item>
+    </plurals>
+    <string name="api_llm_budget_exceeded">AI nie może teraz odczytać tego udostępnienia: dom wykorzystał limit AI (Ustawienia → Mój dom).</string>
     <string name="api_capture_id_taken">Serwer ma już udostępnienie o tym identyfikatorze z innego domu.</string>
     <string name="reason_recipe_limit_reached">Nowy przepis czeka: dom osiągnął limit przepisów. Usuń jakiś przepis i wybierz ponownie „Nowy przepis”, albo zaktualizuj istniejący.</string>
-    <string name="reason_llm_budget_exceeded">Dom wykorzystał miesięczny limit odczytu AI (Claude), a bez AI nie udało się odczytać przepisu.</string>
+    <string name="reason_llm_budget_exceeded">Dom wykorzystał limit AI, a bez AI nie udało się odczytać przepisu. Odczyt ruszy sam, gdy limit na to pozwoli.</string>
     <!-- environment switch (production / stage), only for the default household -->
     <string name="env_desc">Stage to serwer testowy z osobnymi kontami, przepisami i udostępnieniami. Przełączenie uruchamia aplikację ponownie.</string>
     <string name="env_prod">Produkcja</string>

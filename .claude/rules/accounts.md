@@ -62,7 +62,13 @@ paths:
 - "Moje konto": user and device name (from `me`, else the stored ones), e-mail (`PATCH /v1/me`; required for an owner,
   optional for a member, shape checked like the server: `Emails.valid`), "Zmień / Ustaw hasło", "Wyloguj",
   "Usuń moje konto".
-- "Mój dom" (online): name (owner renames), limits (recipes, users, Claude this month; null = "bez limitu"), one card
+- "Mój dom" (online, reloaded every time the tab opens so the counters are current): name (owner renames), the plan
+  section (`Limits` in `HouseholdScreen.kt`, backend 2026-12-08 `plan`, `premiumUntil`, `limits`, `usage` of
+  `HouseholdView`): Plan (Darmowy / Premium [do …]), Przepisy "12 z 25", Przepisy AI "4 z 10" (free: `aiTotal`, whole
+  life) or "w tym miesiącu" (premium: `aiMonthly`), Dodatkowe przepisy AI (credits, only when > 0), Odczyty AI bez
+  przepisu (24 h), a grey hint what an AI recipe is, Użytkownicy, the dollar fuse only in the default household (a hidden
+  safety net for the others), Przepisy AI według osób ("Ania: 2 w tym miesiącu, 4 łącznie"; names in the nominative,
+  no gendered forms). Older backends (no `limits`): recipes, users, Claude this month as before; null = "bez limitu". One card
   per user and working device (user, 2026-11-26; a user without devices gets one card), ⋮ menu: owner "Generuj kod
   logowania" (for that device), role, remove the user, "Odłącz urządzenie" (any); member: "Odłącz urządzenie" (own),
   invitations (owner: create → code shown once + system share sheet, list, revoke), "Usuń dom" (owner, not the
@@ -79,6 +85,10 @@ paths:
   name gets the new token. The app stores the name from `GET /v1/me`. A new code replaces the user's earlier one.
   Revoking a device frees its name (server V23): a later login with it adds a new device.
 - Errors: `owner_required`, `last_owner`, `default_household`, `household_limit_reached`, `invalid_invitation_code`,
-  `recipe_limit_reached`, `llm_budget_exceeded`, `capture_id_taken` have Polish texts (`ApiTexts`). Reasons
+  `recipe_limit_reached`, `llm_budget_exceeded`, `capture_id_taken`, `not_retryable`, `retry_limit_reached`,
+  `recipe_too_large` have Polish texts (`ApiTexts`). Which AI limit (plan's AI recipes, readings without a recipe in
+  24 h, monthly cost fuse) comes only as the server's English message (`CaptureView.message`, or `details` of a 409
+  `llm_budget_exceeded`): `ApiTexts.aiLimitText` matches the start of `ProcessingService`'s constants (keep them in
+  step) and `replacesMessage` then hides the English message; an unknown message keeps the generic text plus it. Reasons
   `RECIPE_LIMIT_REACHED` (the decision screen shows the candidates again: `Inbox.canDecide`; no "Spróbuj
-  ponownie") and `LLM_BUDGET_EXCEEDED` ("Spróbuj ponownie" stays offered; the server answers 409 until next month).
+  ponownie") and `LLM_BUDGET_EXCEEDED` ("Spróbuj ponownie" stays offered; the server answers 409 while the limit holds and reads the capture by itself once it allows).

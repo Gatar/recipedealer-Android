@@ -69,6 +69,8 @@ without a login (the install wipes it), so their captures never reach a server.
 - Compose UI tests need espresso ≥ 3.7 / test runner ≥ 1.7 on Android 37 (older espresso calls the removed
   `InputManager.getInstance`).
 - adb lives in `~/Library/Android/sdk/platform-tools/adb`; emulator AVD `Pixel_9` (Android 37).
+- `blockstore-probe/`: a separate tiny debug app (`com.gatar.recipedealer.blockstoreprobe`) for the Block Store trial
+  (accounts plan §6 in the meta-repo); installs next to RecipeDealer. Build `./gradlew :blockstore-probe:assembleDebug`.
 - `gradlew installDebug` installs on every connected device (the tablet too when it is plugged in): install with
   `adb -s emulator-5554 install -r app/build/outputs/apk/debug/app-debug.apk`.
 - The emulator cannot reach a backend started from the sandbox: test against production (unique test titles,

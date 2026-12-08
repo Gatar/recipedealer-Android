@@ -88,7 +88,7 @@ class HttpCaptureSenderTest {
 
     @Test fun badRequestCarriesDetails() = runTest {
         respond(400, """{"error":"invalid_capture","details":["recipe.title: expected string"]}""")
-        assertEquals(SendResult.Invalid(listOf("recipe.title: expected string", "invalid_capture")), sender().send(capture(), emptyMap()))
+        assertEquals(SendResult.Invalid(listOf("recipe.title: expected string", "invalid_capture"), "invalid_capture"), sender().send(capture(), emptyMap()))
     }
 
     @Test fun unauthorizedAndForbidden() = runTest {
@@ -109,6 +109,18 @@ class HttpCaptureSenderTest {
         val url = base()
         server.shutdown()
         assertTrue(HttpCaptureSender(url, "secret").send(capture(), emptyMap()) is SendResult.Retry)
+    }
+
+    @Test fun tooManyPagesIsRefusedWithAPolishText() = runTest {
+        respond(400, """{"error":"too_many_pages","details":["the capture has 34 pages (PDF pages and photos together); at most 10 per capture"]}""")
+        val r = sender().send(capture(), emptyMap()) as SendResult.Invalid
+        assertEquals("too_many_pages", r.error)
+        assertEquals("Za dużo stron (34), najwyżej 10 w jednym udostępnieniu.", CaptureUploadRunner.invalidText(r))
+    }
+
+    @Test fun tooManyCapturesWaitsWithTheBackoff() = runTest {
+        respond(429, """{"error":"too_many_captures","details":["the household sent 100 captures within 24 hours, at most 100; try again later"]}""")
+        assertEquals(SendResult.Retry(HttpCaptureSender.TOO_MANY_CAPTURES), sender().send(capture(), emptyMap()))
     }
 
     @Test fun noTokenNoAuthorizationHeader() = runTest {

@@ -12,7 +12,7 @@ import com.gatar.recipedealer.api.CaptureStates
 import com.gatar.recipedealer.api.CaptureView
 import com.gatar.recipedealer.settings.AppEnvironment
 import com.gatar.recipedealer.store.CaptureEntry
-import com.gatar.recipedealer.ui.noRecipeText
+import com.gatar.recipedealer.ui.replacesMessage
 
 object Notifications {
     private const val CH_PROGRESS = "capture_progress"
@@ -73,7 +73,7 @@ object Notifications {
     /** The backend processed the capture: the user decides NEW / UPDATE (or has to help). Tap → decision screen. */
     fun decisionNeeded(context: Context, captureId: String, title: String?, view: CaptureView) {
         val attention = view.status == CaptureStates.NEEDS_ATTENTION
-        val text = noRecipeText(context, view.reason, view.noRecipeReason)
+        val text = replacesMessage(context, view.reason, view.noRecipeReason, view.message)
             ?: view.message ?: context.getString(if (attention) R.string.notif_attention_text else R.string.notif_decision_text)
         val name = title ?: context.getString(R.string.untitled)
         val n = NotificationCompat.Builder(context, CH_RESULT)

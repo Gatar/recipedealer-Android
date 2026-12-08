@@ -1,5 +1,6 @@
 package com.gatar.recipedealer.upload
 
+import com.gatar.recipedealer.api.ApiErrors
 import com.gatar.recipedealer.model.Capture
 import com.gatar.recipedealer.model.CaptureJson
 import kotlinx.coroutines.Dispatchers
@@ -55,14 +56,19 @@ class HttpCaptureSender(
         val text = r.body?.string().orEmpty()
         return when (r.code) {
             200, 201 -> SendResult.Accepted(created = r.code == 201, destination = base)
-            400 -> SendResult.Invalid(details(text).ifEmpty { listOf("HTTP 400") })
+            400 -> SendResult.Invalid(details(text).ifEmpty { listOf("HTTP 400") }, error(text))
             401, 403 -> SendResult.Unauthorized(r.code)
             413 -> SendResult.TooLarge
-            429 -> SendResult.Retry("HTTP 429")
+            // too_many_captures: the household's captures within 24 hours (backend 2026-12-08); the backoff waits it out
+            429 -> SendResult.Retry(if (error(text) == ApiErrors.TOO_MANY_CAPTURES) TOO_MANY_CAPTURES else "HTTP 429")
             in 500..599 -> SendResult.Retry("HTTP ${r.code}")
             else -> SendResult.Invalid(listOf("HTTP ${r.code}") + details(text))
         }
     }
+
+    private fun error(body: String): String? = runCatching {
+        (CaptureJson.parseToJsonElement(body).jsonObject["error"] as? JsonPrimitive)?.contentOrNull
+    }.getOrNull()
 
     /** `{"error": "invalid_capture", "details": ["…"]}` */
     private fun details(body: String): List<String> = runCatching {
@@ -102,6 +108,8 @@ class HttpCaptureSender(
     companion object {
         private val JSON = "application/json; charset=utf-8".toMediaType()
         const val TRANSLATE_TO = "Translate-To"
+        /** [SendResult.Retry] reason, shown as "Ponowię: …". */
+        const val TOO_MANY_CAPTURES = "dom wysłał w ciągu doby tyle udostępnień, ile pozwala plan"
 
         val defaultClient: OkHttpClient by lazy {
             OkHttpClient.Builder()
