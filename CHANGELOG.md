@@ -87,8 +87,10 @@ History moved out of `CLAUDE.md` (2026-11-30). New releases are added here (`rel
   from 1.5.0-debug keeps the login and recipes, new household by e-mail code and by Google (debug key, account
   `gatartest@gmail.com`), join with a code, existing person chosen, owner not selectable, removed member sees "Nie
   należysz już do domu", handover, revoked device, backup address, owner confirmation by code and by Google, owner
-  acting from a member's device. JVM tests green (194). Not verified: the release APK itself (not installed anywhere
-  yet), Google with the release key, the migrated default household on production.
+  acting from a member's device. JVM tests green (194). Production switched 2026-12-11 (backend 2750242): the
+  2.0.0-debug build on the tablet and the emulator kept their logins and recipes; production test on the emulator
+  (Google test household founded and deleted, rejoined "Gatar" with a pairing code). The release APK is installed by
+  the user on the phones (owner claimed on the user's phone).
 
 ## Milestones
 
