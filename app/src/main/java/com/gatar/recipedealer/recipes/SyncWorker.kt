@@ -24,7 +24,7 @@ class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
         c.inbox.refresh()
         return when (r) {
             is ApiResult.Retry -> if (runAttemptCount < 3) Result.retry() else Result.success()
-            is ApiResult.Unauthorized -> { UploadQueue.pauseForAuth(applicationContext, r.reason); Result.failure() }
+            is ApiResult.Unauthorized -> { UploadQueue.pauseForAuth(applicationContext, r.reason, r.restorableUntil); Result.failure() }
             else -> Result.success()
         }
     }

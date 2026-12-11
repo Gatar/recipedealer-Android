@@ -103,6 +103,21 @@ paths:
 - Emulator test: never uninstall / `pm clear`; a "new phone" = delete `shared_prefs/settings-stage.xml` and
   `files/stage` with `run-as` while on stage.
 
+## Deleted household (stage 8, 2026-12-11; plan §8)
+- A household the owner deleted can be restored for 30 days; its devices are **paused**: 403 `household_deleted` with
+  `restorableUntil` → `ApiResult.Unauthorized(403, RevokeReasons.PAUSED, until)` (not from the server: our own
+  reason) → `pauseForAuth` stores `revokedReason` + `restorableUntil`; the token stays. The welcome screen says
+  "Dom „…” został usunięty. Właściciel może go przywrócić do {data}" (`polishDate`); on opening it checks
+  `GET /v1/me` once and goes on when the household came back (`AppContainer.resumeAfterRestore`).
+- Any new Session while paused (pairing code elsewhere, a new household) first sends `POST /v1/devices/disconnect`
+  with the old token (`signIn`), so the device does not come back with the old household.
+- The owner's login with `Ticket.deletedHousehold` → step `RestoreHousehold`: "Przywróć dom" / "Zacznij od nowa"
+  (confirmation with the recipe count) → `POST /v1/auth/household/restore`, with the paused token when this device
+  is paused (`token` null: goes on), else a new owner device (`signIn`). Permanent deletion at once: mail to
+  privacy@recipedealer.com (text on the screen).
+- "Usuń dom" no longer signs out: `afterHouseholdDeleted` calls `GET /v1/me`, the 403 (or 401 `household_deleted`
+  for an empty household, deleted for good at once) opens the welcome screen with the right text. The cache stays.
+
 ## Server and environments
 - The server is fixed per release (user, 2026-11-25): `BuildConfig.SERVER_URL` = `AppSettings.SERVER_URL`
   (`https://api.recipedealer.com` since 1.1.1, `https://2.31.66.200` up to 1.1.0; `app/build.gradle.kts`), shown

@@ -57,6 +57,7 @@ import com.gatar.recipedealer.api.ApiErrors
 import com.gatar.recipedealer.api.ApiResult
 import com.gatar.recipedealer.api.CodePurposes
 import com.gatar.recipedealer.api.HouseholdPreview
+import com.gatar.recipedealer.api.HouseholdRestoreRequest
 import com.gatar.recipedealer.api.PairRequest
 import com.gatar.recipedealer.api.PairingCodes
 import com.gatar.recipedealer.api.ReplaceCandidate
@@ -85,6 +86,8 @@ private sealed interface Step {
     /** "Kim jesteś?": a person of [household], after a login ([ticket]) or a pairing code ([code]). */
     data class Who(val household: HouseholdPreview, val ticket: Ticket? = null, val code: String? = null,
         val restore: RestorePreview? = null) : Step
+    /** The owner's login opens a deleted household (stage 8): "Przywróć dom" or "Zacznij od nowa". */
+    data class RestoreHousehold(val ticket: Ticket) : Step
 }
 
 /**
@@ -119,6 +122,17 @@ fun LoginScreen(gate: String? = null, onBack: () -> Unit, onDone: () -> Unit) {
     }
     BackHandler(enabled = step != Step.Start) { back() }
 
+    // a paused device (its household deleted): the owner may have restored it meanwhile
+    LaunchedEffect(Unit) {
+        val s = container.settings.current
+        if (s.authRejected && s.revokedReason == RevokeReasons.PAUSED) {
+            val me = (container.backend()?.me() as? ApiResult.Ok)?.value ?: return@LaunchedEffect
+            container.resumeAfterRestore(me)
+            Toast.makeText(context, context.getString(R.string.restore_household_done, me.household.name), Toast.LENGTH_LONG).show()
+            onDone()
+        }
+    }
+
     fun done(session: Session, newHousehold: Boolean) {
         container.signIn(session)
         Toast.makeText(context,
@@ -129,6 +143,7 @@ fun LoginScreen(gate: String? = null, onBack: () -> Unit, onDone: () -> Unit) {
     }
 
     fun onTicket(t: Ticket) = when {
+        t.deletedHousehold != null -> go(Step.RestoreHousehold(t))
         t.household != null -> go(Step.Who(t.household, ticket = t))
         t.addressTaken -> error = context.getString(R.string.auth_address_taken)
         else -> go(Step.AskExisting(t))
@@ -168,6 +183,14 @@ fun LoginScreen(gate: String? = null, onBack: () -> Unit, onDone: () -> Unit) {
                 is Step.NewHousehold -> NewHouseholdStep(s.ticket,
                     onDone = { done(it, newHousehold = true) },
                     onExpired = { go(Step.Login); error = context.getString(R.string.auth_ticket_expired) })
+                is Step.RestoreHousehold -> RestoreHouseholdStep(s.ticket,
+                    onRestored = { token, me ->
+                        if (token == null) container.resumeAfterRestore(me) else container.signIn(Session(token, me))
+                        Toast.makeText(context, context.getString(R.string.restore_household_done, me.household.name),
+                            Toast.LENGTH_LONG).show()
+                        onDone()
+                    },
+                    onExpired = { go(Step.Login); error = context.getString(R.string.auth_ticket_expired) })
                 is Step.Who -> WhoStep(s,
                     onDone = { done(it, newHousehold = false) },
                     onExpired = {
@@ -202,8 +225,11 @@ private fun StartStep(gate: String?, onJoin: () -> Unit, onLogin: () -> Unit, on
         }
     }
     val name = settings.householdName.ifBlank { "?" }
+    val paused = settings.authRejected && settings.revokedReason == RevokeReasons.PAUSED
     val notice = when {
         !settings.authRejected -> null
+        paused -> stringResource(R.string.welcome_household_paused, name, polishDate(settings.restorableUntil).ifBlank { "?" }) +
+            "\n" + stringResource(R.string.welcome_paused_owner)
         settings.revokedReason == RevokeReasons.PERSON -> stringResource(R.string.welcome_person_removed, name)
         settings.revokedReason == RevokeReasons.HOUSEHOLD -> stringResource(R.string.welcome_household_deleted, name)
         settings.revokedReason.isNotBlank() -> stringResource(R.string.welcome_device_revoked, name)
@@ -211,7 +237,8 @@ private fun StartStep(gate: String?, onJoin: () -> Unit, onLogin: () -> Unit, on
     }
     notice?.let {
         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
-            Text(it + "\n" + stringResource(R.string.welcome_start_again), color = MaterialTheme.colorScheme.onErrorContainer,
+            Text(it + "\n" + stringResource(if (paused) R.string.welcome_paused_other else R.string.welcome_start_again),
+                color = MaterialTheme.colorScheme.onErrorContainer,
                 style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(12.dp))
         }
     }
@@ -528,3 +555,67 @@ private fun deviceName(container: com.gatar.recipedealer.AppContainer) =
     container.settings.current.deviceName.ifBlank { container.defaultDeviceName() }.take(100)
 
 private fun deviceModel(): String = Build.MODEL.take(100)
+
+/**
+ * The owner's login opened a deleted household within its restore period (stage 8): restore it with its recipes, or
+ * "Zacznij od nowa" (restored without recipes, after a confirmation). A paused device of that household sends its own
+ * token and goes on with it (`token` null); another device becomes a new owner device.
+ */
+@Composable
+private fun RestoreHouseholdStep(ticket: Ticket, onRestored: (String?, com.gatar.recipedealer.api.Me) -> Unit, onExpired: () -> Unit) {
+    val context = LocalContext.current
+    val container = context.container
+    val scope = rememberCoroutineScope()
+    val deleted = ticket.deletedHousehold ?: return
+    var busy by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var confirmFresh by remember { mutableStateOf(false) }
+
+    fun restore(fresh: Boolean) {
+        busy = true
+        error = null
+        scope.launch {
+            val s = container.settings.current
+            val client = (if (s.authRejected && s.revokedReason == RevokeReasons.PAUSED) container.backend() else null)
+                ?: container.anonymousBackend()
+            val r = client.restoreHousehold(HouseholdRestoreRequest(ticket.ticket, freshStart = fresh,
+                deviceName = deviceName(container), deviceModel = deviceModel()))
+            busy = false
+            when {
+                r is ApiResult.Ok -> onRestored(r.value.token, r.value.me)
+                r is ApiResult.Failed && r.error == ApiErrors.INVALID_TICKET -> onExpired()
+                else -> error = apiErrorText(context, r)
+            }
+        }
+    }
+
+    Text(stringResource(R.string.restore_household_title, deleted.name), style = MaterialTheme.typography.titleLarge)
+    Text(stringResource(R.string.restore_household_desc, polishDate(deleted.restorableUntil), deleted.recipes),
+        style = MaterialTheme.typography.bodyMedium)
+    Button(onClick = { restore(fresh = false) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.restore_household_button))
+    }
+    OutlinedButton(onClick = { confirmFresh = true }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.restore_household_fresh))
+    }
+    Text(stringResource(R.string.restore_household_fresh_desc), style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant)
+    if (busy) CircularProgressIndicator(Modifier.size(24.dp))
+    error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
+    HorizontalDivider()
+    Text(stringResource(R.string.restore_household_forever), style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant)
+
+    if (confirmFresh) {
+        AlertDialog(
+            onDismissRequest = { confirmFresh = false },
+            text = { Text(stringResource(R.string.restore_household_fresh_confirm, deleted.name, deleted.recipes)) },
+            confirmButton = {
+                TextButton(onClick = { confirmFresh = false; restore(fresh = true) }) {
+                    Text(stringResource(R.string.restore_household_fresh), color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = { TextButton(onClick = { confirmFresh = false }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
+}

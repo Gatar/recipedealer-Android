@@ -31,9 +31,10 @@ sealed interface ApiResult<out T> {
     data object NotModified : ApiResult<Nothing>
     /**
      * 401 / 403 without an endpoint-specific code: the device token is not valid → log in again. [reason] for 401
-     * `device_revoked`: [RevokeReasons] (the device was removed, its person or its household).
+     * `device_revoked`: [RevokeReasons] (the device was removed, its person or its household); 403
+     * `household_deleted` (stage 8): [RevokeReasons.PAUSED] with [restorableUntil], the token stays.
      */
-    data class Unauthorized(val code: Int, val reason: String? = null) : ApiResult<Nothing>
+    data class Unauthorized(val code: Int, val reason: String? = null, val restorableUntil: String? = null) : ApiResult<Nothing>
     /** 409 `locked`: someone else edits the recipe. */
     data class Locked(val lockedBy: String?, val expiresAt: String?) : ApiResult<Nothing>
     /** Other 4xx: `{"error": "<code>", "details": [...]}`; do not retry. */
@@ -58,6 +59,8 @@ object RevokeReasons {
     const val DEVICE = "device_revoked"
     const val PERSON = "person_removed"
     const val HOUSEHOLD = "household_deleted"
+    /** Not from the server: 403 `household_deleted`, the household can still be restored, the device is paused. */
+    const val PAUSED = "household_paused"
 }
 
 /**
@@ -118,6 +121,9 @@ object ApiErrors {
     const val INVALID_RESTORE_SECRET = "invalid_restore_secret"
     const val EMAIL_HAS_HOUSEHOLD = "email_has_household"
     const val HOUSEHOLD_DELETED = "household_deleted"
+    const val NOTHING_TO_RESTORE = "nothing_to_restore"
+    const val HOUSEHOLD_NOT_DELETED = "household_not_deleted"
+    const val RESTORE_PERIOD_OVER = "restore_period_over"
     const val DEVICE_LIMIT_REACHED = "device_limit_reached"
     const val OWNER_CONFIRMATION_REQUIRED = "owner_confirmation_required"
     const val OWNER_IDENTITY_REQUIRED = "owner_identity_required"
@@ -141,7 +147,7 @@ class BackendClient(
     baseUrl: String,
     private val token: String?,
     private val client: OkHttpClient = HttpCaptureSender.defaultClient,
-    private val onUnauthorized: (reason: String?) -> Unit = {},
+    private val onUnauthorized: (reason: String?, restorableUntil: String?) -> Unit = { _, _ -> },
 ) {
     private val base = baseUrl.trim().trimEnd('/')
 
@@ -243,6 +249,18 @@ class BackendClient(
         call(request(url("/v1/auth/restore"), authorize = false)
             .post(json(encode(RestoreCredentialBody.serializer(), RestoreCredentialBody(credential)))),
             RestorePreview.serializer())
+
+    /**
+     * The owner restores the deleted household their ticket opens (stage 8). Sent with this device's token when it has
+     * one: a paused device of that household goes on (`token` null). 409 `nothing_to_restore`,
+     * `household_not_deleted`, `restore_period_over`, `device_limit_reached`.
+     */
+    suspend fun restoreHousehold(request: HouseholdRestoreRequest): ApiResult<RestoredHousehold> =
+        call(request(url("/v1/auth/household/restore")).post(json(encode(HouseholdRestoreRequest.serializer(), request))),
+            RestoredHousehold.serializer())
+
+    /** A paused device leaves for good (its person joins another household or logs in elsewhere). */
+    suspend fun disconnectPaused(): ApiResult<Unit> = execute(request(url("/v1/devices/disconnect")).post(EMPTY)) { }
 
     /** A new device of the old phone's person. 403 `invalid_restore_key` / `owner_identity_required`, 409. */
     suspend fun rotate(request: RotateRequest): ApiResult<Session> =
@@ -458,7 +476,7 @@ class BackendClient(
                     in 500..599 -> serverFailure(r.code, r.body?.string().orEmpty())
                     else -> failure(r.code, r.body?.string().orEmpty())
                 }
-            }.also { if (it is ApiResult.Unauthorized) onUnauthorized(it.reason) }
+            }.also { if (it is ApiResult.Unauthorized) onUnauthorized(it.reason, it.restorableUntil) }
         } catch (e: IOException) {
             ApiResult.Retry("${e.javaClass.simpleName}: ${e.message}")
         } catch (e: SerializationException) {
@@ -479,6 +497,9 @@ class BackendClient(
         fun str(key: String) = (o?.get(key) as? JsonPrimitive)?.contentOrNull
         val error = str("error")
         if ((code == 401 || code == 403) && (error == null || error == ApiErrors.UNAUTHORIZED)) return ApiResult.Unauthorized(code)
+        if (code == 403 && error == ApiErrors.HOUSEHOLD_DELETED) {
+            return ApiResult.Unauthorized(code, RevokeReasons.PAUSED, str("restorableUntil"))
+        }
         if (code == 401 && error == ApiErrors.DEVICE_REVOKED) return ApiResult.Unauthorized(code, str("reason") ?: RevokeReasons.DEVICE)
         if (code == 429 && error == null) return ApiResult.Retry("HTTP 429")
         if (code == 409 && error == "locked") return ApiResult.Locked(str("lockedBy"), str("expiresAt"))

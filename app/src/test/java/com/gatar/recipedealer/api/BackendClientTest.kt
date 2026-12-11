@@ -544,7 +544,7 @@ class BackendClientTest {
 
     @Test fun loginErrorsAreAnswersNotDeadTokens() = runTest {
         var rejected = 0
-        val c = BackendClient(server.url("/api").toString(), "secret", onUnauthorized = { rejected++ })
+        val c = BackendClient(server.url("/api").toString(), "secret", onUnauthorized = { _, _ -> rejected++ })
         respond(403, """{"error":"invalid_code","details":["x"]}""")
         respond(429, """{"error":"too_many_requests"}""")
         respond(422, """{"error":"email_domain_invalid"}""")
@@ -564,7 +564,7 @@ class BackendClientTest {
 
     @Test fun revokedDeviceSaysWhy() = runTest {
         val reasons = mutableListOf<String?>()
-        val c = BackendClient(server.url("/api").toString(), "secret", onUnauthorized = { reasons += it })
+        val c = BackendClient(server.url("/api").toString(), "secret", onUnauthorized = { r, _ -> reasons += r })
         respond(401, """{"error":"device_revoked","reason":"person_removed","details":["x"]}""")
         respond(401, """{"error":"device_revoked","details":["x"]}""")
         respond(401, """{"error":"unauthorized"}""")
@@ -572,6 +572,34 @@ class BackendClientTest {
         assertEquals(ApiResult.Unauthorized(401, RevokeReasons.DEVICE), c.sync())
         assertEquals(ApiResult.Unauthorized(401), c.capture(cid))
         assertEquals(listOf(RevokeReasons.PERSON, RevokeReasons.DEVICE, null), reasons)
+    }
+
+    @Test fun pausedDeviceKeepsItsTokenAndKnowsTheRestoreDate() = runTest {
+        val seen = mutableListOf<Pair<String?, String?>>()
+        val c = BackendClient(server.url("/api").toString(), "secret", onUnauthorized = { r, u -> seen += r to u })
+        respond(403, """{"error":"household_deleted","householdName":"Dom","restorableUntil":"2027-01-10T20:00:00Z","details":["x"]}""")
+        assertEquals(ApiResult.Unauthorized(403, RevokeReasons.PAUSED, "2027-01-10T20:00:00Z"), c.me())
+        assertEquals(listOf(RevokeReasons.PAUSED to "2027-01-10T20:00:00Z"), seen)
+    }
+
+    @Test fun ticketOfADeletedHouseholdAndItsRestore() = runTest {
+        respond(200, """{"ticket":"t1","email":"a@example.org","household":null,
+            "deletedHousehold":{"name":"Dom","restorableUntil":"2027-01-10T20:00:00Z","recipes":3}}""")
+        val t = (BackendClient(server.url("/api").toString(), null).googleLogin("id") as ApiResult.Ok).value
+        assertEquals(DeletedHousehold("Dom", "2027-01-10T20:00:00Z", 3), t.deletedHousehold)
+        assertEquals(null, t.household)
+        respond(200, """{"token":null,"me":$me}""")
+        val c = BackendClient(server.url("/api").toString(), "secret")
+        val r = c.restoreHousehold(HouseholdRestoreRequest("t1", freshStart = true, deviceName = "Pixel"))
+        assertEquals(null, (r as ApiResult.Ok).value.token)
+        server.takeRequest()
+        val req = server.takeRequest()
+        assertEquals("/api/v1/auth/household/restore", req.path)
+        assertEquals("Bearer secret", req.getHeader("Authorization"))
+        assertTrue(req.body.readUtf8().contains("\"freshStart\":true"))
+        respond(204, "")
+        assertEquals(ApiResult.Ok(Unit, 204), c.disconnectPaused())
+        assertEquals("/api/v1/devices/disconnect", server.takeRequest().path)
     }
 
     @Test fun emailShape() {
@@ -686,7 +714,7 @@ class BackendClientTest {
 
     @Test fun householdErrorsAreAnswersNotDeadTokens() = runTest {
         var rejected = 0
-        val c = BackendClient(server.url("/api").toString(), "secret", onUnauthorized = { rejected++ })
+        val c = BackendClient(server.url("/api").toString(), "secret", onUnauthorized = { _, _ -> rejected++ })
         respond(409, """{"error":"owner_cannot_leave","details":["x"]}""")
         respond(409, """{"error":"household_limit_reached"}""")
         respond(409, """{"error":"recipe_limit_reached"}""")

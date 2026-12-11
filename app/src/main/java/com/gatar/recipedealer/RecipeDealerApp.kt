@@ -8,6 +8,7 @@ import android.content.pm.ApplicationInfo
 import android.webkit.WebView
 import com.gatar.recipedealer.api.ApiResult
 import com.gatar.recipedealer.api.BackendClient
+import com.gatar.recipedealer.api.RevokeReasons
 import com.gatar.recipedealer.api.Me
 import com.gatar.recipedealer.api.Session
 import com.gatar.recipedealer.api.TagCatalog
@@ -124,7 +125,8 @@ class AppContainer(val context: Context) {
      * nothing to the server (accounts plan §3; logins use [anonymousBackend]). A dead token → welcome screen.
      */
     fun backend(): BackendClient? = settings.current.takeIf { it.hasBackend && it.signedIn }?.let {
-        BackendClient(it.baseUrl, it.token, onUnauthorized = { reason -> UploadQueue.pauseForAuth(context, reason) })
+        BackendClient(it.baseUrl, it.token,
+            onUnauthorized = { reason, until -> UploadQueue.pauseForAuth(context, reason, until) })
     }
 
     /** Client without a token: logins, pairing. */
@@ -136,6 +138,12 @@ class AppContainer(val context: Context) {
      * cached the default household).
      */
     fun signIn(session: Session) {
+        // a device paused in a deleted household leaves it for good (stage 8): its person is elsewhere now
+        val old = settings.current
+        if (old.authRejected && old.revokedReason == RevokeReasons.PAUSED && old.token.isNotBlank() && old.token != session.token) {
+            val paused = BackendClient(old.baseUrl, old.token)
+            appScope.launch { paused.disconnectPaused() }
+        }
         val cached = settings.current.householdId.ifBlank { AppSettings.DEFAULT_HOUSEHOLD_ID }
         val household = session.me.household.householdId
         if (household != cached) forgetHouseholdData()
@@ -161,6 +169,22 @@ class AppContainer(val context: Context) {
         val hasKey = me.restoreKey ?: return
         if (hasKey && environments.restoreKeyFor == environment) return
         if (RestoreKeys.register(activity, client)) environments.restoreKeyFor = environment
+    }
+
+    /** The paused device works again: its household was restored (by this device's owner login or another one). */
+    fun resumeAfterRestore(me: Me) {
+        remember(me)
+        UploadQueue.resumeAfterRestore(context)
+        SyncWorker.syncNow(context)
+    }
+
+    /**
+     * After "Usuń dom": the server pauses the devices (403 `household_deleted` with the restore date) or, for an empty
+     * household, revokes them; one call lets the welcome screen say which.
+     */
+    fun afterHouseholdDeleted() {
+        val client = backend() ?: return
+        appScope.launch { client.me() }
     }
 
     /** The names this device shows while offline and after its token died. */

@@ -50,6 +50,8 @@ data class AppSettings(
     val authRejected: Boolean = false,
     /** With [authRejected]: the reason of a 401 `device_revoked` ([com.gatar.recipedealer.api.RevokeReasons]); blank otherwise. */
     val revokedReason: String = "",
+    /** With [revokedReason] `household_paused`: until when the owner can restore the deleted household (ISO time). */
+    val restorableUntil: String = "",
     /**
      * "Pomiń" on the welcome screen: preview mode without an account (accounts plan §3); the welcome screen does not
      * open by itself again until a login ends (a dead token still opens it).
@@ -131,6 +133,7 @@ class SettingsRepository(context: Context, private val environment: AppEnvironme
             .putString(USER_NAME, s.personName)
             .putString(HOUSEHOLD_NAME, s.householdName)
             .putString(REVOKED_REASON, s.revokedReason)
+            .putString(RESTORABLE_UNTIL, s.restorableUntil)
             .putString(DEVICE_NAME, s.deviceName.trim())
             .putString(HOUSEHOLD_ID, s.householdId)
             .putBoolean(AUTH_REJECTED, s.authRejected)
@@ -159,6 +162,7 @@ class SettingsRepository(context: Context, private val environment: AppEnvironme
         personName = session.getString(USER_NAME, "").orEmpty(),
         householdName = session.getString(HOUSEHOLD_NAME, "").orEmpty(),
         revokedReason = session.getString(REVOKED_REASON, "").orEmpty(),
+        restorableUntil = session.getString(RESTORABLE_UNTIL, "").orEmpty(),
         deviceName = session.getString(DEVICE_NAME, "").orEmpty(),
         householdId = session.getString(HOUSEHOLD_ID, "").orEmpty(),
         authRejected = session.getBoolean(AUTH_REJECTED, false),
@@ -184,6 +188,7 @@ class SettingsRepository(context: Context, private val environment: AppEnvironme
         const val USER_NAME = "userName"
         const val HOUSEHOLD_NAME = "householdName"
         const val REVOKED_REASON = "revokedReason"
+        const val RESTORABLE_UNTIL = "restorableUntil"
         const val DEVICE_NAME = "deviceName"
         const val HOUSEHOLD_ID = "householdId"
         const val AUTH_REJECTED = "authRejected"

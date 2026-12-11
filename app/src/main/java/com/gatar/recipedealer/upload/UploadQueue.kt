@@ -64,12 +64,28 @@ object UploadQueue {
      * [revokedReason] (401 `device_revoked`): the device, its person or its household was removed; the welcome screen
      * says which.
      */
-    fun pauseForAuth(context: Context, revokedReason: String? = null) {
+    fun pauseForAuth(context: Context, revokedReason: String? = null, restorableUntil: String? = null) {
         WorkManager.getInstance(context).cancelAllWorkByTag(TAG)
         val settings = context.container.settings
-        if (settings.current.authRejected) return
-        settings.update { it.copy(authRejected = true, revokedReason = revokedReason.orEmpty()) }
+        if (settings.current.authRejected) {
+            // a later answer may know more: the restore date of a paused device, or the device was disconnected
+            if (revokedReason != null && (revokedReason != settings.current.revokedReason ||
+                    (restorableUntil != null && restorableUntil != settings.current.restorableUntil))) {
+                settings.update { it.copy(revokedReason = revokedReason, restorableUntil = restorableUntil.orEmpty()) }
+            }
+            return
+        }
+        settings.update {
+            it.copy(authRejected = true, revokedReason = revokedReason.orEmpty(), restorableUntil = restorableUntil.orEmpty())
+        }
         Notifications.authNeeded(context)
+    }
+
+    /** A paused device works again (its household was restored): the queue goes on. */
+    fun resumeAfterRestore(context: Context) {
+        context.container.settings.update { it.copy(authRejected = false, revokedReason = "", restorableUntil = "") }
+        Notifications.cancelAuth(context)
+        resume(context, includeAuthFailures = true)
     }
 
     internal fun id(data: androidx.work.Data) = data.getString(KEY_ID)
@@ -129,7 +145,7 @@ class StatusWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         val view = when (val r = c.inbox.load(id)) {
             is ApiResult.Ok -> r.value
             is ApiResult.Retry -> return if (runAttemptCount < 8) Result.retry() else Result.success()
-            is ApiResult.Unauthorized -> { UploadQueue.pauseForAuth(applicationContext, r.reason); return Result.failure() }
+            is ApiResult.Unauthorized -> { UploadQueue.pauseForAuth(applicationContext, r.reason, r.restorableUntil); return Result.failure() }
             else -> return Result.success()
         }
         val pending = view.status == CaptureStates.ACCEPTED || view.status == CaptureStates.PROCESSING

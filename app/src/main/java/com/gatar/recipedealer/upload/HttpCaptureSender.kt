@@ -58,8 +58,11 @@ class HttpCaptureSender(
         return when (r.code) {
             200, 201 -> SendResult.Accepted(created = r.code == 201, destination = base)
             400 -> SendResult.Invalid(details(text).ifEmpty { listOf("HTTP 400") }, error(text))
-            401, 403 -> SendResult.Unauthorized(r.code,
-                (if (error(text) == ApiErrors.DEVICE_REVOKED) reason(text) ?: RevokeReasons.DEVICE else null))
+            401, 403 -> SendResult.Unauthorized(r.code, when (error(text)) {
+                ApiErrors.DEVICE_REVOKED -> reason(text) ?: RevokeReasons.DEVICE
+                ApiErrors.HOUSEHOLD_DELETED -> RevokeReasons.PAUSED
+                else -> null
+            })
             413 -> SendResult.TooLarge
             // too_many_captures: the household's captures within 24 hours (backend 2026-12-08); the backoff waits it out
             429 -> SendResult.Retry(if (error(text) == ApiErrors.TOO_MANY_CAPTURES) TOO_MANY_CAPTURES else "HTTP 429")

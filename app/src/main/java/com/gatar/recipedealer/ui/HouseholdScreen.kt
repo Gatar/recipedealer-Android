@@ -316,7 +316,7 @@ fun HouseholdTab(state: AccountState) {
             onClick = {
                 state.confirm = Confirm(context.getString(R.string.household_delete_confirm, h.name),
                     context.getString(R.string.household_delete),
-                    { it.deleteHousehold() }, after = { container.signOut(forgetData = true) })
+                    { it.deleteHousehold() }, after = { container.afterHouseholdDeleted() })
             },
         ) { Text(stringResource(R.string.household_delete), color = MaterialTheme.colorScheme.error) }
     }

@@ -91,6 +91,9 @@ private fun accountErrorText(context: Context, r: ApiResult.Failed): String? = w
     ApiErrors.INVALID_PAIRING_CODE -> context.getString(R.string.auth_invalid_pairing_code)
     ApiErrors.EMAIL_HAS_HOUSEHOLD -> context.getString(R.string.auth_email_has_household)
     ApiErrors.HOUSEHOLD_DELETED -> context.getString(R.string.auth_household_deleted)
+    ApiErrors.NOTHING_TO_RESTORE -> context.getString(R.string.api_nothing_to_restore)
+    ApiErrors.RESTORE_PERIOD_OVER -> context.getString(R.string.api_restore_period_over)
+    ApiErrors.HOUSEHOLD_NOT_DELETED -> context.getString(R.string.api_household_not_deleted)
     ApiErrors.DEVICE_LIMIT_REACHED -> context.getString(R.string.auth_device_limit_reached)
     ApiErrors.OWNER_CONFIRMATION_REQUIRED -> context.getString(R.string.api_owner_confirmation_required)
     ApiErrors.OWNER_IDENTITY_REQUIRED -> context.getString(R.string.api_owner_identity_required)
@@ -150,3 +153,9 @@ fun noRecipeText(context: Context, reason: String?, noRecipeReason: String?): St
         else -> null
     }
 }
+
+/** "11 stycznia 2027" in the household's time zone; the ISO text itself when it does not parse. */
+fun polishDate(iso: String): String = runCatching {
+    java.time.Instant.parse(iso).atZone(java.time.ZoneId.of("Europe/Warsaw"))
+        .format(java.time.format.DateTimeFormatter.ofPattern("d MMMM yyyy", java.util.Locale.forLanguageTag("pl")))
+}.getOrDefault(iso)

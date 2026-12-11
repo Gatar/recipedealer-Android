@@ -378,7 +378,27 @@ data class Ticket(
     val expiresAt: String? = null,
     val household: HouseholdPreview? = null,
     val addressTaken: Boolean = false,
+    /** Stage 8: the login opens a deleted household that its owner can still restore ([household] is null then). */
+    val deletedHousehold: DeletedHousehold? = null,
 )
+
+/** A deleted household within its restore period; [recipes]: its own (samples left out). */
+@Serializable
+data class DeletedHousehold(val name: String, val restorableUntil: String, val recipes: Int = 0)
+
+/** `POST /v1/auth/household/restore`; the device fields name a new device (a call without a paused token). */
+@Serializable
+data class HouseholdRestoreRequest(
+    val ticket: String,
+    val freshStart: Boolean = false,
+    val deviceName: String? = null,
+    val deviceModel: String? = null,
+    val replaceDeviceId: String? = null,
+)
+
+/** [token]: a new device's; null when this paused device goes on with its own. */
+@Serializable
+data class RestoredHousehold(val token: String? = null, val me: Me)
 
 /** `POST /v1/auth/sessions`: exactly one of [personId] / [personName] when the ticket opens a household. */
 @Serializable
