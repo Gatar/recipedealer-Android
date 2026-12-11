@@ -463,7 +463,7 @@ class BackendClientTest {
     // --- logins and sessions ---
 
     private val me = """{"personId":"p1","personName":"Ania","deviceId":"d1","deviceName":"Pixel 9","deviceModel":"Pixel 9 Pro",
-        "owner":true,"ownerConfirmedUntil":"2026-12-10T12:15:00Z","restoreSecretValid":true,"canClaimOwner":false,
+        "owner":true,"ownerConfirmedUntil":"2026-12-10T12:15:00Z","canClaimOwner":false,
         "household":{"householdId":"h1","name":"Dom","createdAt":"…","ownerPersonId":"p1","ownerName":"Ania",
         "ownerLogins":[{"loginId":"l1","kind":"google","role":"primary","email":"ania@gmail.com","verifiedAt":"…"},
                        {"loginId":"l2","kind":"email","role":"backup","email":"ania@wp.pl","verifiedAt":"…"}],
@@ -472,7 +472,7 @@ class BackendClientTest {
         "usage":{"recipes":12,"aiTotal":4,"aiCarried":1,"aiThisMonth":2,"aiCredits":0,"aiMissesToday":1,"devices":3,
                  "aiByPerson":[{"personId":"p1","name":"Ania","aiThisMonth":2,"aiTotal":4}]}},
         "environmentSwitch":false}"""
-    private val session = """{"token":"rd_new","restoreSecret":"rs_x","me":$me}"""
+    private val session = """{"token":"rd_new","me":$me}"""
     private val ticket = """{"ticket":"rt_1","email":"ania@wp.pl","expiresAt":"…",
         "household":{"householdId":"h1","name":"Dom","ownerPersonId":"p1","persons":[{"personId":"p1","name":"Ania"}],
         "devices":{"limit":10,"count":10,"replaceCandidate":{"deviceId":"d5","deviceName":"Stary","personId":"p1",

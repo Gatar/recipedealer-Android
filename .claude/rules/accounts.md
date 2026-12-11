@@ -17,7 +17,7 @@ paths:
 ## Accounts (rebuild 2026-12, stage 5 of `../docs/accounts-simplification.md`; backend `docs/api.md` "Logins and sessions", "Households")
 - Model: a household has persons (names, no logins), their devices and one owner whose login is Google or an e-mail
   address (plus an optional backup address). Every login ends in a single-use **ticket**; a ticket, a pairing code
-  (or later a restore secret) gives the device a **Session** (`token`, `restoreSecret`, `me`). No passwords, roles,
+  or a restore ticket gives the device a **Session** (`token`, `me`). No passwords, roles,
   login codes or invitations any more. App 1.x tokens keep working after the update (the app only fetches
   `GET /v1/me`); 1.x itself cannot talk to the new backend.
 - `ui/AccountScreens.kt` `LoginScreen` (route `login`, opened while `needsLogin`): the welcome flow (plan §2) as a

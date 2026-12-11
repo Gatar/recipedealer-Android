@@ -408,9 +408,9 @@ data class PairRequest(
     val replaceDeviceId: String? = null,
 )
 
-/** A new device: the token is shown only here; [restoreSecret] is for Block Store (stage 7, not stored yet). */
+/** A new device: the token is shown only here. */
 @Serializable
-data class Session(val token: String, val restoreSecret: String? = null, val me: Me)
+data class Session(val token: String, val me: Me)
 
 object LoginKinds {
     const val GOOGLE = "google"
@@ -509,7 +509,6 @@ data class Me(
     val owner: Boolean = false,
     /** The owner confirmation on this device; null = none. */
     val ownerConfirmedUntil: String? = null,
-    val restoreSecretValid: Boolean = false,
     /** A migrated household without an owner, and this person was an owner before the rebuild. */
     val canClaimOwner: Boolean = false,
     val household: HouseholdView,
@@ -564,9 +563,6 @@ data class NewLogin(val ticket: String, val role: String)
 
 @Serializable
 data class TransferRequest(val personId: String)
-
-@Serializable
-data class RestoreSecret(val restoreSecret: String)
 
 /** The backend's recipe JSON ↔ the app's [Recipe]. */
 object RecipeJson {

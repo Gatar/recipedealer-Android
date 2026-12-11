@@ -408,7 +408,7 @@
     <string name="welcome_your_name">Jak masz na imię?</string>
     <string name="welcome_new_household_desc">Zostaniesz właścicielem nowego domu. Imię widzą domownicy, nazwę domu („Dom”) każdy może później zmienić.</string>
     <string name="welcome_create_household">Załóż dom</string>
-    <string name="welcome_household_created">Dom założony. Dodaj domowników: Ustawienia → Mój dom → Dodaj urządzenie lub domownika.</string>
+    <string name="welcome_household_created">Dom założony. Domowników dodasz w Ustawieniach → Mój dom.</string>
     <string name="welcome_signed_in">%1$s · dom „%2$s”</string>
     <string name="who_title">Kim jesteś?</string>
     <string name="who_household">Dom „%1$s”</string>
