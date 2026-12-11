@@ -55,6 +55,11 @@ data class AppSettings(
      * open by itself again until a login ends (a dead token still opens it).
      */
     val welcomeSkipped: Boolean = false,
+    /**
+     * The first start looked for a restore key of an old phone (accounts plan §6) in this environment; it does not
+     * look again (a login, "Pomiń" and every definite answer set it).
+     */
+    val restoreChecked: Boolean = false,
     /** Share → toast + notification (default); off → the capture screen opens in the app. */
     val backgroundMode: Boolean = true,
     /** Recipe detail layout last chosen with the icon on the detail; null = [DetailLayout.default] for the screen width. */
@@ -130,6 +135,7 @@ class SettingsRepository(context: Context, private val environment: AppEnvironme
             .putString(HOUSEHOLD_ID, s.householdId)
             .putBoolean(AUTH_REJECTED, s.authRejected)
             .putBoolean(WELCOME_SKIPPED, s.welcomeSkipped)
+            .putBoolean(RESTORE_CHECKED, s.restoreChecked)
             .commit()
         prefs.edit()
             .putBoolean(BACKGROUND, s.backgroundMode)
@@ -157,6 +163,7 @@ class SettingsRepository(context: Context, private val environment: AppEnvironme
         householdId = session.getString(HOUSEHOLD_ID, "").orEmpty(),
         authRejected = session.getBoolean(AUTH_REJECTED, false),
         welcomeSkipped = session.getBoolean(WELCOME_SKIPPED, false),
+        restoreChecked = session.getBoolean(RESTORE_CHECKED, false),
         backgroundMode = prefs.getBoolean(BACKGROUND, true),
         detailLayout = readDetailLayout(),
         detailThemed = prefs.getBoolean(DETAIL_THEMED, false),
@@ -181,6 +188,7 @@ class SettingsRepository(context: Context, private val environment: AppEnvironme
         const val HOUSEHOLD_ID = "householdId"
         const val AUTH_REJECTED = "authRejected"
         const val WELCOME_SKIPPED = "welcomeSkipped"
+        const val RESTORE_CHECKED = "restoreChecked"
         const val BACKGROUND = "backgroundMode"
         /** Removed 2026-12-02 (every usable capture is sent): only cleared from older versions' prefs. */
         const val AUTO_SEND = "autoSend"

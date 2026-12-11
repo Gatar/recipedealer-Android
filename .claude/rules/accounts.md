@@ -85,6 +85,24 @@ paths:
   Ciebie" as "Czeka na konto" with "Zaloguj się" and goes out by itself after the login (`signIn` → `resume`).
 - Strip "Zaloguj się, żeby dodawać własne przepisy" on the recipe list and in Settings → Ogólne; no popups.
 
+## Restore keys (stage 7, 2026-12-11; plan §6; chosen over Block Store: Play requires sign-in restoration from 2027-04)
+- `account/RestoreKeys.kt`: Credential Manager Restore Credentials (androidx.credentials 1.6.0, Play services ≥ 24.22,
+  Android 9+, so it also works at the planned minSdk 30). One key per app on a phone; the system moves it to a new
+  phone (device-to-device, or the E2E-encrypted Google backup when the phone has a screen lock and backup on; else
+  `E2eeUnavailableException` → created with `isCloudBackupEnabled = false`). Uninstall / `pm clear` delete it.
+- Registration: `AppContainer.ensureRestoreKey(activity)` (MainActivity, whenever signed in): `GET /v1/me`
+  `restoreKey` false (null = backend without restore keys: nothing), or `EnvironmentStore.restoreKeyFor` names the
+  other environment → `POST /v1/me/restore-key/options` → `createCredential` → `PUT /v1/me/restore-key`.
+- First start without a login (`restoreChecked` false, per environment; a login, "Pomiń" and every definite answer
+  set it): `LoginScreen` step `Restoring` signs a local challenge first (no server call without a key); the key's
+  `userHandle` names its environment (`stage.recipedealer.com` → stage: `switchTo`); then `POST /v1/auth/restore/
+  options` → sign → `POST /v1/auth/restore` → "Kim jesteś?" (`Step.Who.restore`: the old person preselected, the
+  owner selectable only when it was the owner's phone, no "Nowa osoba") → `POST /v1/devices/rotate` with the ticket.
+  403 `invalid_restore_key` → the key is cleared, the welcome screen says so once.
+- `signOut` (Odłącz, Usuń mnie z domu, household deleted) clears the key when it belongs to this environment.
+- Emulator test: never uninstall / `pm clear`; a "new phone" = delete `shared_prefs/settings-stage.xml` and
+  `files/stage` with `run-as` while on stage.
+
 ## Server and environments
 - The server is fixed per release (user, 2026-11-25): `BuildConfig.SERVER_URL` = `AppSettings.SERVER_URL`
   (`https://api.recipedealer.com` since 1.1.1, `https://2.31.66.200` up to 1.1.0; `app/build.gradle.kts`), shown

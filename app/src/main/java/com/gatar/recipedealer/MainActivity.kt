@@ -196,6 +196,11 @@ private fun AppNavHost(nav: NavHostController) {
         container.inbox.refresh()
         container.recipeSync.sync()
     }
+    // this phone's restore key for the signed-in device (a new phone continues without a login, plan §6)
+    val activity = LocalContext.current
+    LaunchedEffect(settings.signedIn) {
+        if (settings.signedIn) container.ensureRestoreKey(activity)
+    }
     // a dead token, or no token before "Pomiń": the welcome screen; "Pomiń" / back = preview mode (plan §3)
     LaunchedEffect(settings.showWelcome) {
         if (settings.showWelcome) nav.navigate(Routes.login()) { launchSingleTop = true }

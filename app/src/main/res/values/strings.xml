@@ -513,4 +513,8 @@
     <string name="pair_scan">Zeskanuj kod QR</string>
     <string name="pair_scan_not_ours">To nie jest kod dołączenia RecipeDealer.</string>
     <string name="pair_scan_failed">Skaner niedostępny (%1$s). Wpisz kod ręcznie.</string>
+    <string name="restore_checking">Sprawdzam, czy przenosisz aplikację z innego telefonu…</string>
+    <string name="restore_from">Przenosisz aplikację z urządzenia „%1$s”. Tamto urządzenie dalej będzie działać.</string>
+    <string name="restore_expired">Przeniesienie z poprzedniego telefonu wygasło albo zostało już użyte. Zaloguj się albo dołącz kodem.</string>
+    <string name="restore_refused">Nie da się przenieść konta z poprzedniego telefonu (urządzenie odłączone albo klucz już użyty). Zaloguj się albo dołącz kodem.</string>
 </resources>

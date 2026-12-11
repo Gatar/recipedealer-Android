@@ -1,5 +1,11 @@
 package com.gatar.recipedealer.ui
 
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.runtime.LaunchedEffect
+import com.gatar.recipedealer.api.RotateRequest
+import com.gatar.recipedealer.api.RestorePreview
+import com.gatar.recipedealer.account.RestoreKeys
 import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
@@ -65,6 +71,8 @@ import kotlinx.coroutines.launch
 
 /** Where the welcome flow is (plan §2). */
 private sealed interface Step {
+    /** First start: looking for a restore key of an old phone (silent, accounts plan §6). */
+    data object Restoring : Step
     data object Start : Step
     /** QR scanner or a typed pairing code. */
     data object Join : Step
@@ -75,7 +83,8 @@ private sealed interface Step {
     /** "Jak masz na imię?" → a new household with the caller as its owner. */
     data class NewHousehold(val ticket: Ticket) : Step
     /** "Kim jesteś?": a person of [household], after a login ([ticket]) or a pairing code ([code]). */
-    data class Who(val household: HouseholdPreview, val ticket: Ticket? = null, val code: String? = null) : Step
+    data class Who(val household: HouseholdPreview, val ticket: Ticket? = null, val code: String? = null,
+        val restore: RestorePreview? = null) : Step
 }
 
 /**
@@ -92,16 +101,19 @@ fun LoginScreen(gate: String? = null, onBack: () -> Unit, onDone: () -> Unit) {
     // "Pomiń" / back: preview mode (plan §3); the welcome screen stops opening by itself
     fun skip() {
         if (!container.settings.current.signedIn && !container.settings.current.authRejected) {
-            container.settings.update { it.copy(welcomeSkipped = true) }
+            container.settings.update { it.copy(welcomeSkipped = true, restoreChecked = true) }
             container.seedSamples()
         }
         onBack()
     }
-    var step by remember { mutableStateOf<Step>(Step.Start) }
+    var step by remember {
+        val s = container.settings.current
+        mutableStateOf(if (!s.signedIn && !s.authRejected && !s.restoreChecked) Step.Restoring else Step.Start)
+    }
     var error by remember { mutableStateOf<String?>(null) }
     fun go(to: Step) { error = null; step = to }
     fun back() = when (step) {
-        Step.Start -> skip()
+        Step.Start, Step.Restoring -> skip()
         is Step.NewHousehold -> go(Step.Login)
         else -> go(Step.Start)
     }
@@ -137,6 +149,10 @@ fun LoginScreen(gate: String? = null, onBack: () -> Unit, onDone: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             when (val s = step) {
+                Step.Restoring -> RestoringStep(
+                    onFound = { go(Step.Who(it.household, restore = it)) },
+                    onNone = { notice -> go(Step.Start); error = notice },
+                )
                 Step.Start -> StartStep(gate, onJoin = { go(Step.Join) }, onLogin = { go(Step.Login) }, onSkip = ::skip)
                 Step.Join -> JoinStep(onPreview = { household, code -> go(Step.Who(household, code = code)) })
                 Step.Login -> {
@@ -155,8 +171,12 @@ fun LoginScreen(gate: String? = null, onBack: () -> Unit, onDone: () -> Unit) {
                 is Step.Who -> WhoStep(s,
                     onDone = { done(it, newHousehold = false) },
                     onExpired = {
-                        go(if (s.ticket != null) Step.Login else Step.Join)
-                        error = context.getString(if (s.ticket != null) R.string.auth_ticket_expired else R.string.auth_invalid_pairing_code)
+                        go(if (s.ticket != null) Step.Login else if (s.restore != null) Step.Start else Step.Join)
+                        error = context.getString(when {
+                            s.ticket != null -> R.string.auth_ticket_expired
+                            s.restore != null -> R.string.restore_expired
+                            else -> R.string.auth_invalid_pairing_code
+                        })
                     })
             }
             error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
@@ -312,8 +332,10 @@ private fun WhoStep(step: Step.Who, onDone: (Session) -> Unit, onExpired: () -> 
     val container = context.container
     val scope = rememberCoroutineScope()
     val household = step.household
-    val ownerLocked = step.code != null
-    var selected by remember { mutableStateOf(if (ownerLocked) null else household.ownerPersonId) }
+    val restore = step.restore
+    // a pairing code is not enough to act as the owner; a restore key only for the owner's own old phone
+    val ownerLocked = step.code != null || (restore != null && restore.personId != household.ownerPersonId)
+    var selected by remember { mutableStateOf(restore?.personId ?: if (ownerLocked) null else household.ownerPersonId) }
     var newName by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -338,7 +360,9 @@ private fun WhoStep(step: Step.Who, onDone: (Session) -> Unit, onExpired: () -> 
         error = null
         scope.launch {
             val client = container.anonymousBackend()
-            val r = if (step.ticket != null) client.createSession(SessionRequest(step.ticket.ticket, deviceName(container),
+            val r = if (restore != null) client.rotate(RotateRequest(restore.restoreTicket, personId = personId,
+                deviceName = deviceName(container), deviceModel = deviceModel(), replaceDeviceId = replaceDeviceId))
+            else if (step.ticket != null) client.createSession(SessionRequest(step.ticket.ticket, deviceName(container),
                 deviceModel(), personId = personId, personName = personName, replaceDeviceId = replaceDeviceId))
             else client.pair(PairRequest(step.code!!, deviceName(container), deviceModel(), personId = personId,
                 personName = personName, replaceDeviceId = replaceDeviceId))
@@ -346,7 +370,8 @@ private fun WhoStep(step: Step.Who, onDone: (Session) -> Unit, onExpired: () -> 
             when {
                 r is ApiResult.Ok -> onDone(r.value)
                 r.replaceCandidate() != null -> replace = r.replaceCandidate()
-                r is ApiResult.Failed && (r.error == ApiErrors.INVALID_TICKET || r.error == ApiErrors.INVALID_PAIRING_CODE) -> onExpired()
+                r is ApiResult.Failed && (r.error == ApiErrors.INVALID_TICKET || r.error == ApiErrors.INVALID_PAIRING_CODE ||
+                    r.error == ApiErrors.INVALID_RESTORE_KEY) -> onExpired()
                 else -> error = apiErrorText(context, r)
             }
         }
@@ -354,6 +379,9 @@ private fun WhoStep(step: Step.Who, onDone: (Session) -> Unit, onExpired: () -> 
 
     Text(stringResource(R.string.who_title), style = MaterialTheme.typography.titleMedium)
     Text(stringResource(R.string.who_household, household.name), style = MaterialTheme.typography.bodyMedium)
+    if (restore != null) {
+        Text(stringResource(R.string.restore_from, restore.deviceName ?: "?"), style = MaterialTheme.typography.bodyMedium)
+    }
     household.persons.forEach { p ->
         val isOwner = p.personId == household.ownerPersonId
         val enabled = !(ownerLocked && isOwner) && !busy
@@ -373,15 +401,18 @@ private fun WhoStep(step: Step.Who, onDone: (Session) -> Unit, onExpired: () -> 
             }
         }
     }
-    Row(
-        Modifier.fillMaxWidth().selectable(selected = selected == null, enabled = !busy, role = Role.RadioButton,
-            onClick = { selected = null }).padding(vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        RadioButton(selected = selected == null, onClick = null, enabled = !busy)
-        Text(stringResource(R.string.who_new_person), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 8.dp))
+    // a restore key continues as a person of the household (the server makes no new person for it)
+    if (restore == null) {
+        Row(
+            Modifier.fillMaxWidth().selectable(selected = selected == null, enabled = !busy, role = Role.RadioButton,
+                onClick = { selected = null }).padding(vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            RadioButton(selected = selected == null, onClick = null, enabled = !busy)
+            Text(stringResource(R.string.who_new_person), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 8.dp))
+        }
+        if (selected == null) NameField(newName, { newName = it }, enabled = !busy)
     }
-    if (selected == null) NameField(newName, { newName = it }, enabled = !busy)
     if (full && household.devices.replaceCandidate != null) {
         Text(replaceText(household.devices.limit, household.devices.replaceCandidate), style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -423,6 +454,55 @@ private fun WhoStep(step: Step.Who, onDone: (Session) -> Unit, onExpired: () -> 
             },
             dismissButton = { TextButton(onClick = { replace = null }) { Text(stringResource(R.string.cancel)) } },
         )
+    }
+}
+
+/**
+ * First start on a phone without a login: looks for a restore key the system brought from an old phone (accounts
+ * plan §6). Without one nothing reaches the server. A key of the other environment switches to it (restart); one the
+ * server knows opens "Kim jesteś?" with the old phone's person. [onNone] gets a notice to show, or null.
+ */
+@Composable
+private fun RestoringStep(onFound: (RestorePreview) -> Unit, onNone: (String?) -> Unit) {
+    val context = LocalContext.current
+    val container = context.container
+    LaunchedEffect(Unit) {
+        fun checked() = container.settings.update { it.copy(restoreChecked = true) }
+        val local = RestoreKeys.sign(context, RestoreKeys.localRequestJson())
+        if (local == null) { checked(); onNone(null); return@LaunchedEffect }
+        val owner = RestoreKeys.environmentOf(RestoreKeys.userHandle(local))
+        if (owner != null && owner != container.environment) {
+            checked()
+            container.environments.switchTo(owner)
+            return@LaunchedEffect
+        }
+        val client = container.anonymousBackend()
+        val options = when (val o = client.restoreOptions()) {
+            is ApiResult.Ok -> o.value.requestJson
+            else -> {
+                if (o is ApiResult.Failed && isMissingRoute(o)) checked()
+                onNone(null)
+                return@LaunchedEffect
+            }
+        }
+        val signed = RestoreKeys.sign(context, options)
+        if (signed == null) { checked(); onNone(null); return@LaunchedEffect }
+        when (val r = client.restore(signed)) {
+            is ApiResult.Ok -> onFound(r.value)
+            is ApiResult.Failed -> {
+                checked()
+                if (r.error == ApiErrors.INVALID_RESTORE_KEY) RestoreKeys.clear(context)
+                onNone(when (r.error) {
+                    ApiErrors.INVALID_RESTORE_KEY -> context.getString(R.string.restore_refused)
+                    else -> apiErrorText(context, r)
+                })
+            }
+            else -> onNone(null)
+        }
+    }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
+        Text(stringResource(R.string.restore_checking), style = MaterialTheme.typography.bodyMedium)
     }
 }
 

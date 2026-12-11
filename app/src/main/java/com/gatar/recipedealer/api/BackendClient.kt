@@ -113,6 +113,7 @@ object ApiErrors {
     const val EMAIL_DOMAIN_INVALID = "email_domain_invalid"
     const val INVALID_CODE = "invalid_code"
     const val INVALID_TICKET = "invalid_ticket"
+    const val INVALID_RESTORE_KEY = "invalid_restore_key"
     const val INVALID_PAIRING_CODE = "invalid_pairing_code"
     const val INVALID_RESTORE_SECRET = "invalid_restore_secret"
     const val EMAIL_HAS_HOUSEHOLD = "email_has_household"
@@ -223,6 +224,31 @@ class BackendClient(
         execute(request(url("/v1/household/devices/$deviceId")).delete()) { }
 
     /** A pairing code of the caller's person (48 h; voids its previous one). */
+    // --- restore keys (a new phone without logging in, accounts plan §6) ---
+
+    /** Creation options for this device's restore key. */
+    suspend fun restoreKeyOptions(): ApiResult<RestoreOptions> =
+        call(request(url("/v1/me/restore-key/options")).post(EMPTY), RestoreOptions.serializer())
+
+    /** Stores this device's restore key (the registration response). 400 `invalid_restore_key`. */
+    suspend fun putRestoreKey(credential: String): ApiResult<Unit> = execute(request(url("/v1/me/restore-key"))
+        .put(json(encode(RestoreCredentialBody.serializer(), RestoreCredentialBody(credential))))) { }
+
+    /** Request options for signing with a restore key (no token). */
+    suspend fun restoreOptions(): ApiResult<RestoreOptions> =
+        call(request(url("/v1/auth/restore/options"), authorize = false).post(EMPTY), RestoreOptions.serializer())
+
+    /** The old phone's household for "Kim jesteś?". 403 `invalid_restore_key`, 409 `household_deleted`, 429. */
+    suspend fun restore(credential: String): ApiResult<RestorePreview> =
+        call(request(url("/v1/auth/restore"), authorize = false)
+            .post(json(encode(RestoreCredentialBody.serializer(), RestoreCredentialBody(credential)))),
+            RestorePreview.serializer())
+
+    /** A new device of the old phone's person. 403 `invalid_restore_key` / `owner_identity_required`, 409. */
+    suspend fun rotate(request: RotateRequest): ApiResult<Session> =
+        call(request(url("/v1/devices/rotate"), authorize = false).post(json(encode(RotateRequest.serializer(), request))),
+            Session.serializer())
+
     suspend fun createPairingCode(): ApiResult<PairingCode> =
         call(request(url("/v1/household/pairing-codes")).post(EMPTY), PairingCode.serializer())
 

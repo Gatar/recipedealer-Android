@@ -346,6 +346,32 @@ data class HouseholdPreview(
  * [addressTaken] (the address belongs to a household this login may not open).
  */
 @Serializable
+data class RestoreOptions(val requestJson: String)
+
+@Serializable
+data class RestoreCredentialBody(val credential: String)
+
+/** `POST /v1/auth/restore`: the old phone's household and person, and a ticket for `POST /v1/devices/rotate`. */
+@Serializable
+data class RestorePreview(
+    val restoreTicket: String,
+    val expiresAt: String? = null,
+    val household: HouseholdPreview,
+    val personId: String,
+    val deviceName: String? = null,
+)
+
+/** `POST /v1/devices/rotate` with a restore ticket: the person ([personId] or the old device's), a new device. */
+@Serializable
+data class RotateRequest(
+    val restoreTicket: String,
+    val personId: String? = null,
+    val deviceName: String? = null,
+    val deviceModel: String? = null,
+    val replaceDeviceId: String? = null,
+)
+
+@Serializable
 data class Ticket(
     val ticket: String,
     val email: String? = null,
@@ -489,6 +515,8 @@ data class Me(
     val household: HouseholdView,
     /** The app may offer its production / stage switch (default household). */
     val environmentSwitch: Boolean = false,
+    /** The server holds this device's restore key; null = a backend without restore keys (do nothing). */
+    val restoreKey: Boolean? = null,
 ) {
     /** The open handover goes to this person. */
     val transferToMe get() = household.ownerTransfer?.toPersonId == personId

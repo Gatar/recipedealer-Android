@@ -1,5 +1,7 @@
 package com.gatar.recipedealer
 
+import kotlinx.coroutines.launch
+import com.gatar.recipedealer.account.RestoreKeys
 import android.app.Application
 import android.content.Context
 import android.content.pm.ApplicationInfo
@@ -139,13 +141,26 @@ class AppContainer(val context: Context) {
         if (household != cached) forgetHouseholdData()
         settings.update {
             it.copy(token = session.token, householdId = household, authRejected = false, revokedReason = "",
-                welcomeSkipped = false)
+                welcomeSkipped = false, restoreChecked = true)
         }
         recipes.removeBundledSamples()
         remember(session.me)
         Notifications.cancelAuth(context)
         UploadQueue.resume(context, includeAuthFailures = true)
         SyncWorker.syncNow(context)
+    }
+
+    /**
+     * This phone's restore key belongs to the signed-in device (accounts plan §6): registers one when the server has
+     * none for it (new device, the key was used on another phone, the backend's `restoreKey` false) or the key was
+     * made for the other environment. Needs an activity context (Credential Manager).
+     */
+    suspend fun ensureRestoreKey(activity: Context) {
+        val client = backend() ?: return
+        val me = (client.me() as? ApiResult.Ok)?.value ?: return
+        val hasKey = me.restoreKey ?: return
+        if (hasKey && environments.restoreKeyFor == environment) return
+        if (RestoreKeys.register(activity, client)) environments.restoreKeyFor = environment
     }
 
     /** The names this device shows while offline and after its token died. */
@@ -165,6 +180,11 @@ class AppContainer(val context: Context) {
      */
     fun signOut(forgetData: Boolean = false) {
         if (forgetData) forgetHouseholdData()
+        // the key opened this device; a new phone must not continue as it
+        if (environments.restoreKeyFor == environment) {
+            environments.restoreKeyFor = null
+            appScope.launch { RestoreKeys.clear(context) }
+        }
         settings.update {
             it.copy(token = "", personName = "", authRejected = false, revokedReason = "", welcomeSkipped = false,
                 householdId = if (forgetData) "" else it.householdId)

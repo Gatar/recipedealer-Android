@@ -36,6 +36,14 @@ class EnvironmentStore(private val context: Context) {
         set(value) { prefs.edit().putBoolean(KEY_ALLOWED, value).apply() }
 
     /**
+     * The environment whose server holds this phone's restore key (one key per app on a phone, accounts plan §6):
+     * another one registers its own when chosen.
+     */
+    var restoreKeyFor: AppEnvironment?
+        get() = AppEnvironment.entries.firstOrNull { it.name == prefs.getString(KEY_RESTORE, null) }
+        set(value) { prefs.edit().putString(KEY_RESTORE, value?.name).apply() }
+
+    /**
      * Stores [target] and restarts the app, so every part (settings, captures, cache, workers) starts in the new
      * environment. Pending uploads of the other environment wait until it is chosen again (resumed at app start).
      */
@@ -51,6 +59,7 @@ class EnvironmentStore(private val context: Context) {
     private companion object {
         const val KEY_ENV = "environment"
         const val KEY_ALLOWED = "switchAllowed"
+        const val KEY_RESTORE = "restoreKeyFor"
         const val UPLOAD_TAG = "upload"
     }
 }
