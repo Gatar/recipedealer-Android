@@ -104,6 +104,15 @@ History moved out of `CLAUDE.md` (2026-11-30). New releases are added here (`rel
 
 ## Milestones
 
+- 2.2.0 (versionCode 16, 2026-12-11): 2.1.0 + deleted household (stage 8): a deleted household's devices are paused
+  and show until when the owner can restore it (they work again after the restore); the owner's login of a deleted
+  household offers "Przywróć dom" or "Zacznij od nowa"; a new session while paused disconnects the old device;
+  "Usuń dom" no longer signs out but shows the paused or deleted-for-good text. The unused restore secret fields
+  are gone; the toast after founding a household says where to add members. Needs backend b35a62a for the paused
+  state and the restore; with an older backend nothing of it is reachable (no household can be restored there).
+  Verified with the debug build (commit cdf1e04) on the emulator against stage: delete, restore with recipes,
+  joining elsewhere while paused, fresh start, back to production without a login; no crash. The release APK
+  itself is not installed yet.
 - M1 skeleton: done (share target + routing, capture model + schema + contract tests, local sender, capture list).
 - M2 web capture: done. Verified on the emulator: kwestiasmaku (timeout trigger, heuristic groups), recipetineats
   (WPRM groups + JSON-LD), allrecipes, aniagotuje (microdata), ChatGPT / Gemini / Claude share links, 6 shares at
