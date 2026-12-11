@@ -91,6 +91,16 @@ History moved out of `CLAUDE.md` (2026-11-30). New releases are added here (`rel
   2.0.0-debug build on the tablet and the emulator kept their logins and recipes; production test on the emulator
   (Google test household founded and deleted, rejoined "Gatar" with a pairing code). The release APK is installed by
   the user on the phones (owner claimed on the user's phone).
+- 2.1.0 (versionCode 15, 2026-12-11): 2.0.0 + preview mode without an account (stage 6: bundled sample recipes,
+  account gate for saving, captures wait as "Czeka na konto" and go out after the login; nothing reaches the server
+  before a login) and restore keys (stage 7: Credential Manager Restore Credentials; a new phone continues as the
+  same person without logging in, the old one keeps working); the e-mail code field is a one-time code (Password
+  Manager no longer offers to save it). Needs backend a7d0ec6 for samples and restore keys; with an older backend it
+  works like 2.0.0 (no `restoreKey` in `GET /v1/me` → no key; restore options missing → plain welcome screen).
+  Verified with the debug build (commits 89db090, ecc2bbf) on the emulator against stage: preview mode (10 steps,
+  stage Caddy log empty before the login), key registered after a login, a simulated new phone restored into the same
+  person as a new device, the old device still live, a refused key reported once, production untouched. Not verified:
+  a transfer to a real second phone. JVM tests green (200). The release APK itself not installed yet.
 
 ## Milestones
 
