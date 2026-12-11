@@ -73,6 +73,22 @@ History moved out of `CLAUDE.md` (2026-11-30). New releases are added here (`rel
   promotion (health, logs). JVM tests green. Not verified: `ShareFlowTest` upload (the install wipes the login). The
   release APK itself is not installed anywhere yet; the 1.5.0 debug build is on the tablet (2026-12-02, installed over
   the previous debug build).
+- 2.0.0 (versionCode 14, 2026-12-11): 1.5.0 + new accounts (stage 5 of the accounts rebuild, meta-repo
+  `docs/accounts-simplification.md`): welcome screen (join with a pairing code, scanned or typed; log in with Google or
+  an e-mail code; the question before founding a household), "Kim jesteś?" (owner locked after a pairing code,
+  duplicate-name question, replacing the least recently used device in a full household), "Mój dom" (persons and
+  devices, owner and its logins, backup address, AI use per person, pairing code with QR and share warning, handover in
+  two steps, "Zostań właścicielem domu" after the migration, owner confirmation that reruns the action, acting as the
+  owner from a member's device), the reason a token died on the welcome screen; passwords, roles, login codes and
+  invitations removed. Also the plan and limits in "Mój dom" and the PDF page check (a9a2e01). **Needs backend
+  3a917e3 (accounts rebuild) and does not work with an older one** ("Mój dom" fails to read `GET /v1/me`); 1.x does
+  not work with 3a917e3: install on every device right after the production promotion (switch plan §11). Tokens of
+  1.x keep working, no new login. Verified with the debug build (commit 787d4a5) on the emulator against stage: update
+  from 1.5.0-debug keeps the login and recipes, new household by e-mail code and by Google (debug key, account
+  `gatartest@gmail.com`), join with a code, existing person chosen, owner not selectable, removed member sees "Nie
+  należysz już do domu", handover, revoked device, backup address, owner confirmation by code and by Google, owner
+  acting from a member's device. JVM tests green (194). Not verified: the release APK itself (not installed anywhere
+  yet), Google with the release key, the migrated default household on production.
 
 ## Milestones
 
