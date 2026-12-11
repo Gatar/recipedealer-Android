@@ -56,7 +56,8 @@ object Shares {
     }
 
     /** A capture still on this phone that will not move on by itself: a draft left behind or a failure. */
-    fun needsHelpHere(e: CaptureEntry) = e.state.status == CaptureStatus.FAILED || e.state.status == CaptureStatus.DRAFT
+    fun needsHelpHere(e: CaptureEntry) =
+        e.state.status == CaptureStatus.FAILED || e.state.status == CaptureStatus.DRAFT || e.state.needsAuth
 
     /** "Moje udostępnienia": this phone's captures without those already in [waiting]. */
     fun mine(entries: List<CaptureEntry>, waiting: List<Waiting>): List<CaptureEntry> {

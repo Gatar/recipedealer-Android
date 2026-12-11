@@ -4,6 +4,7 @@ import android.app.PendingIntent
 import android.content.Context
 import com.gatar.recipedealer.Notifications
 import com.gatar.recipedealer.R
+import com.gatar.recipedealer.container
 import com.gatar.recipedealer.model.Capture
 import com.gatar.recipedealer.model.SourceType
 import com.gatar.recipedealer.store.CaptureEntry
@@ -24,7 +25,9 @@ object ResultNotifier {
 
     fun notify(context: Context, entry: CaptureEntry) {
         val capture = entry.capture ?: return
-        if (isUsable(capture)) {
+        if (isUsable(capture) && !context.container.settings.current.signedIn) {
+            Notifications.accountNeeded(context, entry)
+        } else if (isUsable(capture)) {
             Notifications.saved(context, entry, summary(context, capture))
         } else if (capture.source.type == SourceType.WEB) {
             val consent = capture.diagnostics.notes.any { it.startsWith(WebFailure.CONSENT) }

@@ -33,7 +33,15 @@ object UploadQueue {
     fun senderFor(s: AppSettings): CaptureSender =
         if (s.hasBackend) HttpCaptureSender(s.baseUrl, s.token, s.translateTo) else LocalCaptureSender()
 
-    fun enqueue(context: Context, id: String) {
+    /** [quiet]: a resume at app start; preview mode then does not open the account gate again. */
+    fun enqueue(context: Context, id: String, quiet: Boolean = false) {
+        val c = context.container
+        if (c.settings.current.hasBackend && !c.settings.current.signedIn) {
+            // preview mode (accounts plan §3): kept here, nothing goes to the server; a login resumes it
+            c.store.updateState(id) { it.copy(status = CaptureStatus.QUEUED, error = null, needsAuth = true) }
+            if (!quiet) c.accountGate.value = true
+            return
+        }
         context.container.store.updateState(id) { it.copy(status = CaptureStatus.QUEUED, error = null, needsAuth = false) }
         val request = OneTimeWorkRequestBuilder<UploadWorker>()
             .setInputData(workDataOf(KEY_ID to id))
@@ -48,7 +56,7 @@ object UploadQueue {
     fun resume(context: Context, includeAuthFailures: Boolean) {
         context.container.store.entries.value
             .filter { it.capture != null && (it.state.status == CaptureStatus.QUEUED || (includeAuthFailures && it.state.needsAuth)) }
-            .forEach { enqueue(context, it.id) }
+            .forEach { enqueue(context, it.id, quiet = true) }
     }
 
     /**

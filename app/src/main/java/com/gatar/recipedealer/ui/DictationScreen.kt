@@ -110,7 +110,8 @@ sealed interface DictationPhase {
     /** Still processing after the wait: the notification will tell. */
     data object Slow : DictationPhase
     /** [retry]: the recording is kept and transcription can run again. */
-    data class Error(val message: String, val retry: Boolean) : DictationPhase
+    /** [account]: preview mode, the transcription needs a login first (the recording stays for "Spróbuj ponownie"). */
+    data class Error(val message: String, val retry: Boolean, val account: Boolean = false) : DictationPhase
 }
 
 class DictationViewModel(app: Application) : AndroidViewModel(app) {
@@ -189,7 +190,9 @@ class DictationViewModel(app: Application) : AndroidViewModel(app) {
     private fun transcribe() = viewModelScope.launch {
         _phase.value = DictationPhase.Transcribing
         val client = container.backend() ?: run {
-            _phase.value = DictationPhase.Error(context.getString(R.string.api_no_backend), retry = false)
+            _phase.value = if (container.settings.current.hasBackend && !container.settings.current.signedIn) {
+                DictationPhase.Error(context.getString(R.string.gate_dictation), retry = true, account = true)
+            } else DictationPhase.Error(context.getString(R.string.api_no_backend), retry = false)
             return@launch
         }
         val test = testRecording()
@@ -264,6 +267,7 @@ fun DictationScreen(
     onBack: () -> Unit,
     onFinished: (String) -> Unit,
     onDecision: (String) -> Unit,
+    onLogin: () -> Unit = {},
     vm: DictationViewModel = viewModel(),
 ) {
     val context = LocalContext.current
@@ -358,7 +362,9 @@ fun DictationScreen(
                     Spacer(Modifier.height(24.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                         OutlinedButton(onClick = onBack) { Text(stringResource(R.string.close)) }
-                        Button(onClick = vm::retry) {
+                        if (p.account && !context.container.settings.current.signedIn) {
+                            Button(onClick = onLogin) { Text(stringResource(R.string.login)) }
+                        } else Button(onClick = vm::retry) {
                             Text(stringResource(if (p.retry) R.string.dictation_retry else R.string.dictation_again))
                         }
                     }

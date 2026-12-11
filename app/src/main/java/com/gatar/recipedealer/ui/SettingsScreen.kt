@@ -107,7 +107,7 @@ fun SettingsScreen(onBack: () -> Unit, onTags: () -> Unit, onLogin: () -> Unit) 
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 when {
-                    tab == 0 -> GeneralTab(onBack, onTags)
+                    tab == 0 -> GeneralTab(onBack, onTags, onLogin)
                     account.needsLogin -> LoggedOut(account.authRejected, onLogin)
                     tab == 1 -> AccountTab(state)
                     else -> HouseholdTab(state)
@@ -126,7 +126,7 @@ private fun LoggedOut(rejected: Boolean, onLogin: () -> Unit) {
 
 /** "Ogólne": the server (fixed per release, only the connection test), the color theme, switches, tags. */
 @Composable
-private fun GeneralTab(onBack: () -> Unit, onTags: () -> Unit) {
+private fun GeneralTab(onBack: () -> Unit, onTags: () -> Unit, onLogin: () -> Unit) {
     val context = LocalContext.current
     val repo = context.container.settings
     val initial = remember { repo.current }
@@ -170,7 +170,13 @@ private fun GeneralTab(onBack: () -> Unit, onTags: () -> Unit) {
     SwitchRow(stringResource(R.string.settings_background), stringResource(R.string.settings_background_desc), background) { background = it }
     SwitchRow(stringResource(R.string.settings_translate, AppSettings.deviceLanguageName()),
         stringResource(R.string.settings_translate_desc), translateNew) { translateNew = it }
-    if (repo.current.hasBackend) {
+    if (account.needsLogin) {
+        // preview mode (plan §3): the way to an account, no popups
+        Text(stringResource(R.string.preview_banner), style = MaterialTheme.typography.bodyMedium)
+        Button(onClick = onLogin) { Text(stringResource(R.string.login)) }
+        HorizontalDivider()
+    }
+    if (repo.current.hasBackend && account.signedIn) {
         Column(Modifier.fillMaxWidth().clickable(onClick = onTags).padding(vertical = 4.dp)) {
             Text(stringResource(R.string.tag_manager), style = MaterialTheme.typography.bodyLarge)
             Text(stringResource(R.string.tag_manager_desc), style = MaterialTheme.typography.bodySmall,

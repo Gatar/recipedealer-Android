@@ -38,7 +38,12 @@ data class CachedRecipe(
      * so a conditional GET may only use the ETag when this matches [headRevisionId] (else the 304 hides the urls).
      */
     val detailRevisionId: String? = null,
+    /** A sample recipe: of the household's sample pack (server) or bundled in the app ([bundled], preview mode). */
+    val sample: Boolean = false,
 ) {
+    /** Bundled in the app (preview mode before a login, [SampleRecipes]): read only, never sent to the server. */
+    val bundled: Boolean get() = recipeId.startsWith(SampleRecipes.ID_PREFIX)
+
     /** `If-None-Match` for the detail GET, or null when the detail of this head was never loaded. */
     val detailEtag: String? get() = detailRevisionId?.takeIf { it == headRevisionId }?.let(::etagOf)
 
@@ -101,6 +106,7 @@ class RecipeCache(private val file: File) {
                 sourceSummary = item.sourceSummary,
                 thumbnailBlob = item.thumbnailBlob,
                 tags = item.tags,
+                sample = item.sample,
                 urls = old?.urls.orEmpty(),
                 origin = old?.origin,
                 lock = old?.lock,
@@ -130,6 +136,18 @@ class RecipeCache(private val file: File) {
     @Synchronized
     fun clear() = write(CacheFile())
 
+    /** Preview mode (no login, nothing cached): the app's bundled sample recipes. */
+    @Synchronized
+    fun seedBundledSamples(samples: List<CachedRecipe>) {
+        if (data.recipes.isEmpty()) write(data.copy(recipes = samples))
+    }
+
+    /** After a login: the household's own recipes (and its server copy of the samples) replace the bundled ones. */
+    @Synchronized
+    fun removeBundledSamples() {
+        if (data.recipes.any { it.bundled }) write(data.copy(recipes = data.recipes.filterNot { it.bundled }))
+    }
+
     /** A fresh `GET /v1/recipes/{id}` (or the result of a save). */
     @Synchronized
     fun putDetail(view: RecipeView) {
@@ -147,6 +165,7 @@ class RecipeCache(private val file: File) {
             origin = view.origin,
             lock = view.lock,
             detailRevisionId = view.headRevisionId,
+            sample = view.sample,
         )
         write(data.copy(recipes = data.recipes.filterNot { it.recipeId == view.recipeId } + new))
     }

@@ -72,7 +72,8 @@ fun rememberPhotoPicker(onUploaded: (String) -> Unit): PhotoPicker? {
         val f = cameraFile?.let(::File) ?: return@rememberLauncherForActivityResult
         if (taken) upload(FileProvider.getUriForFile(context, authority(context.packageName), f), temp = f) else f.delete()
     }
-    if (!context.container.settings.current.hasBackend) return null
+    // photos go to the server at once: none in preview mode (plan §3)
+    if (!context.container.settings.current.hasBackend || !context.container.settings.current.signedIn) return null
     return PhotoPicker(
         fromGallery = { gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
         fromCamera = {

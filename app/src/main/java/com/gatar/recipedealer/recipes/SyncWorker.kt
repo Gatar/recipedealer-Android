@@ -19,7 +19,7 @@ import java.util.concurrent.TimeUnit
 class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         val c = applicationContext.container
-        if (!c.settings.current.hasBackend) return Result.success()
+        if (c.backend() == null) return Result.success() // no server, or preview mode before a login
         val r = c.recipeSync.sync()
         c.inbox.refresh()
         return when (r) {

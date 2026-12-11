@@ -14,6 +14,7 @@ import com.gatar.recipedealer.capture.CaptureProcessor
 import com.gatar.recipedealer.inbox.Inbox
 import com.gatar.recipedealer.recipes.ImageCache
 import com.gatar.recipedealer.recipes.RecipeCache
+import com.gatar.recipedealer.recipes.SampleRecipes
 import com.gatar.recipedealer.recipes.RecipeSync
 import com.gatar.recipedealer.recipes.SyncWorker
 import com.gatar.recipedealer.recipes.TagCatalogStore
@@ -82,6 +83,20 @@ class AppContainer(val context: Context) {
         processor.markInterrupted()
     }
 
+    /**
+     * Preview mode (no login): a capture was delivered and waits for an account; the app opens the account gate
+     * (accounts plan §3) the next time its screen is up, then clears this.
+     */
+    val accountGate = kotlinx.coroutines.flow.MutableStateFlow(false)
+
+    /** Preview mode: the bundled sample recipes while nothing is cached (a fresh install, after leaving a household). */
+    fun seedSamples() {
+        if (settings.current.signedIn) return
+        val json = runCatching { context.assets.open(SampleRecipes.ASSET).use { it.readBytes().decodeToString() } }.getOrNull()
+            ?: return
+        recipes.seedBundledSamples(SampleRecipes.parse(json))
+    }
+
     /** Queue a capture for sending (backend from the settings, else the local sender). */
     fun send(id: String) = UploadQueue.enqueue(context, id)
 
@@ -102,8 +117,11 @@ class AppContainer(val context: Context) {
         }
     }
 
-    /** Client for the backend in the settings; null without one (local mode). A dead token → welcome screen. */
-    fun backend(): BackendClient? = settings.current.takeIf { it.hasBackend }?.let {
+    /**
+     * Client for the backend in the settings; null without one (local mode) and before a login: preview mode sends
+     * nothing to the server (accounts plan §3; logins use [anonymousBackend]). A dead token → welcome screen.
+     */
+    fun backend(): BackendClient? = settings.current.takeIf { it.hasBackend && it.signedIn }?.let {
         BackendClient(it.baseUrl, it.token, onUnauthorized = { reason -> UploadQueue.pauseForAuth(context, reason) })
     }
 
@@ -120,8 +138,10 @@ class AppContainer(val context: Context) {
         val household = session.me.household.householdId
         if (household != cached) forgetHouseholdData()
         settings.update {
-            it.copy(token = session.token, householdId = household, authRejected = false, revokedReason = "")
+            it.copy(token = session.token, householdId = household, authRejected = false, revokedReason = "",
+                welcomeSkipped = false)
         }
+        recipes.removeBundledSamples()
         remember(session.me)
         Notifications.cancelAuth(context)
         UploadQueue.resume(context, includeAuthFailures = true)
@@ -146,7 +166,7 @@ class AppContainer(val context: Context) {
     fun signOut(forgetData: Boolean = false) {
         if (forgetData) forgetHouseholdData()
         settings.update {
-            it.copy(token = "", personName = "", authRejected = false, revokedReason = "",
+            it.copy(token = "", personName = "", authRejected = false, revokedReason = "", welcomeSkipped = false,
                 householdId = if (forgetData) "" else it.householdId)
         }
     }

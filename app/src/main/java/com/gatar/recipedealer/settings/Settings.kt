@@ -50,6 +50,11 @@ data class AppSettings(
     val authRejected: Boolean = false,
     /** With [authRejected]: the reason of a 401 `device_revoked` ([com.gatar.recipedealer.api.RevokeReasons]); blank otherwise. */
     val revokedReason: String = "",
+    /**
+     * "Pomiń" on the welcome screen: preview mode without an account (accounts plan §3); the welcome screen does not
+     * open by itself again until a login ends (a dead token still opens it).
+     */
+    val welcomeSkipped: Boolean = false,
     /** Share → toast + notification (default); off → the capture screen opens in the app. */
     val backgroundMode: Boolean = true,
     /** Recipe detail layout last chosen with the icon on the detail; null = [DetailLayout.default] for the screen width. */
@@ -79,6 +84,12 @@ data class AppSettings(
 
     /** No usable token: the app asks for a login. */
     val needsLogin get() = token.isBlank() || authRejected
+
+    /** A device token: the app may talk to the server (preview mode before a login sends nothing, plan §3). */
+    val signedIn get() = token.isNotBlank()
+
+    /** The welcome screen opens by itself: a dead token, or no token and "Pomiń" not chosen. */
+    val showWelcome get() = authRejected || (token.isBlank() && !welcomeSkipped)
 
     companion object {
         /** The production server, fixed per release (stage: [AppEnvironment.STAGE]; see `app/build.gradle.kts`). */
@@ -118,6 +129,7 @@ class SettingsRepository(context: Context, private val environment: AppEnvironme
             .putString(DEVICE_NAME, s.deviceName.trim())
             .putString(HOUSEHOLD_ID, s.householdId)
             .putBoolean(AUTH_REJECTED, s.authRejected)
+            .putBoolean(WELCOME_SKIPPED, s.welcomeSkipped)
             .commit()
         prefs.edit()
             .putBoolean(BACKGROUND, s.backgroundMode)
@@ -144,6 +156,7 @@ class SettingsRepository(context: Context, private val environment: AppEnvironme
         deviceName = session.getString(DEVICE_NAME, "").orEmpty(),
         householdId = session.getString(HOUSEHOLD_ID, "").orEmpty(),
         authRejected = session.getBoolean(AUTH_REJECTED, false),
+        welcomeSkipped = session.getBoolean(WELCOME_SKIPPED, false),
         backgroundMode = prefs.getBoolean(BACKGROUND, true),
         detailLayout = readDetailLayout(),
         detailThemed = prefs.getBoolean(DETAIL_THEMED, false),
@@ -167,6 +180,7 @@ class SettingsRepository(context: Context, private val environment: AppEnvironme
         const val DEVICE_NAME = "deviceName"
         const val HOUSEHOLD_ID = "householdId"
         const val AUTH_REJECTED = "authRejected"
+        const val WELCOME_SKIPPED = "welcomeSkipped"
         const val BACKGROUND = "backgroundMode"
         /** Removed 2026-12-02 (every usable capture is sent): only cleared from older versions' prefs. */
         const val AUTO_SEND = "autoSend"

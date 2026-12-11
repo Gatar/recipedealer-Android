@@ -70,6 +70,21 @@ paths:
   stays valid while the owner confirms. Owner mode = the owner, or another person who chose "Jestem właścicielem
   (…) i działam z tego urządzenia" (one action per confirmation there).
 
+## Preview mode (stage 6, 2026-12-11; plan §3)
+- No token: the welcome screen opens by itself until "Pomiń" (`welcomeSkipped`, per environment; a dead token always
+  opens it). `AppSettings.signedIn` / `showWelcome`. `AppContainer.backend()` is null without a token, so nothing
+  reaches the server before a login (sync, inbox, photos, dictation, workers; checked in the stage Caddy log).
+- Bundled samples: `assets/samples/starter.json` (byte-identical to the backend's pack, `SampleRecipesTest` compares
+  them) seeded into an empty cache as `sample-N` (`RecipeCache.seedBundledSamples`, `CachedRecipe.bundled`); a
+  login drops them (`removeBundledSamples`), the new household's server copies come with the sync (`sample: true`).
+  Both show "Przykład" in the list.
+- Account gate = the welcome screen with `gate` (`Routes.login(gate)`, `MainActivity.GATE_*`): a card says why
+  (capture / edit / dictation), "Pomiń" reads "Nie teraz". Edit and tag icons of a bundled recipe or without a token
+  open it. A capture delivered without a token stays `QUEUED` with `needsAuth` (`UploadQueue.enqueue`), sets
+  `AppContainer.accountGate` (the app opens the gate) and notifies "Twój przepis czeka"; it waits in "Czeka na
+  Ciebie" as "Czeka na konto" with "Zaloguj się" and goes out by itself after the login (`signIn` → `resume`).
+- Strip "Zaloguj się, żeby dodawać własne przepisy" on the recipe list and in Settings → Ogólne; no popups.
+
 ## Server and environments
 - The server is fixed per release (user, 2026-11-25): `BuildConfig.SERVER_URL` = `AppSettings.SERVER_URL`
   (`https://api.recipedealer.com` since 1.1.1, `https://2.31.66.200` up to 1.1.0; `app/build.gradle.kts`), shown

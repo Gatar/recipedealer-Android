@@ -45,6 +45,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.gatar.recipedealer.MainActivity
 import com.gatar.recipedealer.R
 import com.gatar.recipedealer.api.ApiErrors
 import com.gatar.recipedealer.api.ApiResult
@@ -85,14 +86,22 @@ private sealed interface Step {
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LoginScreen(onBack: () -> Unit, onDone: () -> Unit) {
+fun LoginScreen(gate: String? = null, onBack: () -> Unit, onDone: () -> Unit) {
     val context = LocalContext.current
     val container = context.container
+    // "Pomiń" / back: preview mode (plan §3); the welcome screen stops opening by itself
+    fun skip() {
+        if (!container.settings.current.signedIn && !container.settings.current.authRejected) {
+            container.settings.update { it.copy(welcomeSkipped = true) }
+            container.seedSamples()
+        }
+        onBack()
+    }
     var step by remember { mutableStateOf<Step>(Step.Start) }
     var error by remember { mutableStateOf<String?>(null) }
     fun go(to: Step) { error = null; step = to }
     fun back() = when (step) {
-        Step.Start -> onBack()
+        Step.Start -> skip()
         is Step.NewHousehold -> go(Step.Login)
         else -> go(Step.Start)
     }
@@ -128,7 +137,7 @@ fun LoginScreen(onBack: () -> Unit, onDone: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             when (val s = step) {
-                Step.Start -> StartStep(onJoin = { go(Step.Join) }, onLogin = { go(Step.Login) }, onSkip = onBack)
+                Step.Start -> StartStep(gate, onJoin = { go(Step.Join) }, onLogin = { go(Step.Login) }, onSkip = ::skip)
                 Step.Join -> JoinStep(onPreview = { household, code -> go(Step.Who(household, code = code)) })
                 Step.Login -> {
                     Text(stringResource(R.string.welcome_login_desc), style = MaterialTheme.typography.bodyMedium)
@@ -156,9 +165,22 @@ fun LoginScreen(onBack: () -> Unit, onDone: () -> Unit) {
 }
 
 @Composable
-private fun StartStep(onJoin: () -> Unit, onLogin: () -> Unit, onSkip: () -> Unit) {
+private fun StartStep(gate: String?, onJoin: () -> Unit, onLogin: () -> Unit, onSkip: () -> Unit) {
     val container = LocalContext.current.container
     val settings = container.settings.current
+    // the account gate (preview mode): why an account is needed now
+    val gateText = when (gate) {
+        MainActivity.GATE_CAPTURE -> stringResource(R.string.gate_capture)
+        MainActivity.GATE_EDIT -> stringResource(R.string.gate_edit)
+        MainActivity.GATE_DICTATION -> stringResource(R.string.gate_dictation)
+        else -> null
+    }
+    gateText?.takeIf { !settings.authRejected }?.let {
+        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
+            Text(it, color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(12.dp))
+        }
+    }
     val name = settings.householdName.ifBlank { "?" }
     val notice = when {
         !settings.authRejected -> null
@@ -188,7 +210,9 @@ private fun StartStep(onJoin: () -> Unit, onLogin: () -> Unit, onSkip: () -> Uni
     OutlinedButton(onClick = onLogin, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.welcome_login)) }
     Text(stringResource(R.string.welcome_login_hint), style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant)
-    TextButton(onClick = onSkip, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.welcome_skip)) }
+    TextButton(onClick = onSkip, modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(if (gateText != null) R.string.gate_later else R.string.welcome_skip))
+    }
     Text(stringResource(R.string.login_offline_hint), style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant)
 }

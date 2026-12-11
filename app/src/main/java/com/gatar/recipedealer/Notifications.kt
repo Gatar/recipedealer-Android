@@ -56,6 +56,22 @@ object Notifications {
         notify(context, entry.id, b.build())
     }
 
+    /** Preview mode: the capture waits for an account. Tap → the account gate. */
+    fun accountNeeded(context: Context, entry: CaptureEntry) {
+        val text = context.getString(R.string.notif_account_text)
+        val n = NotificationCompat.Builder(context, CH_RESULT)
+            .setSmallIcon(R.drawable.ic_stat_recipe)
+            .setSubText(stageText(context))
+            .setContentTitle(context.getString(R.string.notif_account_title, entry.title ?: context.getString(R.string.untitled)))
+            .setContentText(text)
+            .setContentIntent(PendingIntent.getActivity(context, entry.id.hashCode() + 2,
+                MainActivity.openLoginIntent(context, MainActivity.GATE_CAPTURE),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+            .setAutoCancel(true)
+            .build()
+        notify(context, entry.id, n)
+    }
+
     /** Extraction failed: tap → [tapIntent] (the visible WebView for web pages, else the preview). */
     fun failed(context: Context, entry: CaptureEntry, text: String, tapIntent: PendingIntent? = null) {
         val n = NotificationCompat.Builder(context, CH_RESULT)

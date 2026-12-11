@@ -30,6 +30,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -81,6 +82,8 @@ class ShareNavigation(
     val editRecipe: (String) -> Unit,
     /** captureId, extracted index, recipeId of the match. */
     val compare: (String, Int, String) -> Unit,
+    /** Preview mode: the account gate for a capture waiting for an account. */
+    val login: () -> Unit = {},
 )
 
 /**
@@ -108,7 +111,8 @@ fun SharesScreen(
     var confirmDiscard by remember { mutableStateOf<String?>(null) }
     fun refresh() = scope.launch {
         refreshing = true
-        error = apiErrorText(context, container.inbox.refresh())
+        // preview mode: nothing to fetch, no error either
+        error = container.inbox.refresh().takeIf { container.settings.current.signedIn }?.let { apiErrorText(context, it) }
         container.recipeSync.sync()
         refreshing = false
     }
@@ -302,10 +306,13 @@ private fun LocalRow(w: Waiting.Local, enabled: Boolean, open: ShareNavigation) 
     val context = LocalContext.current
     val container = context.container
     val e = w.entry
-    val note = e.state.error ?: stringResource(if (w.usable) R.string.shares_not_sent else R.string.shares_not_read)
+    val note = if (e.state.needsAuth) stringResource(R.string.shares_needs_account)
+        else e.state.error ?: stringResource(if (w.usable) R.string.shares_not_sent else R.string.shares_not_read)
     WaitingRow(sourceIcon(e.type), e.title ?: stringResource(R.string.untitled),
         formatInstant(e.capturedAt) + " · " + statusText(e), attention = true, note = note, onClick = { open.capture(e.id) }) {
-        if (w.usable) {
+        if (e.state.needsAuth && !container.settings.current.signedIn) {
+            Button(onClick = open.login, enabled = enabled) { Text(stringResource(R.string.login)) }
+        } else if (w.usable) {
             OutlinedButton(onClick = { container.send(e.id); Notifications.cancel(context, e.id) }, enabled = enabled) {
                 Text(stringResource(R.string.send))
             }
@@ -376,7 +383,7 @@ fun sourceIcon(type: SourceType?) = when (type) {
 fun statusText(entry: CaptureEntry): String = when (entry.state.status) {
     CaptureStatus.EXTRACTING -> stringResource(R.string.status_extracting)
     CaptureStatus.DRAFT -> stringResource(R.string.status_draft)
-    CaptureStatus.QUEUED -> stringResource(R.string.status_queued)
+    CaptureStatus.QUEUED -> stringResource(if (entry.state.needsAuth) R.string.status_needs_account else R.string.status_queued)
     CaptureStatus.SENT -> if (entry.state.destination == "local") stringResource(R.string.status_sent_local)
         else stringResource(R.string.status_sent) + (entry.state.backendStatus?.let {
             " · " + if (entry.state.backendReason == Inbox.AWAITING_EXTRACTION) stringResource(R.string.backend_awaiting_extraction)

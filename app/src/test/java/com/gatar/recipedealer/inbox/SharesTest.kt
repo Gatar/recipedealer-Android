@@ -35,6 +35,11 @@ class SharesTest {
         assertEquals(null, (waiting.single() as Shares.Waiting.Server).local)
     }
 
+    @Test fun captureWaitingForAnAccountWaitsHere() {
+        val e = CaptureEntry("a", "2026-12-11T10:00:00Z", CaptureState(CaptureStatus.QUEUED, needsAuth = true), null)
+        assertEquals(listOf("local:a"), Shares.waiting(emptyList(), listOf(e), emptyList()).map { it.key })
+    }
+
     @Test fun draftsAndFailuresOnThisPhoneWait() {
         val entries = listOf(entry("d", CaptureStatus.DRAFT), entry("f", CaptureStatus.FAILED),
             entry("q", CaptureStatus.QUEUED), entry("e", CaptureStatus.EXTRACTING))

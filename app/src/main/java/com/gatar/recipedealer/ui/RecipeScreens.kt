@@ -123,9 +123,16 @@ private enum class RecipeSort { ADDED, TITLE }
 /** "Przepisy": the offline recipe cache (sync feed), pull-to-refresh syncs. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun RecipeListScreen(onOpen: (String) -> Unit, onSettings: () -> Unit, onNewRecipe: () -> Unit, onTags: () -> Unit) {
+fun RecipeListScreen(
+    onOpen: (String) -> Unit,
+    onSettings: () -> Unit,
+    onNewRecipe: () -> Unit,
+    onTags: () -> Unit,
+    onLogin: () -> Unit = {},
+) {
     val context = LocalContext.current
     val container = context.container
+    val account by container.settings.settings.collectAsStateWithLifecycle()
     val recipes by container.recipes.recipes.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     var sort by rememberSaveable { mutableStateOf(RecipeSort.ADDED) }
@@ -133,7 +140,7 @@ fun RecipeListScreen(onOpen: (String) -> Unit, onSettings: () -> Unit, onNewReci
     var error by remember { mutableStateOf<String?>(null) }
     fun refresh() = scope.launch {
         refreshing = true
-        error = apiErrorText(context, container.recipeSync.sync())
+        error = container.recipeSync.sync().takeIf { container.settings.current.signedIn }?.let { apiErrorText(context, it) }
         container.inbox.refresh()
         refreshing = false
     }
@@ -264,6 +271,19 @@ fun RecipeListScreen(onOpen: (String) -> Unit, onSettings: () -> Unit, onNewReci
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                         )
                     }
+                    // preview mode (plan §3): a quiet strip, no popups
+                    if (account.needsLogin) item(span = full) {
+                        Surface(
+                            color = MaterialTheme.colorScheme.secondaryContainer, shape = RoundedCornerShape(8.dp),
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp - edge, vertical = 4.dp),
+                        ) {
+                            Row(Modifier.padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Text(stringResource(R.string.preview_banner), Modifier.weight(1f),
+                                    color = MaterialTheme.colorScheme.onSecondaryContainer, style = MaterialTheme.typography.bodyMedium)
+                                TextButton(onClick = onLogin) { Text(stringResource(R.string.login)) }
+                            }
+                        }
+                    }
                     error?.let { item(span = full) { Text(it, Modifier.padding(horizontal = 16.dp - edge, vertical = 8.dp), color = MaterialTheme.colorScheme.error) } }
                     if (query.isNotBlank()) searchNote?.let {
                         item(span = full) { Text(it, Modifier.padding(horizontal = 16.dp - edge), style = MaterialTheme.typography.bodySmall) }
@@ -281,10 +301,10 @@ fun RecipeListScreen(onOpen: (String) -> Unit, onSettings: () -> Unit, onNewReci
                     }
                     items(shown, key = { it.recipeId }) { r ->
                         if (grid) {
-                            RecipeCard(r.title, r.imageKey, r.thumbnail, columns) { onOpen(r.recipeId) }
+                            RecipeCard(r.title, r.imageKey, r.thumbnail, columns, r.sample) { onOpen(r.recipeId) }
                         } else {
                             Column {
-                                RecipeRow(r.title, r.subtitle, r.needsReview, r.imageKey, r.thumbnail) { onOpen(r.recipeId) }
+                                RecipeRow(r.title, r.subtitle, r.needsReview, r.imageKey, r.thumbnail, r.sample) { onOpen(r.recipeId) }
                                 HorizontalDivider()
                             }
                         }
@@ -359,6 +379,7 @@ fun RecipeRow(
     needsReview: Boolean,
     imageKey: Any,
     thumbnail: (suspend (ImageCache) -> File?)?,
+    sample: Boolean = false,
     onClick: () -> Unit,
 ) {
     Row(
@@ -375,7 +396,10 @@ fun RecipeRow(
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(title ?: stringResource(R.string.untitled), style = MaterialTheme.typography.titleMedium,
                 maxLines = 2, overflow = TextOverflow.Ellipsis)
-            val meta = listOfNotNull(subtitle, if (needsReview) stringResource(R.string.needs_review) else null)
+            val meta = listOfNotNull(
+                if (sample) stringResource(R.string.sample_badge) else subtitle,
+                if (needsReview) stringResource(R.string.needs_review) else null,
+            )
             if (meta.isNotEmpty()) {
                 Text(meta.joinToString(" · "), style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -391,6 +415,7 @@ private fun RecipeCard(
     imageKey: Any,
     thumbnail: (suspend (ImageCache) -> File?)?,
     columns: Int,
+    sample: Boolean,
     onClick: () -> Unit,
 ) {
     val shape = RoundedCornerShape(12.dp)
@@ -411,6 +436,10 @@ private fun RecipeCard(
             style = if (columns >= 3) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleMedium,
             maxLines = 2, overflow = TextOverflow.Ellipsis,
         )
+        if (sample) {
+            Text(stringResource(R.string.sample_badge), Modifier.padding(start = 4.dp, bottom = 4.dp),
+                style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
 }
 
@@ -422,13 +451,14 @@ private class ListRow(
     val needsReview: Boolean,
     val imageKey: Any,
     val thumbnail: suspend (ImageCache) -> File?,
+    val sample: Boolean = false,
 ) {
     constructor(r: CachedRecipe) : this(r.recipeId, r.title, r.sourceSummary, r.needsReview,
-        r.imageKey, { recipeImage(r, it) })
+        r.imageKey, { recipeImage(r, it) }, r.sample)
 
     constructor(h: SearchHit, cached: CachedRecipe?) : this(h.recipeId, h.title ?: cached?.title, h.sourceSummary ?: cached?.sourceSummary,
         cached?.needsReview == true, cached?.imageKey ?: h.thumbnailBlob ?: h.recipeId,
-        { images -> cached?.let { recipeImage(it, images) } ?: h.thumbnailBlob?.let { images.blob(it) } })
+        { images -> cached?.let { recipeImage(it, images) } ?: h.thumbnailBlob?.let { images.blob(it) } }, cached?.sample == true)
 }
 
 /**
@@ -472,6 +502,8 @@ fun RecipeDetailScreen(
     onTags: () -> Unit = {},
     onStats: () -> Unit = {},
     actions: @Composable (CachedRecipe) -> Unit = {},
+    /** Preview mode: a saving action (tags) opens the account gate. */
+    onGate: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val container = context.container
@@ -532,7 +564,7 @@ fun RecipeDetailScreen(
                         }
                     }
                     if (cached != null && settings.hasBackend) {
-                        IconButton(onClick = { picking = true }) {
+                        IconButton(onClick = { if (settings.signedIn && !cached.bundled) picking = true else onGate() }) {
                             Icon(Icons.AutoMirrored.Default.Label, stringResource(R.string.tags_edit))
                         }
                     }
@@ -553,6 +585,7 @@ fun RecipeDetailScreen(
                 TextButton(onClick = { onOpenRecipe(target) }) { Text(stringResource(R.string.recipe_open_merged)) }
             }
             if (cached == null && note == null && mergedInto == null) Text(stringResource(R.string.loading))
+            if (cached?.bundled == true) Banner(stringResource(R.string.sample_bundled_note))
             if (cached?.needsReview == true) Banner(stringResource(R.string.recipe_needs_review))
             cached?.lock?.lockedBy?.let { Banner(stringResource(R.string.edit_locked_by, it)) }
             if (cached != null) TagChips(cached.tags, catalog)
@@ -569,7 +602,7 @@ fun RecipeDetailScreen(
                         modifier = Modifier.clickable { runCatching { uri.openUri(url) } })
                 }
             }
-            if (!settings.hasBackend) return
+            if (!settings.hasBackend || !settings.signedIn || cached?.bundled == true) return
             // no "read again with AI" here (user, 2026-12-02): a recipe exists, so the reading worked; another one
             // costs money and changes nothing. A failed reading is retried from "Czeka na Ciebie".
             TextButton(onClick = onStats) { Text(stringResource(R.string.stats_title), color = color) }

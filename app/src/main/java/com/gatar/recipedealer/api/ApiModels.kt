@@ -132,6 +132,8 @@ data class SyncItem(
     val thumbnailBlob: String? = null,
     /** Tag ids (`category:tag`) in catalog order. */
     val tags: List<String> = emptyList(),
+    /** A recipe of the household's sample pack (backend 1d2b1fd; absent = false). */
+    val sample: Boolean = false,
 ) {
     val removed get() = deleted || mergedInto != null || recipe == null
 }
@@ -153,6 +155,7 @@ data class RecipeView(
     val updatedAt: String? = null,
     /** Only while someone edits the recipe. */
     val lock: LockInfo? = null,
+    val sample: Boolean = false,
 )
 
 @Serializable

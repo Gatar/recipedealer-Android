@@ -107,7 +107,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun target(intent: Intent): String? = when {
-        intent.getBooleanExtra(EXTRA_LOGIN, false) -> Routes.LOGIN
+        intent.getBooleanExtra(EXTRA_LOGIN, false) -> Routes.login(intent.getStringExtra(EXTRA_GATE))
         intent.getStringExtra(EXTRA_DECISION_ID) != null -> Routes.decision(intent.getStringExtra(EXTRA_DECISION_ID)!!)
         else -> intent.getStringExtra(EXTRA_CAPTURE_ID)?.let { id -> Routes.ofCapture(container.store.get(id), id) }
     }
@@ -116,9 +116,16 @@ class MainActivity : ComponentActivity() {
         private const val EXTRA_CAPTURE_ID = "captureId"
         private const val EXTRA_DECISION_ID = "decisionCaptureId"
         private const val EXTRA_LOGIN = "openLogin"
+        private const val EXTRA_GATE = "gate"
 
-        fun openLoginIntent(context: Context) = Intent(context, MainActivity::class.java)
+        /** Why the account gate opens ([com.gatar.recipedealer.ui.LoginScreen] `gate`, accounts plan §3). */
+        const val GATE_CAPTURE = "capture"
+        const val GATE_EDIT = "edit"
+        const val GATE_DICTATION = "dictation"
+
+        fun openLoginIntent(context: Context, gate: String? = null) = Intent(context, MainActivity::class.java)
             .putExtra(EXTRA_LOGIN, true)
+            .apply { gate?.let { putExtra(EXTRA_GATE, it) } }
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
 
         fun openCaptureIntent(context: Context, captureId: String) = Intent(context, MainActivity::class.java)
@@ -145,7 +152,9 @@ object Routes {
     const val MANUAL = "manual"
     const val DICTATE = "dictate"
     const val TAGS = "tags"
-    const val LOGIN = "login"
+    const val LOGIN = "login?gate={gate}"
+    /** The welcome screen; [gate]: it opens as the account gate (preview mode), saying why. */
+    fun login(gate: String? = null) = "login" + (gate?.let { "?gate=$it" } ?: "")
     fun capture(id: String) = "capture/$id"
     fun decision(id: String) = "decision/$id"
     fun compare(id: String, index: Int, recipeId: String) = "compare/$id/$index/$recipeId"
@@ -183,12 +192,21 @@ private fun AppNavHost(nav: NavHostController) {
     val waiting = Shares.waiting(inbox, entries, recipes).size
     val settings by container.settings.settings.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) {
+        container.seedSamples()
         container.inbox.refresh()
         container.recipeSync.sync()
     }
-    // no token, or the server rejected it (also while the app is open): the welcome screen; back = offline use
-    LaunchedEffect(settings.needsLogin) {
-        if (settings.needsLogin) nav.navigate(Routes.LOGIN) { launchSingleTop = true }
+    // a dead token, or no token before "Pomiń": the welcome screen; "Pomiń" / back = preview mode (plan §3)
+    LaunchedEffect(settings.showWelcome) {
+        if (settings.showWelcome) nav.navigate(Routes.login()) { launchSingleTop = true }
+    }
+    // preview mode: a capture was delivered and waits for an account
+    val gate by container.accountGate.collectAsStateWithLifecycle()
+    LaunchedEffect(gate) {
+        if (gate) {
+            container.accountGate.value = false
+            if (!container.settings.current.signedIn) nav.navigate(Routes.login(MainActivity.GATE_CAPTURE)) { launchSingleTop = true }
+        }
     }
     val openNewRecipe = rememberNewRecipePicker(onManual = { nav.navigate(Routes.MANUAL) }, onDictate = { nav.navigate(Routes.DICTATE) })
     Scaffold(
@@ -229,6 +247,7 @@ private fun AppNavHost(nav: NavHostController) {
                     onSettings = { nav.navigate(Routes.SETTINGS) },
                     onNewRecipe = openNewRecipe,
                     onTags = { nav.navigate(Routes.TAGS) },
+                    onLogin = { nav.navigate(Routes.login()) },
                 )
             }
             composable(Routes.TAGS) { TagManagerScreen(onBack = { nav.popBackStack() }) }
@@ -240,16 +259,23 @@ private fun AppNavHost(nav: NavHostController) {
                     onOpenRecipe = { nav.navigate(Routes.recipe(it)) { popUpTo(Routes.RECIPE) { inclusive = true } } },
                     onTags = { nav.navigate(Routes.TAGS) },
                     onStats = { nav.navigate(Routes.stats(id)) },
-                    actions = {
+                    actions = { recipe ->
                         if (container.settings.current.hasBackend) {
-                            IconButton(onClick = { nav.navigate(Routes.revisions(id)) }) {
-                                Icon(Icons.Default.History, stringResource(R.string.revisions_title))
+                            // preview mode: saving needs an account (plan §3), the history lives on the server
+                            val signedIn = settings.signedIn && !recipe.bundled
+                            if (signedIn) {
+                                IconButton(onClick = { nav.navigate(Routes.revisions(id)) }) {
+                                    Icon(Icons.Default.History, stringResource(R.string.revisions_title))
+                                }
                             }
-                            IconButton(onClick = { nav.navigate(Routes.edit(id)) }) {
+                            IconButton(onClick = {
+                                nav.navigate(if (signedIn) Routes.edit(id) else Routes.login(MainActivity.GATE_EDIT))
+                            }) {
                                 Icon(Icons.Default.Edit, stringResource(R.string.recipe_edit))
                             }
                         }
                     },
+                    onGate = { nav.navigate(Routes.login(MainActivity.GATE_EDIT)) },
                 )
             }
             composable(
@@ -279,6 +305,7 @@ private fun AppNavHost(nav: NavHostController) {
                         recipe = { nav.navigate(Routes.recipe(it)) },
                         editRecipe = { nav.navigate(Routes.edit(it)) },
                         compare = { capture, index, recipe -> nav.navigate(Routes.compare(capture, index, recipe)) },
+                        login = { nav.navigate(Routes.login(MainActivity.GATE_CAPTURE)) },
                     ),
                     onSettings = { nav.navigate(Routes.SETTINGS) },
                     onNewRecipe = openNewRecipe,
@@ -312,11 +339,14 @@ private fun AppNavHost(nav: NavHostController) {
                 SettingsScreen(
                     onBack = { nav.popBackStack() },
                     onTags = { nav.navigate(Routes.TAGS) },
-                    onLogin = { nav.navigate(Routes.LOGIN) },
+                    onLogin = { nav.navigate(Routes.login()) },
                 )
             }
-            composable(Routes.LOGIN) {
-                LoginScreen(onBack = { nav.popBackStack() }, onDone = {
+            composable(
+                Routes.LOGIN,
+                arguments = listOf(navArgument("gate") { type = NavType.StringType; nullable = true }),
+            ) { back ->
+                LoginScreen(gate = back.arguments?.getString("gate"), onBack = { nav.popBackStack() }, onDone = {
                     if (!nav.popBackStack()) nav.navigate(Routes.RECIPES)
                 })
             }
@@ -329,6 +359,7 @@ private fun AppNavHost(nav: NavHostController) {
                         nav.navigate(Routes.edit(id))
                     },
                     onDecision = { id -> nav.navigate(Routes.decision(id)) { popUpTo(Routes.DICTATE) { inclusive = true } } },
+                    onLogin = { nav.navigate(Routes.login(MainActivity.GATE_DICTATION)) },
                 )
             }
             composable(Routes.MANUAL) {
