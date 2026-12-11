@@ -6,6 +6,7 @@ import android.content.pm.ApplicationInfo
 import android.webkit.WebView
 import com.gatar.recipedealer.api.ApiResult
 import com.gatar.recipedealer.api.BackendClient
+import com.gatar.recipedealer.api.Me
 import com.gatar.recipedealer.api.Session
 import com.gatar.recipedealer.api.TagCatalog
 import com.gatar.recipedealer.settings.AppSettings
@@ -101,42 +102,57 @@ class AppContainer(val context: Context) {
         }
     }
 
-    /** Client for the backend in the settings; null without one (local mode). A dead token → login screen. */
+    /** Client for the backend in the settings; null without one (local mode). A dead token → welcome screen. */
     fun backend(): BackendClient? = settings.current.takeIf { it.hasBackend }?.let {
-        BackendClient(it.baseUrl, it.token, onUnauthorized = { UploadQueue.pauseForAuth(context) })
+        BackendClient(it.baseUrl, it.token, onUnauthorized = { reason -> UploadQueue.pauseForAuth(context, reason) })
     }
 
+    /** Client without a token: logins, pairing. */
+    fun anonymousBackend(): BackendClient = BackendClient(settings.current.baseUrl, token = null)
+
     /**
-     * After login, a new household or joining one: the new token; the queue blocked by auth goes again. A session of
-     * another household than the cached one empties the cache first (installs from before households cached the
-     * default household).
+     * A new Session (login, new household, pairing code): the new token; the queue blocked by auth goes again. A
+     * session of another household than the cached one empties the cache first (installs from before households
+     * cached the default household).
      */
-    fun signIn(deviceName: String, session: Session) {
+    fun signIn(session: Session) {
         val cached = settings.current.householdId.ifBlank { AppSettings.DEFAULT_HOUSEHOLD_ID }
-        val household = session.householdId ?: cached
+        val household = session.me.household.householdId
         if (household != cached) forgetHouseholdData()
         settings.update {
-            it.copy(token = session.token, userName = session.userName, deviceName = deviceName, householdId = household,
-                authRejected = false)
+            it.copy(token = session.token, householdId = household, authRejected = false, revokedReason = "")
         }
+        remember(session.me)
         Notifications.cancelAuth(context)
         UploadQueue.resume(context, includeAuthFailures = true)
         SyncWorker.syncNow(context)
     }
 
+    /** The names this device shows while offline and after its token died. */
+    fun remember(me: Me) {
+        val s = settings.current
+        if (s.personName == me.personName && s.deviceName == me.deviceName && s.householdName == me.household.name &&
+            s.householdId == me.household.householdId) return
+        settings.update {
+            it.copy(personName = me.personName, deviceName = me.deviceName, householdName = me.household.name,
+                householdId = me.household.householdId)
+        }
+    }
+
     /**
-     * Forgets the token (the server keeps the device; the next login with the same device name reuses it).
-     * [forgetData] after the account or the household was deleted: the cached recipes, tags and photos go too.
+     * Forgets the token (after "Odłącz to urządzenie", "Usuń mnie z domu", deleting the household, or a dead token on
+     * the welcome screen). [forgetData]: the cached recipes, tags and photos go too.
      */
     fun signOut(forgetData: Boolean = false) {
         if (forgetData) forgetHouseholdData()
         settings.update {
-            it.copy(token = "", userName = "", authRejected = false, householdId = if (forgetData) "" else it.householdId)
+            it.copy(token = "", personName = "", authRejected = false, revokedReason = "",
+                householdId = if (forgetData) "" else it.householdId)
         }
     }
 
     /** Recipes, tags, photos and waiting captures of the household; the device's own captures stay. */
-    private fun forgetHouseholdData() {
+    fun forgetHouseholdData() {
         recipes.clear()
         tags.put(TagCatalog())
         images.clear()

@@ -23,6 +23,10 @@ android {
         buildConfigField("String", "SERVER_URL", "\"https://api.recipedealer.com\"")
         // Stage, chosen in the app by users of the default household (environment switch, 2026-12-01).
         buildConfigField("String", "SERVER_URL_STAGE", "\"https://stage.recipedealer.com\"")
+        // Google sign-in: the web client of the Google Cloud project (the servers' audience, not a secret; one for
+        // production and stage). The Android clients are bound to the package and the signing key's SHA-1.
+        buildConfigField("String", "GOOGLE_SERVER_CLIENT_ID",
+            "\"362260217134-h3p2vpbud1peq0gnq940447v3v0cfusc.apps.googleusercontent.com\"")
     }
 
     // Release key outside both repos (`../signing/`, see CLAUDE.md "Release APK"); without it the release stays unsigned.
@@ -100,6 +104,11 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.okhttp)
     implementation(libs.mlkit.text.recognition)
+    implementation(libs.androidx.credentials)
+    implementation(libs.androidx.credentials.play.services)
+    implementation(libs.googleid)
+    implementation(libs.play.services.code.scanner)
+    implementation(libs.zxing.core)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

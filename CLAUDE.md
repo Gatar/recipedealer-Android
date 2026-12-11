@@ -17,10 +17,11 @@ The full task description is `final-app.md` (sections referenced below as §N). 
 - `capture.md`: web capture pipeline, text / image / PDF extraction, preview and manual entry, WebView gotchas.
 - `inbox-llm.md`: decision flow (`needs_decision` / `needs_attention`), forced LLM re-read, stats, translation.
 - `recipes.md`: recipe cache, sync, search, editing with locks, tags, photos from the phone, themes, tablet view.
-- `accounts.md`: login, tokens, server URL, households, settings tabs, e-mail, login codes, error texts.
+- `accounts.md`: welcome screen, Google / e-mail code logins, pairing codes and QR, "Kim jesteś?", tokens and
+  revoked states, "Mój dom" (persons, owner, confirmation, handover), server URL and environments, error texts.
 
 ## Decisions (§3, agreed with the user 2026-10-11)
-D1 Kotlin + Compose · D2 Polish UI · D3 bearer token in settings (pluggable; since 2026-10-27 from login) · D4 one multipart PUT per capture ·
+D1 Kotlin + Compose · D2 Polish UI · D3 bearer token in settings (pluggable; since 2026-10-27 from login; since 2026-12 from a Session) · D4 one multipart PUT per capture ·
 D5 manual entry form → `MANUAL` capture.
 
 Deviation from §6.5 / §7.2 (told the user): a `screenshot` attachment (long screenshot: page URL shared along, or

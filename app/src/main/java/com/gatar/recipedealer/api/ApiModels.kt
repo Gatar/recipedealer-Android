@@ -281,97 +281,149 @@ object Origins {
     const val USER = "USER"
 }
 
-/** `POST /v1/auth/register`. */
-@Serializable
-data class RegisterRequest(val userName: String, val password: String, val deviceName: String, val registrationCode: String)
+// --- accounts (backend 2026-12, `docs/api.md` "Logins and sessions", "Households") ---
 
-/** `POST /v1/auth/login`. */
-@Serializable
-data class LoginRequest(val userName: String, val password: String, val deviceName: String)
-
-/** Registration and login; the token is shown only here. [householdId]: backends from before households omit it. */
-@Serializable
-data class Session(
-    val token: String,
-    val userId: String? = null,
-    val deviceId: String? = null,
-    val userName: String,
-    val householdId: String? = null,
-)
-
-/** `POST /v1/auth/households`: a new household with its owner (who needs an [email]) and the owner's first device. */
-@Serializable
-data class NewHouseholdRequest(
-    val householdName: String,
-    val userName: String,
-    val password: String,
-    val deviceName: String,
-    val email: String? = null,
-)
-
-/**
- * `POST /v1/auth/join`: a member of the invitation's household (the code is read without case, spaces, dashes).
- * [email] optional, omitted when null (ApiJson leaves nulls out), so older backends get the old body.
- */
-@Serializable
-data class JoinRequest(
-    val invitationCode: String,
-    val userName: String,
-    val password: String,
-    val deviceName: String,
-    val email: String? = null,
-)
-
-/** The server's shape check of e-mail addresses (`AccountService.EMAIL`): only the shape, no verification. */
+/** The server's shape check of e-mail addresses: only the shape; the code mail proves the address. */
 object Emails {
     private val SHAPE = Regex("[^@\\s]+@[^@\\s.]+(\\.[^@\\s.]+)+")
 
     fun valid(address: String) = address.trim().let { it.length <= 254 && SHAPE.matches(it) }
+
+    fun domain(address: String) = address.trim().substringAfterLast('@')
 }
 
-/** `POST /v1/auth/login-code`: a new device for an existing account, with a code an owner created. */
-@Serializable
-data class CodeLoginRequest(val loginCode: String, val deviceName: String)
+/** Why an e-mail code is sent: only the mail's text differs. */
+object CodePurposes {
+    const val LOGIN = "login"
+    const val OWNER_CONFIRMATION = "owner_confirmation"
+    const val NEW_ADDRESS = "new_address"
+}
 
-/** `PATCH /v1/me`: "" removes the address (a null would be left out by ApiJson). */
 @Serializable
-data class EmailChange(val email: String)
+data class NonceResponse(val nonce: String)
 
-/** `POST /v1/household/members/{userId}/login-code`: [code] only in this answer. */
 @Serializable
-data class LoginCode(
-    val code: String,
-    val userId: String,
-    val userName: String,
-    /** The device the code logs in as; null for a code without a device (or from an older backend). */
-    val deviceId: String? = null,
+data class GoogleLogin(val idToken: String)
+
+@Serializable
+data class EmailStart(val email: String, val purpose: String = CodePurposes.LOGIN)
+
+@Serializable
+data class EmailVerify(val email: String, val code: String)
+
+/** A person of a household as a login or a pairing code shows it ("Kim jesteś?"). */
+@Serializable
+data class PersonRef(val personId: String, val name: String)
+
+/** The least recently used device: the one a new device replaces in a full household. */
+@Serializable
+data class ReplaceCandidate(
+    val deviceId: String,
     val deviceName: String? = null,
+    val personId: String? = null,
+    val personName: String? = null,
+    val lastUsedAt: String? = null,
+)
+
+@Serializable
+data class DeviceSlots(val limit: Int? = null, val count: Int = 0, val replaceCandidate: ReplaceCandidate? = null)
+
+/** The household a login or a pairing code opens. */
+@Serializable
+data class HouseholdPreview(
+    val householdId: String,
+    val name: String,
+    val ownerPersonId: String? = null,
+    val persons: List<PersonRef> = emptyList(),
+    val devices: DeviceSlots = DeviceSlots(),
+)
+
+/**
+ * A verified login, good for one use within 15 minutes. [household] null: none opens (a session founds one), unless
+ * [addressTaken] (the address belongs to a household this login may not open).
+ */
+@Serializable
+data class Ticket(
+    val ticket: String,
+    val email: String? = null,
+    val expiresAt: String? = null,
+    val household: HouseholdPreview? = null,
+    val addressTaken: Boolean = false,
+)
+
+/** `POST /v1/auth/sessions`: exactly one of [personId] / [personName] when the ticket opens a household. */
+@Serializable
+data class SessionRequest(
+    val ticket: String,
+    val deviceName: String,
+    val deviceModel: String? = null,
+    val personId: String? = null,
+    val personName: String? = null,
+    val householdName: String? = null,
+    val replaceDeviceId: String? = null,
+)
+
+@Serializable
+data class PairingPreviewRequest(val code: String)
+
+@Serializable
+data class PairingPreview(val household: HouseholdPreview, val code: String)
+
+@Serializable
+data class PairRequest(
+    val code: String,
+    val deviceName: String,
+    val deviceModel: String? = null,
+    val personId: String? = null,
+    val personName: String? = null,
+    val replaceDeviceId: String? = null,
+)
+
+/** A new device: the token is shown only here; [restoreSecret] is for Block Store (stage 7, not stored yet). */
+@Serializable
+data class Session(val token: String, val restoreSecret: String? = null, val me: Me)
+
+object LoginKinds {
+    const val GOOGLE = "google"
+    const val EMAIL = "email"
+}
+
+object LoginRoles {
+    const val PRIMARY = "primary"
+    const val BACKUP = "backup"
+}
+
+/** One of the owner's logins; full addresses, visible to every person. */
+@Serializable
+data class OwnerLogin(
+    val loginId: String,
+    val kind: String,
+    val role: String,
+    val email: String? = null,
+    val verifiedAt: String? = null,
+)
+
+/** An open handover: [toPersonId] accepts with its own login within 24 hours. */
+@Serializable
+data class OwnerTransfer(
+    val fromPersonId: String? = null,
+    val toPersonId: String,
+    val toName: String? = null,
     val expiresAt: String? = null,
 )
 
-/** Body of `POST /v1/household/members/{userId}/login-code`: the device the code logs in as. */
-@Serializable
-data class LoginCodeRequest(val deviceId: String)
-
-/** Roles of [Me.role] / [Member.role]. */
-object Roles {
-    const val OWNER = "owner"
-    const val MEMBER = "member"
-}
-
-/** A household with its limits; [recipeLimit] / [userLimit] / [llmBudgetUsd] null = no limit; [llmSpentUsd] this month's. */
+/** A household with its owner, plan and counters. */
 @Serializable
 data class HouseholdView(
     val householdId: String,
     val name: String,
-    val recipeLimit: Int? = null,
-    val recipeCount: Int = 0,
-    val userLimit: Int? = null,
-    val userCount: Int = 0,
-    val llmBudgetUsd: Double? = null,
-    val llmSpentUsd: Double = 0.0,
     val createdAt: String? = null,
-    /** [Plans.FREE] or [Plans.PREMIUM]; null from backends before plans (2026-12-08), like [limits] and [usage]. */
+    /** Null: a migrated household nobody has claimed yet. */
+    val ownerPersonId: String? = null,
+    val ownerName: String? = null,
+    val ownerLogins: List<OwnerLogin> = emptyList(),
+    val ownerTransfer: OwnerTransfer? = null,
+    /** [Plans.FREE] or [Plans.PREMIUM]. */
     val plan: String? = null,
     /** End of premium; null = no end, or not premium. */
     val premiumUntil: String? = null,
@@ -394,6 +446,8 @@ data class PlanLimits(
     val aiMonthly: Int? = null,
     /** AI readings without a recipe within 24 hours. */
     val aiMissesPerDay: Int? = null,
+    /** Working devices. */
+    val devices: Int? = null,
 )
 
 /** Counters next to [PlanLimits]; AI recipes include readings in progress. */
@@ -401,78 +455,87 @@ data class PlanLimits(
 data class PlanUsage(
     val recipes: Int = 0,
     val aiTotal: Int = 0,
+    /** Free AI recipes the owner's login used in earlier households, counted against [PlanLimits.aiTotal]. */
+    val aiCarried: Int = 0,
     val aiThisMonth: Int = 0,
     /** Extra AI recipes from the admin, used once the plan's are used up. */
     val aiCredits: Int = 0,
     val aiMissesToday: Int = 0,
-    /** Users with AI recipes (others left out). */
-    val aiByUser: List<AiUserUsage> = emptyList(),
+    val devices: Int = 0,
+    /** Persons with AI recipes. */
+    val aiByPerson: List<AiPersonUsage> = emptyList(),
 )
 
 @Serializable
-data class AiUserUsage(val userId: String, val userName: String, val aiThisMonth: Int = 0, val aiTotal: Int = 0)
+data class AiPersonUsage(val personId: String, val name: String, val aiThisMonth: Int = 0, val aiTotal: Int = 0)
 
-/** `GET /v1/me`: the token's user, device and household. */
+/** `GET /v1/me`: the token's person, device and household. */
 @Serializable
 data class Me(
-    val userId: String,
-    val userName: String,
-    val role: String,
-    val hasPassword: Boolean = true,
-    /** Null without an address; owners need one (backends from before e-mail addresses omit it). */
-    val email: String? = null,
+    val personId: String,
+    val personName: String,
     val deviceId: String,
     val deviceName: String,
+    val deviceModel: String? = null,
+    val owner: Boolean = false,
+    /** The owner confirmation on this device; null = none. */
+    val ownerConfirmedUntil: String? = null,
+    val restoreSecretValid: Boolean = false,
+    /** A migrated household without an owner, and this person was an owner before the rebuild. */
+    val canClaimOwner: Boolean = false,
     val household: HouseholdView,
-    /** The app may offer its production / stage switch (default household; older backends omit it). */
+    /** The app may offer its production / stage switch (default household). */
     val environmentSwitch: Boolean = false,
 ) {
-    val isOwner get() = role == Roles.OWNER
-    /** An owner from before e-mail addresses: owner actions wait until it sets one. */
-    val ownerWithoutEmail get() = isOwner && email.isNullOrBlank()
+    /** The open handover goes to this person. */
+    val transferToMe get() = household.ownerTransfer?.toPersonId == personId
 }
 
 @Serializable
-data class MemberDevice(
+data class PersonDevice(
     val deviceId: String,
     val deviceName: String,
+    val deviceModel: String? = null,
     val createdAt: String? = null,
     val lastUsedAt: String? = null,
     /** The caller's device. */
     val current: Boolean = false,
 )
 
-/** `GET /v1/household/members`: a user of the household with the devices that work. */
+/** `GET /v1/household/persons`: a live person with its working devices. */
 @Serializable
-data class Member(
-    val userId: String,
-    val userName: String,
-    val role: String,
-    /** Only a user with an address becomes an owner; true for backends from before e-mail addresses. */
-    val hasEmail: Boolean = true,
+data class Person(
+    val personId: String,
+    val name: String,
+    val owner: Boolean = false,
     val createdAt: String? = null,
-    val devices: List<MemberDevice> = emptyList(),
+    val devices: List<PersonDevice> = emptyList(),
 )
 
-/** An invitation; [code] only in the answer that created it. */
+/** `POST /v1/household/pairing-codes`: [url] goes into the QR code; shown only here. */
 @Serializable
-data class Invitation(
-    val invitationId: String,
-    val code: String? = null,
-    val createdBy: String? = null,
-    val createdAt: String? = null,
-    val expiresAt: String? = null,
-)
+data class PairingCode(val code: String, val url: String? = null, val expiresAt: String? = null)
 
 @Serializable
-data class RoleChange(val role: String)
+data class DeviceChange(val deviceName: String? = null, val deviceModel: String? = null)
 
 @Serializable
-data class HouseholdRename(val name: String)
+data class NameChange(val name: String)
 
-/** `PUT /v1/me/password`; [currentPassword] once the user has a password (omitted when null). */
 @Serializable
-data class PasswordChange(val password: String, val currentPassword: String? = null)
+data class TicketRequest(val ticket: String)
+
+@Serializable
+data class OwnerConfirmation(val confirmedUntil: String? = null)
+
+@Serializable
+data class NewLogin(val ticket: String, val role: String)
+
+@Serializable
+data class TransferRequest(val personId: String)
+
+@Serializable
+data class RestoreSecret(val restoreSecret: String)
 
 /** The backend's recipe JSON ↔ the app's [Recipe]. */
 object RecipeJson {

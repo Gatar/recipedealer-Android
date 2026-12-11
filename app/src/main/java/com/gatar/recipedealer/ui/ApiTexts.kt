@@ -76,24 +76,32 @@ fun replacesMessage(context: Context, reason: String?, noRecipeReason: String?, 
         else -> null
     }
 
-/** Login, registration, password, household: the Polish text says it all, without the server's English details. */
+/** Logins, sessions, households: the Polish text says it all, without the server's English details. */
 private fun accountErrorText(context: Context, r: ApiResult.Failed): String? = when (r.error) {
     ApiErrors.HOUSEHOLD_LIMIT_REACHED -> context.getString(R.string.auth_household_limit_reached)
-    ApiErrors.INVALID_INVITATION_CODE -> context.getString(R.string.auth_invalid_invitation_code)
-    ApiErrors.OWNER_REQUIRED -> context.getString(R.string.api_owner_required)
-    ApiErrors.LAST_OWNER -> context.getString(R.string.api_last_owner)
     ApiErrors.DEFAULT_HOUSEHOLD -> context.getString(R.string.api_default_household)
-    ApiErrors.EMAIL_EXISTS -> context.getString(R.string.api_email_exists)
-    ApiErrors.EMAIL_REQUIRED -> context.getString(R.string.api_email_required)
-    ApiErrors.MEMBER_EMAIL_REQUIRED -> context.getString(R.string.api_member_email_required)
-    ApiErrors.INVALID_LOGIN_CODE -> context.getString(R.string.auth_invalid_login_code)
-    ApiErrors.INVALID_CREDENTIALS -> context.getString(
-        if (r.code == 403) R.string.auth_wrong_current_password else R.string.auth_invalid_credentials)
-    ApiErrors.REGISTRATION_DISABLED -> context.getString(R.string.auth_registration_disabled)
-    ApiErrors.INVALID_REGISTRATION_CODE -> context.getString(R.string.auth_invalid_registration_code)
-    ApiErrors.USER_EXISTS -> context.getString(R.string.auth_user_exists)
-    ApiErrors.USER_LIMIT_REACHED -> context.getString(R.string.auth_user_limit_reached)
     ApiErrors.TOO_MANY_REQUESTS -> context.getString(R.string.auth_too_many_requests)
+    ApiErrors.GOOGLE_DISABLED -> context.getString(R.string.auth_google_disabled)
+    ApiErrors.INVALID_GOOGLE_TOKEN -> context.getString(R.string.auth_invalid_google_token)
+    GOOGLE_FAILED -> context.getString(R.string.auth_google_failed, r.details.firstOrNull() ?: "?")
+    ApiErrors.EMAIL_LOGIN_DISABLED -> context.getString(R.string.auth_email_login_disabled)
+    ApiErrors.EMAIL_DOMAIN_INVALID -> context.getString(R.string.auth_email_domain_invalid, "?")
+    ApiErrors.INVALID_CODE -> context.getString(R.string.auth_invalid_code)
+    ApiErrors.INVALID_TICKET -> context.getString(R.string.auth_ticket_expired)
+    ApiErrors.INVALID_PAIRING_CODE -> context.getString(R.string.auth_invalid_pairing_code)
+    ApiErrors.EMAIL_HAS_HOUSEHOLD -> context.getString(R.string.auth_email_has_household)
+    ApiErrors.HOUSEHOLD_DELETED -> context.getString(R.string.auth_household_deleted)
+    ApiErrors.DEVICE_LIMIT_REACHED -> context.getString(R.string.auth_device_limit_reached)
+    ApiErrors.OWNER_CONFIRMATION_REQUIRED -> context.getString(R.string.api_owner_confirmation_required)
+    ApiErrors.OWNER_IDENTITY_REQUIRED -> context.getString(R.string.api_owner_identity_required)
+    ApiErrors.OWNER_REQUIRED -> context.getString(R.string.api_owner_required)
+    ApiErrors.OWNER_MISSING -> context.getString(R.string.api_owner_missing)
+    ApiErrors.OWNER_EXISTS -> context.getString(R.string.api_owner_exists)
+    ApiErrors.OWNER_CLAIM_NOT_ALLOWED -> context.getString(R.string.api_owner_claim_not_allowed)
+    ApiErrors.OWNER_CANNOT_LEAVE -> context.getString(R.string.api_owner_cannot_leave)
+    ApiErrors.LAST_PERSON -> context.getString(R.string.api_last_person)
+    ApiErrors.ALREADY_PRIMARY -> context.getString(R.string.api_already_primary)
+    ApiErrors.PRIMARY_LOGIN_REQUIRED -> context.getString(R.string.api_primary_login_required)
     else -> null
 }
 

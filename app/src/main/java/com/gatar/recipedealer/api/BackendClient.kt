@@ -29,17 +29,36 @@ sealed interface ApiResult<out T> {
     data class Ok<T>(val value: T, val code: Int = 200, val etag: String? = null) : ApiResult<T>
     /** 304 for a conditional GET. */
     data object NotModified : ApiResult<Nothing>
-    /** 401 / 403 without an endpoint-specific code: the device token is not valid → log in again. */
-    data class Unauthorized(val code: Int) : ApiResult<Nothing>
+    /**
+     * 401 / 403 without an endpoint-specific code: the device token is not valid → log in again. [reason] for 401
+     * `device_revoked`: [RevokeReasons] (the device was removed, its person or its household).
+     */
+    data class Unauthorized(val code: Int, val reason: String? = null) : ApiResult<Nothing>
     /** 409 `locked`: someone else edits the recipe. */
     data class Locked(val lockedBy: String?, val expiresAt: String?) : ApiResult<Nothing>
     /** Other 4xx: `{"error": "<code>", "details": [...]}`; do not retry. */
-    data class Failed(val code: Int, val error: String?, val details: List<String> = emptyList()) : ApiResult<Nothing>
+    data class Failed(val code: Int, val error: String?, val details: List<String> = emptyList()) : ApiResult<Nothing> {
+        /** The whole error object, for extra fields (`replaceCandidate`); not part of equality. */
+        var body: JsonObject? = null
+            internal set
+    }
     /** 429, 5xx, network errors: retryable. */
     data class Retry(val reason: String) : ApiResult<Nothing>
 }
 
 fun <T> ApiResult<T>.valueOrNull(): T? = (this as? ApiResult.Ok)?.value
+
+/** `replaceCandidate` of a 409 `device_limit_reached`: the device a new one may replace. */
+fun ApiResult<*>.replaceCandidate(): ReplaceCandidate? =
+    (this as? ApiResult.Failed)?.takeIf { it.error == ApiErrors.DEVICE_LIMIT_REACHED }?.body?.get("replaceCandidate")
+        ?.let { runCatching { ApiJson.decodeFromJsonElement(ReplaceCandidate.serializer(), it) }.getOrNull() }
+
+/** `reason` of a 401 `device_revoked`. */
+object RevokeReasons {
+    const val DEVICE = "device_revoked"
+    const val PERSON = "person_removed"
+    const val HOUSEHOLD = "household_deleted"
+}
 
 /**
  * The recipe ETag is `"<headRevisionId>"`. Built from the body, not taken from the `ETag` header: a compressing
@@ -70,11 +89,7 @@ object ApiErrors {
     const val TAG_EXISTS = "tag_exists"
     const val UNKNOWN_TAG = "unknown_tag"
     const val UNAUTHORIZED = "unauthorized"
-    const val INVALID_CREDENTIALS = "invalid_credentials"
-    const val REGISTRATION_DISABLED = "registration_disabled"
-    const val INVALID_REGISTRATION_CODE = "invalid_registration_code"
-    const val USER_EXISTS = "user_exists"
-    const val USER_LIMIT_REACHED = "user_limit_reached"
+    const val DEVICE_REVOKED = "device_revoked"
     const val TOO_MANY_REQUESTS = "too_many_requests"
     const val EXTRACTION_IN_PROGRESS = "extraction_in_progress"
     const val NO_LLM_INPUT = "no_llm_input"
@@ -90,108 +105,161 @@ object ApiErrors {
     const val CAPTURE_TOO_LARGE = "capture_too_large"
     const val TOO_MANY_CAPTURES = "too_many_captures"
     const val HOUSEHOLD_LIMIT_REACHED = "household_limit_reached"
-    const val INVALID_INVITATION_CODE = "invalid_invitation_code"
-    const val OWNER_REQUIRED = "owner_required"
-    const val LAST_OWNER = "last_owner"
     const val DEFAULT_HOUSEHOLD = "default_household"
-    const val EMAIL_EXISTS = "email_exists"
-    const val EMAIL_REQUIRED = "email_required"
-    const val MEMBER_EMAIL_REQUIRED = "member_email_required"
-    const val INVALID_LOGIN_CODE = "invalid_login_code"
+    // accounts (backend 2026-12)
+    const val GOOGLE_DISABLED = "google_disabled"
+    const val INVALID_GOOGLE_TOKEN = "invalid_google_token"
+    const val EMAIL_LOGIN_DISABLED = "email_login_disabled"
+    const val EMAIL_DOMAIN_INVALID = "email_domain_invalid"
+    const val INVALID_CODE = "invalid_code"
+    const val INVALID_TICKET = "invalid_ticket"
+    const val INVALID_PAIRING_CODE = "invalid_pairing_code"
+    const val INVALID_RESTORE_SECRET = "invalid_restore_secret"
+    const val EMAIL_HAS_HOUSEHOLD = "email_has_household"
+    const val HOUSEHOLD_DELETED = "household_deleted"
+    const val DEVICE_LIMIT_REACHED = "device_limit_reached"
+    const val OWNER_CONFIRMATION_REQUIRED = "owner_confirmation_required"
+    const val OWNER_IDENTITY_REQUIRED = "owner_identity_required"
+    const val OWNER_REQUIRED = "owner_required"
+    const val OWNER_MISSING = "owner_missing"
+    const val OWNER_EXISTS = "owner_exists"
+    const val OWNER_CLAIM_NOT_ALLOWED = "owner_claim_not_allowed"
+    const val OWNER_CANNOT_LEAVE = "owner_cannot_leave"
+    const val LAST_PERSON = "last_person"
+    const val ALREADY_PRIMARY = "already_primary"
+    const val PRIMARY_LOGIN_REQUIRED = "primary_login_required"
 }
 
 /**
  * Everything after the upload (which stays in [HttpCaptureSender]): capture status / inbox / decisions, recipe
- * candidates, the sync feed, recipe detail and revisions, search, blobs and editing with the edit lock; accounts and
- * households. Bearer token on every call but registration, login, a new household and joining one. [onUnauthorized] runs on every [ApiResult.Unauthorized].
+ * candidates, the sync feed, recipe detail and revisions, search, blobs and editing with the edit lock; logins,
+ * sessions and households. Bearer token on every call but the logins and joining. [onUnauthorized] runs on every
+ * [ApiResult.Unauthorized] with its revoke reason.
  */
 class BackendClient(
     baseUrl: String,
     private val token: String?,
     private val client: OkHttpClient = HttpCaptureSender.defaultClient,
-    private val onUnauthorized: () -> Unit = {},
+    private val onUnauthorized: (reason: String?) -> Unit = {},
 ) {
     private val base = baseUrl.trim().trimEnd('/')
 
-    // --- accounts ---
+    // --- logins and sessions (no token) ---
 
-    suspend fun register(request: RegisterRequest): ApiResult<Session> =
-        call(request(url("/v1/auth/register"), authorize = false).post(json(encode(RegisterRequest.serializer(), request))),
+    /** A server nonce for one Google sign-in (5 minutes). 503 `google_disabled`. */
+    suspend fun googleNonce(): ApiResult<NonceResponse> =
+        call(request(url("/v1/auth/google/nonce"), authorize = false).post(EMPTY), NonceResponse.serializer())
+
+    /** 403 `invalid_google_token`, 503 `google_disabled`. */
+    suspend fun googleLogin(idToken: String): ApiResult<Ticket> =
+        call(request(url("/v1/auth/google"), authorize = false).post(json(encode(GoogleLogin.serializer(), GoogleLogin(idToken)))),
+            Ticket.serializer())
+
+    /** 202 for every address whose domain takes mail; 422 `email_domain_invalid`, 429, 503 `email_login_disabled`. */
+    suspend fun startEmail(email: String, purpose: String = CodePurposes.LOGIN): ApiResult<Unit> =
+        execute(request(url("/v1/auth/email/start"), authorize = false)
+            .post(json(encode(EmailStart.serializer(), EmailStart(email.trim(), purpose))))) { }
+
+    /** 403 `invalid_code`, 429. */
+    suspend fun verifyEmail(email: String, code: String): ApiResult<Ticket> =
+        call(request(url("/v1/auth/email/verify"), authorize = false)
+            .post(json(encode(EmailVerify.serializer(), EmailVerify(email.trim(), code)))), Ticket.serializer())
+
+    /** A device for a login (a new household when the ticket opens none). 409 `device_limit_reached` with `replaceCandidate`. */
+    suspend fun createSession(request: SessionRequest): ApiResult<Session> =
+        call(request(url("/v1/auth/sessions"), authorize = false).post(json(encode(SessionRequest.serializer(), request))),
             Session.serializer())
 
-    /** With a device name the user already has, replaces that device's token. */
-    suspend fun login(request: LoginRequest): ApiResult<Session> =
-        call(request(url("/v1/auth/login"), authorize = false).post(json(encode(LoginRequest.serializer(), request))),
+    /** What a pairing code opens, without using it. 403 `invalid_pairing_code`, 429. */
+    suspend fun previewPairing(code: String): ApiResult<PairingPreview> =
+        call(request(url("/v1/auth/pair/preview"), authorize = false)
+            .post(json(encode(PairingPreviewRequest.serializer(), PairingPreviewRequest(code)))), PairingPreview.serializer())
+
+    /** Joins with a pairing code (used up). 403 `invalid_pairing_code` / `owner_identity_required`, 409 `device_limit_reached`. */
+    suspend fun pair(request: PairRequest): ApiResult<Session> =
+        call(request(url("/v1/auth/pair"), authorize = false).post(json(encode(PairRequest.serializer(), request))),
             Session.serializer())
 
-    /** Sets (enrolled user without one) or changes the token user's password; 403 `invalid_credentials` = wrong current. */
-    suspend fun setPassword(change: PasswordChange): ApiResult<Unit> =
-        execute(request(url("/v1/me/password")).put(json(encode(PasswordChange.serializer(), change)))) { }
-
-    // --- households ---
-
-    /** A new household; the caller becomes its owner. 409 `user_exists` / `household_limit_reached`, 429. */
-    suspend fun createHousehold(request: NewHouseholdRequest): ApiResult<Session> =
-        call(request(url("/v1/auth/households"), authorize = false).post(json(encode(NewHouseholdRequest.serializer(), request))),
-            Session.serializer())
-
-    /** Joins with an invitation code. 403 `invalid_invitation_code`, 409 `user_exists` / `user_limit_reached`, 429. */
-    suspend fun join(request: JoinRequest): ApiResult<Session> =
-        call(request(url("/v1/auth/join"), authorize = false).post(json(encode(JoinRequest.serializer(), request))),
-            Session.serializer())
-
-    /** A new device for an existing account. 403 `invalid_login_code`, 429. */
-    suspend fun loginWithCode(request: CodeLoginRequest): ApiResult<Session> =
-        call(request(url("/v1/auth/login-code"), authorize = false).post(json(encode(CodeLoginRequest.serializer(), request))),
-            Session.serializer())
+    // --- the caller ---
 
     suspend fun me(): ApiResult<Me> = call(get(url("/v1/me")), Me.serializer())
 
-    /** Sets ("" removes) the caller's e-mail address. 400 malformed body or an address not like `name@domain.tld`, 409 `email_exists` / `email_required`. */
-    suspend fun setEmail(email: String): ApiResult<Me> =
-        call(request(url("/v1/me")).patch(json(encode(EmailChange.serializer(), EmailChange(email)))), Me.serializer())
+    suspend fun updateDevice(change: DeviceChange): ApiResult<Me> =
+        call(request(url("/v1/me/device")).patch(json(encode(DeviceChange.serializer(), change))), Me.serializer())
 
-    /** Deletes the caller's account (the last user takes the household along). 409 `last_owner`. */
-    suspend fun deleteMe(): ApiResult<Unit> = execute(request(url("/v1/me")).delete()) { }
+    /** "Odłącz to urządzenie". */
+    suspend fun disconnectDevice(): ApiResult<Unit> = execute(request(url("/v1/me/device")).delete()) { }
+
+    /** "Usuń mnie z domu". 409 `owner_cannot_leave` / `last_person`. */
+    suspend fun leaveHousehold(): ApiResult<Unit> = execute(request(url("/v1/me/person")).delete()) { }
+
+    // --- the household ---
 
     suspend fun renameHousehold(name: String): ApiResult<HouseholdView> =
-        call(request(url("/v1/household")).patch(json(encode(HouseholdRename.serializer(), HouseholdRename(name)))),
+        call(request(url("/v1/household")).patch(json(encode(NameChange.serializer(), NameChange(name)))),
             HouseholdView.serializer())
 
-    /** With all its users (owner). 409 `default_household`. */
+    /** Owner, confirmation used up. 409 `default_household` / `owner_missing`. */
     suspend fun deleteHousehold(): ApiResult<Unit> = execute(request(url("/v1/household")).delete()) { }
 
-    suspend fun members() = call(get(url("/v1/household/members")), ListSerializer(Member.serializer()))
+    suspend fun persons() = call(get(url("/v1/household/persons")), ListSerializer(Person.serializer()))
 
-    /** Answers with all the members. 409 `last_owner` when demoting the only owner. */
-    suspend fun setRole(userId: String, role: String) =
-        call(request(url("/v1/household/members/$userId")).patch(json(encode(RoleChange.serializer(), RoleChange(role)))),
-            ListSerializer(Member.serializer()))
+    /** Oneself freely, another person with the owner confirmation. */
+    suspend fun renamePerson(personId: String, name: String) =
+        call(request(url("/v1/household/persons/$personId")).patch(json(encode(NameChange.serializer(), NameChange(name)))),
+            ListSerializer(Person.serializer()))
 
-    suspend fun removeMember(userId: String): ApiResult<Unit> =
-        execute(request(url("/v1/household/members/$userId")).delete()) { }
+    /** Another person (owner confirmation). 409 `owner_cannot_leave`. */
+    suspend fun removePerson(personId: String): ApiResult<Unit> =
+        execute(request(url("/v1/household/persons/$personId")).delete()) { }
 
-    /**
-     * A single-use login code for a user of the household (owner), 48 h; replaces that user's earlier code. With
-     * [deviceId] (a working device of that user) the code logs in as that device; older backends ignore it.
-     */
-    suspend fun createLoginCode(userId: String, deviceId: String? = null): ApiResult<LoginCode> =
-        call(request(url("/v1/household/members/$userId/login-code"))
-            .post(deviceId?.let { json(encode(LoginCodeRequest.serializer(), LoginCodeRequest(it))) } ?: EMPTY),
-            LoginCode.serializer())
+    /** One's own freely, another person's with the owner confirmation. */
+    suspend fun renameDevice(deviceId: String, name: String) =
+        call(request(url("/v1/household/devices/$deviceId")).patch(json(encode(NameChange.serializer(), NameChange(name)))),
+            ListSerializer(Person.serializer()))
 
-    /** Owners any device of the household, members only their own; 204 also when already revoked. */
+    /** One's own freely, another person's with the owner confirmation; 204 also when already revoked. */
     suspend fun revokeDevice(deviceId: String): ApiResult<Unit> =
         execute(request(url("/v1/household/devices/$deviceId")).delete()) { }
 
-    /** A single-use code for 48 h; [Invitation.code] is only in this answer. */
-    suspend fun createInvitation(): ApiResult<Invitation> =
-        call(request(url("/v1/household/invitations")).post(EMPTY), Invitation.serializer())
+    /** A pairing code of the caller's person (48 h; voids its previous one). */
+    suspend fun createPairingCode(): ApiResult<PairingCode> =
+        call(request(url("/v1/household/pairing-codes")).post(EMPTY), PairingCode.serializer())
 
-    suspend fun invitations() = call(get(url("/v1/household/invitations")), ListSerializer(Invitation.serializer()))
+    /** A ticket of one of the owner's logins. 403 `invalid_ticket` / `owner_identity_required`. */
+    suspend fun confirmOwner(ticket: String): ApiResult<OwnerConfirmation> =
+        call(request(url("/v1/household/owner-confirmation")).post(json(encode(TicketRequest.serializer(), TicketRequest(ticket)))),
+            OwnerConfirmation.serializer())
 
-    suspend fun revokeInvitation(invitationId: String): ApiResult<Unit> =
-        execute(request(url("/v1/household/invitations/$invitationId")).delete()) { }
+    /** [LoginRoles.PRIMARY] replaces the primary login, [LoginRoles.BACKUP] (an address) adds or replaces the backup. */
+    suspend fun addLogin(ticket: String, role: String) =
+        call(request(url("/v1/household/logins")).post(json(encode(NewLogin.serializer(), NewLogin(ticket, role)))),
+            ListSerializer(OwnerLogin.serializer()))
+
+    /** The backup address becomes the primary login. */
+    suspend fun promoteLogin(loginId: String) =
+        call(request(url("/v1/household/logins/$loginId/promote")).post(EMPTY), ListSerializer(OwnerLogin.serializer()))
+
+    /** Removes the backup address. */
+    suspend fun removeLogin(loginId: String): ApiResult<Unit> =
+        execute(request(url("/v1/household/logins/$loginId")).delete()) { }
+
+    /** Step one of a handover (owner, confirmation used up). */
+    suspend fun proposeTransfer(personId: String): ApiResult<HouseholdView> =
+        call(request(url("/v1/household/owner-transfer")).post(json(encode(TransferRequest.serializer(), TransferRequest(personId)))),
+            HouseholdView.serializer())
+
+    suspend fun cancelTransfer(): ApiResult<Unit> = execute(request(url("/v1/household/owner-transfer")).delete()) { }
+
+    /** Step two, on the proposed person's device, with its own login. */
+    suspend fun acceptTransfer(ticket: String): ApiResult<Me> =
+        call(request(url("/v1/household/owner-transfer/accept")).post(json(encode(TicketRequest.serializer(), TicketRequest(ticket)))),
+            Me.serializer())
+
+    /** "Zostań właścicielem domu" in a migrated household. 403 `owner_claim_not_allowed`, 409 `owner_exists`. */
+    suspend fun claimOwner(ticket: String): ApiResult<Me> =
+        call(request(url("/v1/household/claim-owner")).post(json(encode(TicketRequest.serializer(), TicketRequest(ticket)))),
+            Me.serializer())
 
     // --- captures ---
 
@@ -364,7 +432,7 @@ class BackendClient(
                     in 500..599 -> serverFailure(r.code, r.body?.string().orEmpty())
                     else -> failure(r.code, r.body?.string().orEmpty())
                 }
-            }.also { if (it is ApiResult.Unauthorized) onUnauthorized() }
+            }.also { if (it is ApiResult.Unauthorized) onUnauthorized(it.reason) }
         } catch (e: IOException) {
             ApiResult.Retry("${e.javaClass.simpleName}: ${e.message}")
         } catch (e: SerializationException) {
@@ -376,30 +444,33 @@ class BackendClient(
 
     /**
      * `{"error": "<code>", "details": [...]}`, or the 409 lock shape `{"error": "locked", "lockedBy", "expiresAt"}`.
-     * 401 / 403 with an endpoint-specific code (`invalid_credentials`, `registration_disabled`, …) and 429 with a
-     * code (login limits) are answers for the user, not a dead token or a reason to retry.
+     * 401 / 403 with an endpoint-specific code (`invalid_code`, `owner_confirmation_required`, …) and 429 with a
+     * code (login limits) are answers for the user, not a dead token or a reason to retry. 401 `device_revoked` is a
+     * dead token with its reason.
      */
     private fun failure(code: Int, body: String): ApiResult<Nothing> {
         val o = runCatching { ApiJson.parseToJsonElement(body).jsonObject }.getOrNull()
         fun str(key: String) = (o?.get(key) as? JsonPrimitive)?.contentOrNull
         val error = str("error")
         if ((code == 401 || code == 403) && (error == null || error == ApiErrors.UNAUTHORIZED)) return ApiResult.Unauthorized(code)
+        if (code == 401 && error == ApiErrors.DEVICE_REVOKED) return ApiResult.Unauthorized(code, str("reason") ?: RevokeReasons.DEVICE)
         if (code == 429 && error == null) return ApiResult.Retry("HTTP 429")
         if (code == 409 && error == "locked") return ApiResult.Locked(str("lockedBy"), str("expiresAt"))
         val details = (o?.get("details") as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }.orEmpty()
-        return ApiResult.Failed(code, error, details)
+        return ApiResult.Failed(code, error, details).also { it.body = o }
     }
 
-    /** 5xx is retryable, except 503 `llm_unavailable`: no API key on the server, retrying does not help. */
+    /** 5xx is retryable, except the 503s that a retry does not help (no API key, a login switched off). */
     private fun serverFailure(code: Int, body: String): ApiResult<Nothing> {
         val f = failure(code, body)
-        return if (f is ApiResult.Failed && f.error == ApiErrors.LLM_UNAVAILABLE) f else ApiResult.Retry("HTTP $code")
+        return if (f is ApiResult.Failed && f.error in FINAL_503) f else ApiResult.Retry("HTTP $code")
     }
 
     private companion object {
         val JSON = "application/json; charset=utf-8".toMediaType()
         val JPEG = "image/jpeg".toMediaType()
         val EMPTY: RequestBody = ByteArray(0).toRequestBody(null)
+        val FINAL_503 = setOf(ApiErrors.LLM_UNAVAILABLE, ApiErrors.GOOGLE_DISABLED, ApiErrors.EMAIL_LOGIN_DISABLED)
         fun json(s: String) = s.toRequestBody(JSON)
     }
 }

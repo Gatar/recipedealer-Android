@@ -27,7 +27,7 @@ class CaptureUploadRunner(private val store: CaptureStore) {
                     destination = result.destination, needsAuth = false)
                 is SendResult.Invalid -> s.copy(status = CaptureStatus.FAILED, attempts = attempts, error = invalidText(result))
                 is SendResult.Unauthorized -> s.copy(status = CaptureStatus.FAILED, attempts = attempts, needsAuth = true,
-                    error = "Brak autoryzacji (${result.code}) – sprawdź token w ustawieniach")
+                    error = "Brak autoryzacji (${result.code}) – urządzenie nie jest zalogowane")
                 SendResult.TooLarge -> s.copy(status = CaptureStatus.FAILED, attempts = attempts,
                     error = "Za duże dla serwera (413)")
                 is SendResult.Retry -> s.copy(status = CaptureStatus.QUEUED, attempts = attempts,

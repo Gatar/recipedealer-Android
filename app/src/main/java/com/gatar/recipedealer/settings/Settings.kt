@@ -33,19 +33,23 @@ data class AppSettings(
     val baseUrl: String = "",
     /** Production or stage ([AppEnvironment]); fixed for the process, switching restarts the app. */
     val environment: AppEnvironment = AppEnvironment.PROD,
-    /** Device token from login / registration (or an admin enrollment); blank → no Authorization header. Not shown. */
+    /** Device token of a Session (or an admin enrollment); blank → no Authorization header. Not shown. */
     val token: String = "",
-    /** The logged-in user as the server spells it; blank for a token from an admin enrollment. */
-    val userName: String = "",
-    /** Device name sent with the login; the same name again keeps the server's device (and replaces its token). */
+    /** This device's person as the server spells it (from `GET /v1/me`); blank until it was loaded once. */
+    val personName: String = "",
+    /** This device's name on the server. */
     val deviceName: String = "",
+    /** The household's name, for "Nie należysz już do domu „…”" once the token is dead. */
+    val householdName: String = "",
     /**
      * The household whose recipes the local cache holds; blank on installs from before households (all of them in the
      * default household). A login into another household empties the cache.
      */
     val householdId: String = "",
-    /** The server rejected [token] (401): the login screen opens until a new login. */
+    /** The server rejected [token] (401): the welcome screen opens until a new login. */
     val authRejected: Boolean = false,
+    /** With [authRejected]: the reason of a 401 `device_revoked` ([com.gatar.recipedealer.api.RevokeReasons]); blank otherwise. */
+    val revokedReason: String = "",
     /** Share → toast + notification (default); off → the capture screen opens in the app. */
     val backgroundMode: Boolean = true,
     /** Recipe detail layout last chosen with the icon on the detail; null = [DetailLayout.default] for the screen width. */
@@ -108,7 +112,9 @@ class SettingsRepository(context: Context, private val environment: AppEnvironme
         val s = change(current)
         session.edit()
             .putString(TOKEN, s.token.trim())
-            .putString(USER_NAME, s.userName)
+            .putString(USER_NAME, s.personName)
+            .putString(HOUSEHOLD_NAME, s.householdName)
+            .putString(REVOKED_REASON, s.revokedReason)
             .putString(DEVICE_NAME, s.deviceName.trim())
             .putString(HOUSEHOLD_ID, s.householdId)
             .putBoolean(AUTH_REJECTED, s.authRejected)
@@ -132,7 +138,9 @@ class SettingsRepository(context: Context, private val environment: AppEnvironme
         baseUrl = environment.url,
         environment = environment,
         token = session.getString(TOKEN, "").orEmpty(),
-        userName = session.getString(USER_NAME, "").orEmpty(),
+        personName = session.getString(USER_NAME, "").orEmpty(),
+        householdName = session.getString(HOUSEHOLD_NAME, "").orEmpty(),
+        revokedReason = session.getString(REVOKED_REASON, "").orEmpty(),
         deviceName = session.getString(DEVICE_NAME, "").orEmpty(),
         householdId = session.getString(HOUSEHOLD_ID, "").orEmpty(),
         authRejected = session.getBoolean(AUTH_REJECTED, false),
@@ -152,7 +160,10 @@ class SettingsRepository(context: Context, private val environment: AppEnvironme
 
     private companion object {
         const val TOKEN = "token"
+        /** The person's name (the user's name before the accounts rebuild). */
         const val USER_NAME = "userName"
+        const val HOUSEHOLD_NAME = "householdName"
+        const val REVOKED_REASON = "revokedReason"
         const val DEVICE_NAME = "deviceName"
         const val HOUSEHOLD_ID = "householdId"
         const val AUTH_REJECTED = "authRejected"

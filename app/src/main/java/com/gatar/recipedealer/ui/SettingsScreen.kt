@@ -60,19 +60,19 @@ import com.gatar.recipedealer.upload.HttpCaptureSender
 import kotlinx.coroutines.launch
 
 /**
- * Three tabs (user, 2026-11-26): "Ogólne" (connection test, color theme, switches, tag manager), "Moje konto" (names,
- * e-mail, password, logout, deleting the account) and "Mój dom" (household, members and devices, invitations, login
- * codes). Logged out, the account and household tabs only offer the login. The token itself is not shown.
+ * Three tabs (user, 2026-11-26): "Ogólne" (connection test, color theme, switches, tag manager), "Moje konto" (the
+ * person's and this device's names, disconnecting the device, leaving the household) and "Mój dom" (household, owner,
+ * persons and devices, adding a device). Logged out, the account and household tabs only offer the welcome screen.
+ * The token itself is not shown.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(onBack: () -> Unit, onTags: () -> Unit, onLogin: () -> Unit, onPassword: () -> Unit) {
+fun SettingsScreen(onBack: () -> Unit, onTags: () -> Unit, onLogin: () -> Unit) {
     val context = LocalContext.current
     val container = context.container
     val repo = container.settings
     val account by repo.settings.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableIntStateOf(0) }
-    var confirmLogout by remember { mutableStateOf(false) }
     val state = rememberAccountState()
     // once per login (also after logging in from a tab), when a tab needs it; "Mój dom" every time it opens, so the
     // plan counters are current
@@ -83,21 +83,6 @@ fun SettingsScreen(onBack: () -> Unit, onTags: () -> Unit, onLogin: () -> Unit, 
         } else if (tab != 0 && (state.me == null || tab == HOUSEHOLD_TAB) && !state.busy) state.reload()
     }
 
-    if (confirmLogout) {
-        AlertDialog(
-            onDismissRequest = { confirmLogout = false },
-            text = {
-                Text(stringResource(R.string.logout_confirm) +
-                    if (repo.current.userName.isBlank()) "\n\n" + stringResource(R.string.logout_confirm_enrolled) else "")
-            },
-            confirmButton = {
-                TextButton(onClick = { confirmLogout = false; container.signOut() }) {
-                    Text(stringResource(R.string.settings_logout))
-                }
-            },
-            dismissButton = { TextButton(onClick = { confirmLogout = false }) { Text(stringResource(R.string.cancel)) } },
-        )
-    }
     AccountDialogs(state)
 
     Scaffold(
@@ -124,7 +109,7 @@ fun SettingsScreen(onBack: () -> Unit, onTags: () -> Unit, onLogin: () -> Unit, 
                 when {
                     tab == 0 -> GeneralTab(onBack, onTags)
                     account.needsLogin -> LoggedOut(account.authRejected, onLogin)
-                    tab == 1 -> AccountTab(state, onPassword, onLogout = { confirmLogout = true })
+                    tab == 1 -> AccountTab(state)
                     else -> HouseholdTab(state)
                 }
             }

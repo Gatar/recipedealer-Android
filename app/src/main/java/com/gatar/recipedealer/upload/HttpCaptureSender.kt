@@ -1,6 +1,7 @@
 package com.gatar.recipedealer.upload
 
 import com.gatar.recipedealer.api.ApiErrors
+import com.gatar.recipedealer.api.RevokeReasons
 import com.gatar.recipedealer.model.Capture
 import com.gatar.recipedealer.model.CaptureJson
 import kotlinx.coroutines.Dispatchers
@@ -57,7 +58,8 @@ class HttpCaptureSender(
         return when (r.code) {
             200, 201 -> SendResult.Accepted(created = r.code == 201, destination = base)
             400 -> SendResult.Invalid(details(text).ifEmpty { listOf("HTTP 400") }, error(text))
-            401, 403 -> SendResult.Unauthorized(r.code)
+            401, 403 -> SendResult.Unauthorized(r.code,
+                (if (error(text) == ApiErrors.DEVICE_REVOKED) reason(text) ?: RevokeReasons.DEVICE else null))
             413 -> SendResult.TooLarge
             // too_many_captures: the household's captures within 24 hours (backend 2026-12-08); the backoff waits it out
             429 -> SendResult.Retry(if (error(text) == ApiErrors.TOO_MANY_CAPTURES) TOO_MANY_CAPTURES else "HTTP 429")
@@ -65,6 +67,10 @@ class HttpCaptureSender(
             else -> SendResult.Invalid(listOf("HTTP ${r.code}") + details(text))
         }
     }
+
+    private fun reason(body: String): String? = runCatching {
+        (CaptureJson.parseToJsonElement(body).jsonObject["reason"] as? JsonPrimitive)?.contentOrNull
+    }.getOrNull()
 
     private fun error(body: String): String? = runCatching {
         (CaptureJson.parseToJsonElement(body).jsonObject["error"] as? JsonPrimitive)?.contentOrNull

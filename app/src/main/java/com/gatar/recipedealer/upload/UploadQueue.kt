@@ -51,12 +51,16 @@ object UploadQueue {
             .forEach { enqueue(context, it.id) }
     }
 
-    /** 401 / 403: stop the queue until a new login; the app opens the login screen. Notifies once per rejection. */
-    fun pauseForAuth(context: Context) {
+    /**
+     * 401 / 403: stop the queue until a new login; the app opens the welcome screen. Notifies once per rejection.
+     * [revokedReason] (401 `device_revoked`): the device, its person or its household was removed; the welcome screen
+     * says which.
+     */
+    fun pauseForAuth(context: Context, revokedReason: String? = null) {
         WorkManager.getInstance(context).cancelAllWorkByTag(TAG)
         val settings = context.container.settings
         if (settings.current.authRejected) return
-        settings.update { it.copy(authRejected = true) }
+        settings.update { it.copy(authRejected = true, revokedReason = revokedReason.orEmpty()) }
         Notifications.authNeeded(context)
     }
 
@@ -97,7 +101,7 @@ class UploadWorker(context: Context, params: WorkerParameters) : CoroutineWorker
                 Result.failure()
             } else Result.retry()
             is SendResult.Unauthorized -> {
-                UploadQueue.pauseForAuth(applicationContext)
+                UploadQueue.pauseForAuth(applicationContext, r.reason)
                 Result.failure()
             }
             is SendResult.Invalid, SendResult.TooLarge -> Result.failure()
@@ -117,7 +121,7 @@ class StatusWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         val view = when (val r = c.inbox.load(id)) {
             is ApiResult.Ok -> r.value
             is ApiResult.Retry -> return if (runAttemptCount < 8) Result.retry() else Result.success()
-            is ApiResult.Unauthorized -> { UploadQueue.pauseForAuth(applicationContext); return Result.failure() }
+            is ApiResult.Unauthorized -> { UploadQueue.pauseForAuth(applicationContext, r.reason); return Result.failure() }
             else -> return Result.success()
         }
         val pending = view.status == CaptureStates.ACCEPTED || view.status == CaptureStates.PROCESSING

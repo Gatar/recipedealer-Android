@@ -1,6 +1,8 @@
 package com.gatar.recipedealer.ui
 
+import android.os.Build
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -8,30 +10,27 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
-import androidx.compose.material3.TooltipAnchorPosition
-import androidx.compose.material3.TooltipBox
-import androidx.compose.material3.TooltipDefaults
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,116 +41,84 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.gatar.recipedealer.R
+import com.gatar.recipedealer.api.ApiErrors
 import com.gatar.recipedealer.api.ApiResult
-import com.gatar.recipedealer.api.BackendClient
-import com.gatar.recipedealer.api.CodeLoginRequest
-import com.gatar.recipedealer.api.Emails
-import com.gatar.recipedealer.api.JoinRequest
-import com.gatar.recipedealer.api.LoginRequest
-import com.gatar.recipedealer.api.NewHouseholdRequest
-import com.gatar.recipedealer.api.PasswordChange
-import com.gatar.recipedealer.api.valueOrNull
+import com.gatar.recipedealer.api.CodePurposes
+import com.gatar.recipedealer.api.HouseholdPreview
+import com.gatar.recipedealer.api.PairRequest
+import com.gatar.recipedealer.api.PairingCodes
+import com.gatar.recipedealer.api.ReplaceCandidate
+import com.gatar.recipedealer.api.RevokeReasons
+import com.gatar.recipedealer.api.Session
+import com.gatar.recipedealer.api.SessionRequest
+import com.gatar.recipedealer.api.Ticket
+import com.gatar.recipedealer.api.replaceCandidate
 import com.gatar.recipedealer.container
-import com.gatar.recipedealer.inbox.Inbox
 import com.gatar.recipedealer.settings.AppEnvironment
-import com.gatar.recipedealer.settings.AppSettings
 import kotlinx.coroutines.launch
 
-/** What the login screen does: log in, create a household (its owner), join one with an invitation code. */
-private enum class LoginMode(val label: Int, val hint: Int) {
-    LOGIN(R.string.login, R.string.login_hint),
-    NEW_HOUSEHOLD(R.string.household_new, R.string.household_new_hint),
-    JOIN(R.string.household_join, R.string.household_join_hint),
+/** Where the welcome flow is (plan §2). */
+private sealed interface Step {
+    data object Start : Step
+    /** QR scanner or a typed pairing code. */
+    data object Join : Step
+    /** Google or an e-mail code. */
+    data object Login : Step
+    /** A login without a household: "Czy ktoś z domowników już używa aplikacji?" */
+    data class AskExisting(val ticket: Ticket) : Step
+    /** "Jak masz na imię?" → a new household with the caller as its owner. */
+    data class NewHousehold(val ticket: Ticket) : Step
+    /** "Kim jesteś?": a person of [household], after a login ([ticket]) or a pairing code ([code]). */
+    data class Who(val household: HouseholdPreview, val ticket: Ticket? = null, val code: String? = null) : Step
 }
 
 /**
- * Login with user name and password (`POST /v1/auth/login`) or — below "LUB" on the same tab — with a single-use
- * login code from an owner (`POST /v1/auth/login-code`: only the code; user, 2026-11-26), a new household
- * (`POST /v1/auth/households`) or joining one with an invitation code (`POST /v1/auth/join`). The server is the
- * chosen environment's ([AppSettings.baseUrl]); on stage the screen offers the way back to production. Success
- * stores the token and goes back. Back without logging in = offline use.
+ * The welcome screen (route `login`, opened while there is no working token): "Dołącz do domu" (pairing code, QR),
+ * "Zaloguj się lub załóż dom" (Google or e-mail code; a login without a household founds one after asking whether
+ * someone already uses the app), "Pomiń" (offline use of the cache). A dead token says why first: this device was
+ * disconnected, its person removed or its household deleted. Success stores the Session and goes back.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LoginScreen(onBack: () -> Unit, onDone: () -> Unit) {
     val context = LocalContext.current
     val container = context.container
-    val initial = remember { container.settings.current }
-    var mode by remember { mutableStateOf(LoginMode.LOGIN) }
-    var householdName by remember { mutableStateOf("") }
-    var code by remember { mutableStateOf("") }
-    var loginCode by remember { mutableStateOf("") }
-    var email by remember { mutableStateOf("") }
-    var user by remember { mutableStateOf(initial.userName) }
-    var password by remember { mutableStateOf("") }
-    var device by remember { mutableStateOf(initial.deviceName.ifBlank { container.defaultDeviceName() }) }
-    var busy by remember { mutableStateOf(false) }
+    var step by remember { mutableStateOf<Step>(Step.Start) }
     var error by remember { mutableStateOf<String?>(null) }
-    var codeError by remember { mutableStateOf<String?>(null) }
-    val scope = rememberCoroutineScope()
-    val emailWrong = email.isNotBlank() && !Emails.valid(email)
-    val ready = device.isNotBlank() && !emailWrong && user.isNotBlank() && password.isNotEmpty() && when (mode) {
-        LoginMode.LOGIN -> true
-        LoginMode.NEW_HOUSEHOLD -> householdName.isNotBlank() && email.isNotBlank()
-        LoginMode.JOIN -> code.isNotBlank()
+    fun go(to: Step) { error = null; step = to }
+    fun back() = when (step) {
+        Step.Start -> onBack()
+        is Step.NewHousehold -> go(Step.Login)
+        else -> go(Step.Start)
+    }
+    BackHandler(enabled = step != Step.Start) { back() }
+
+    fun done(session: Session, newHousehold: Boolean) {
+        container.signIn(session)
+        Toast.makeText(context,
+            if (newHousehold) context.getString(R.string.welcome_household_created)
+            else context.getString(R.string.welcome_signed_in, session.me.personName, session.me.household.name),
+            Toast.LENGTH_LONG).show()
+        onDone()
     }
 
-    fun submit() {
-        busy = true
-        error = null
-        codeError = null
-        scope.launch {
-            val client = BackendClient(container.settings.current.baseUrl, token = null)
-            val r = when (mode) {
-                LoginMode.LOGIN -> client.login(LoginRequest(user.trim(), password, device.trim()))
-                LoginMode.NEW_HOUSEHOLD -> client.createHousehold(
-                    NewHouseholdRequest(householdName.trim(), user.trim(), password, device.trim(), email.trim()))
-                LoginMode.JOIN -> client.join(
-                    JoinRequest(code.trim(), user.trim(), password, device.trim(), email.trim().ifEmpty { null }))
-            }
-            busy = false
-            if (r is ApiResult.Ok) {
-                container.signIn(device.trim(), r.value)
-                Toast.makeText(context, context.getString(R.string.login_ok, r.value.userName), Toast.LENGTH_SHORT).show()
-                onDone()
-            } else error = if (mode != LoginMode.LOGIN && isMissingRoute(r)) context.getString(R.string.household_unsupported)
-                else apiErrorText(context, r)
-        }
-    }
-
-    /** Only the code: the device name is this device's stored or default one, the server keeps it unique. */
-    fun submitCode() {
-        busy = true
-        error = null
-        codeError = null
-        scope.launch {
-            val name = device.trim().ifEmpty { container.defaultDeviceName() }
-            val r = BackendClient(container.settings.current.baseUrl, token = null).loginWithCode(CodeLoginRequest(loginCode.trim(), name))
-            if (r is ApiResult.Ok) {
-                // the server may have numbered the name ("Pixel 9 (2)"): store the one it uses
-                val actual = BackendClient(container.settings.current.baseUrl, r.value.token).me().valueOrNull()?.deviceName ?: name
-                container.signIn(actual, r.value)
-                busy = false
-                Toast.makeText(context, context.getString(R.string.login_ok, r.value.userName), Toast.LENGTH_SHORT).show()
-                onDone()
-            } else {
-                busy = false
-                codeError = if (isMissingRoute(r)) context.getString(R.string.login_code_unsupported) else apiErrorText(context, r)
-            }
-        }
+    fun onTicket(t: Ticket) = when {
+        t.household != null -> go(Step.Who(t.household, ticket = t))
+        t.addressTaken -> error = context.getString(R.string.auth_address_taken)
+        else -> go(Step.AskExisting(t))
     }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.login_title)) },
+                title = { Text(stringResource(R.string.welcome_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Default.ArrowBack, stringResource(R.string.back)) }
+                    IconButton(onClick = ::back) { Icon(Icons.AutoMirrored.Default.ArrowBack, stringResource(R.string.back)) }
                 },
             )
         },
@@ -160,207 +127,300 @@ fun LoginScreen(onBack: () -> Unit, onDone: () -> Unit) {
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            // stage has its own accounts: the way back must not depend on a stage login
-            if (container.environment == AppEnvironment.STAGE) {
-                Text(stringResource(R.string.env_login_stage), style = MaterialTheme.typography.bodyMedium)
-                OutlinedButton(onClick = { container.environments.switchTo(AppEnvironment.PROD) }, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.env_back_to_prod))
+            when (val s = step) {
+                Step.Start -> StartStep(onJoin = { go(Step.Join) }, onLogin = { go(Step.Login) }, onSkip = onBack)
+                Step.Join -> JoinStep(onPreview = { household, code -> go(Step.Who(household, code = code)) })
+                Step.Login -> {
+                    Text(stringResource(R.string.welcome_login_desc), style = MaterialTheme.typography.bodyMedium)
+                    GoogleButton(::onTicket, foreignHint = true, onError = { error = it })
+                    OrDivider()
+                    EmailCodeLogin(CodePurposes.LOGIN, ::onTicket)
                 }
-                HorizontalDivider()
-            }
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                LoginMode.entries.forEachIndexed { i, m ->
-                    SegmentedButton(
-                        selected = mode == m,
-                        onClick = { mode = m; error = null; codeError = null },
-                        shape = SegmentedButtonDefaults.itemShape(i, LoginMode.entries.size),
-                    ) { Text(stringResource(m.label), maxLines = 1, softWrap = false) }
-                }
-            }
-            Text(stringResource(mode.hint), style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (mode == LoginMode.LOGIN) {
-                Text(stringResource(R.string.login_with_password), style = MaterialTheme.typography.titleMedium)
-            }
-            if (mode == LoginMode.NEW_HOUSEHOLD) {
-                OutlinedTextField(
-                    value = householdName, onValueChange = { householdName = it },
-                    label = { Text(stringResource(R.string.household_name)) },
-                    placeholder = { Text(stringResource(R.string.household_name_example)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                    modifier = Modifier.fillMaxWidth(),
+                is Step.AskExisting -> AskExistingStep(
+                    onJoin = { go(Step.Join) },
+                    onNew = { go(Step.NewHousehold(s.ticket)) },
                 )
+                is Step.NewHousehold -> NewHouseholdStep(s.ticket,
+                    onDone = { done(it, newHousehold = true) },
+                    onExpired = { go(Step.Login); error = context.getString(R.string.auth_ticket_expired) })
+                is Step.Who -> WhoStep(s,
+                    onDone = { done(it, newHousehold = false) },
+                    onExpired = {
+                        go(if (s.ticket != null) Step.Login else Step.Join)
+                        error = context.getString(if (s.ticket != null) R.string.auth_ticket_expired else R.string.auth_invalid_pairing_code)
+                    })
             }
-            if (mode == LoginMode.JOIN) {
-                CodeField(code, { code = it }, stringResource(R.string.household_code))
-            }
-            OutlinedTextField(
-                value = user, onValueChange = { user = it },
-                label = { Text(stringResource(R.string.login_user)) },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            PasswordField(password, { password = it }, stringResource(R.string.login_password))
-            if (mode == LoginMode.NEW_HOUSEHOLD || mode == LoginMode.JOIN) {
-                EmailField(email, { email = it }, required = mode == LoginMode.NEW_HOUSEHOLD)
-            }
-            OutlinedTextField(
-                value = device, onValueChange = { device = it },
-                label = { Text(stringResource(R.string.login_device)) },
-                supportingText = { Text(stringResource(R.string.login_device_hint)) },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-            )
             error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
-            Button(onClick = ::submit, enabled = ready && !busy, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(if (busy) R.string.login_working else when (mode) {
-                    LoginMode.LOGIN -> R.string.login
-                    LoginMode.NEW_HOUSEHOLD -> R.string.household_create
-                    LoginMode.JOIN -> R.string.household_join_action
-                }))
-            }
-            if (mode == LoginMode.LOGIN) {
-                OrSeparator()
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.login_with_code), style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier.weight(1f))
-                    InfoTooltip(stringResource(R.string.login_code_tooltip))
-                }
-                CodeField(loginCode, { loginCode = it }, stringResource(R.string.login_code))
-                codeError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
-                Button(onClick = ::submitCode, enabled = loginCode.isNotBlank() && !busy, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(if (busy) R.string.login_working else R.string.login_code_action))
-                }
-            }
-            Text(stringResource(R.string.login_offline_hint), style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
 
-/** An invitation or login code: the server ignores case, spaces and dashes; rewriting the text here fights the keyboard. */
 @Composable
-private fun CodeField(value: String, onChange: (String) -> Unit, label: String) {
+private fun StartStep(onJoin: () -> Unit, onLogin: () -> Unit, onSkip: () -> Unit) {
+    val container = LocalContext.current.container
+    val settings = container.settings.current
+    val name = settings.householdName.ifBlank { "?" }
+    val notice = when {
+        !settings.authRejected -> null
+        settings.revokedReason == RevokeReasons.PERSON -> stringResource(R.string.welcome_person_removed, name)
+        settings.revokedReason == RevokeReasons.HOUSEHOLD -> stringResource(R.string.welcome_household_deleted, name)
+        settings.revokedReason.isNotBlank() -> stringResource(R.string.welcome_device_revoked, name)
+        else -> stringResource(R.string.settings_rejected)
+    }
+    notice?.let {
+        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
+            Text(it + "\n" + stringResource(R.string.welcome_start_again), color = MaterialTheme.colorScheme.onErrorContainer,
+                style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(12.dp))
+        }
+    }
+    // stage has its own accounts: the way back must not depend on a stage login
+    if (container.environment == AppEnvironment.STAGE) {
+        Text(stringResource(R.string.env_login_stage), style = MaterialTheme.typography.bodyMedium)
+        OutlinedButton(onClick = { container.environments.switchTo(AppEnvironment.PROD) }, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.env_back_to_prod))
+        }
+        HorizontalDivider()
+    }
+    Text(stringResource(R.string.welcome_desc), style = MaterialTheme.typography.bodyLarge)
+    Button(onClick = onJoin, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.welcome_join)) }
+    Text(stringResource(R.string.welcome_join_desc), style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant)
+    OutlinedButton(onClick = onLogin, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.welcome_login)) }
+    Text(stringResource(R.string.welcome_login_hint), style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant)
+    TextButton(onClick = onSkip, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.welcome_skip)) }
+    Text(stringResource(R.string.login_offline_hint), style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+/** The QR scanner or the code typed by hand → `POST /v1/auth/pair/preview` (does not use the code up). */
+@Composable
+private fun JoinStep(onPreview: (HouseholdPreview, String) -> Unit) {
+    val context = LocalContext.current
+    val container = context.container
+    val scope = rememberCoroutineScope()
+    var code by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+
+    fun preview(value: String) {
+        busy = true
+        error = null
+        scope.launch {
+            val r = container.anonymousBackend().previewPairing(value.trim())
+            busy = false
+            if (r is ApiResult.Ok) onPreview(r.value.household, r.value.code) else error = apiErrorText(context, r)
+        }
+    }
+
+    Text(stringResource(R.string.welcome_join_how), style = MaterialTheme.typography.bodyMedium)
+    Button(
+        enabled = !busy,
+        onClick = { scanPairingCode(context, onCode = { code = PairingCodes.display(it); preview(it) }, onError = { error = it }) },
+        modifier = Modifier.fillMaxWidth(),
+    ) { Text(stringResource(R.string.pair_scan)) }
+    OrDivider()
     OutlinedTextField(
-        value = value, onValueChange = onChange,
-        label = { Text(label) },
-        placeholder = { Text("ABCD-EFGH") },
+        value = code, onValueChange = { code = it },
+        label = { Text(stringResource(R.string.pair_code)) },
+        placeholder = { Text("ABCDE-FGHJK") },
         singleLine = true,
+        enabled = !busy,
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters,
             keyboardType = KeyboardType.Ascii, autoCorrectEnabled = false),
         modifier = Modifier.fillMaxWidth(),
     )
-}
-
-/** ——— LUB ——— */
-@Composable
-private fun OrSeparator() {
-    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        HorizontalDivider(Modifier.weight(1f))
-        Text(stringResource(R.string.login_or), style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 12.dp))
-        HorizontalDivider(Modifier.weight(1f))
+    Button(onClick = { preview(code) }, enabled = !busy && code.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(if (busy) R.string.login_working else R.string.next))
     }
+    error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
 }
 
-/** An info icon; tapping it (or a long press) shows [text] in a tooltip. */
-@OptIn(ExperimentalMaterial3Api::class)
+/** The most common mistake: a person logs in with its own account and gets an empty household next to the family's. */
 @Composable
-private fun InfoTooltip(text: String) {
-    val state = rememberTooltipState(isPersistent = true)
-    val scope = rememberCoroutineScope()
-    TooltipBox(
-        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
-        tooltip = { PlainTooltip { Text(text) } },
-        state = state,
-    ) {
-        IconButton(onClick = { scope.launch { state.show() } }) {
-            Icon(Icons.Outlined.Info, contentDescription = text)
-        }
-    }
+private fun AskExistingStep(onJoin: () -> Unit, onNew: () -> Unit) {
+    Text(stringResource(R.string.welcome_ask_existing), style = MaterialTheme.typography.titleMedium)
+    Text(stringResource(R.string.welcome_ask_existing_desc), style = MaterialTheme.typography.bodyMedium)
+    Button(onClick = onJoin, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.welcome_ask_existing_yes)) }
+    OutlinedButton(onClick = onNew, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.welcome_ask_existing_no)) }
 }
 
-/** `PUT /v1/me/password`: sets the first password (device enrolled by the admin) or changes it. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PasswordScreen(onBack: () -> Unit) {
+private fun NewHouseholdStep(ticket: Ticket, onDone: (Session) -> Unit, onExpired: () -> Unit) {
     val context = LocalContext.current
     val container = context.container
-    val firstPassword = remember { container.settings.current.userName.isBlank() }
-    var current by remember { mutableStateOf("") }
-    var new by remember { mutableStateOf("") }
-    var repeat by remember { mutableStateOf("") }
+    val scope = rememberCoroutineScope()
+    var name by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
-    val scope = rememberCoroutineScope()
-    val mismatch = repeat.isNotEmpty() && repeat != new
+    Text(stringResource(R.string.welcome_your_name), style = MaterialTheme.typography.titleMedium)
+    Text(stringResource(R.string.welcome_new_household_desc), style = MaterialTheme.typography.bodyMedium)
+    NameField(name, { name = it }, enabled = !busy)
+    Button(
+        enabled = !busy && name.isNotBlank(),
+        onClick = {
+            busy = true
+            error = null
+            scope.launch {
+                val r = container.anonymousBackend().createSession(SessionRequest(ticket.ticket, deviceName(container),
+                    deviceModel(), personName = name.trim()))
+                busy = false
+                when {
+                    r is ApiResult.Ok -> onDone(r.value)
+                    r is ApiResult.Failed && r.error == ApiErrors.INVALID_TICKET -> onExpired()
+                    else -> error = apiErrorText(context, r)
+                }
+            }
+        },
+        modifier = Modifier.fillMaxWidth(),
+    ) { Text(stringResource(if (busy) R.string.login_working else R.string.welcome_create_household)) }
+    error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
+}
 
-    fun submit() {
-        val client = container.backend() ?: run { error = apiErrorText(context, Inbox.NO_BACKEND); return }
+/**
+ * "Kim jesteś?": the household's persons and "Nowa osoba". After a pairing code the owner is greyed out (a code is
+ * not enough to act as the owner); after a login the owner is preselected. A new name that is already in the
+ * household asks "To Ty?" first. In a full household the least recently used device is replaced, after asking.
+ */
+@Composable
+private fun WhoStep(step: Step.Who, onDone: (Session) -> Unit, onExpired: () -> Unit) {
+    val context = LocalContext.current
+    val container = context.container
+    val scope = rememberCoroutineScope()
+    val household = step.household
+    val ownerLocked = step.code != null
+    var selected by remember { mutableStateOf(if (ownerLocked) null else household.ownerPersonId) }
+    var newName by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var duplicate by remember { mutableStateOf<String?>(null) }
+    var replace by remember { mutableStateOf<ReplaceCandidate?>(null) }
+    val full = household.devices.limit?.let { household.devices.count >= it } == true
+
+    fun submit(replaceDeviceId: String? = null, asNew: Boolean = false) {
+        val personId = selected
+        val personName = if (personId == null) newName.trim() else null
+        if (personId == null && !asNew) {
+            household.persons.firstOrNull { it.name.trim().equals(personName, ignoreCase = true) }?.let {
+                duplicate = it.personId
+                return
+            }
+        }
+        if (replaceDeviceId == null && full && household.devices.replaceCandidate != null) {
+            replace = household.devices.replaceCandidate
+            return
+        }
         busy = true
         error = null
         scope.launch {
-            val r = client.setPassword(PasswordChange(new, current.ifEmpty { null }))
+            val client = container.anonymousBackend()
+            val r = if (step.ticket != null) client.createSession(SessionRequest(step.ticket.ticket, deviceName(container),
+                deviceModel(), personId = personId, personName = personName, replaceDeviceId = replaceDeviceId))
+            else client.pair(PairRequest(step.code!!, deviceName(container), deviceModel(), personId = personId,
+                personName = personName, replaceDeviceId = replaceDeviceId))
             busy = false
-            if (r is ApiResult.Ok) {
-                Toast.makeText(context, R.string.password_saved, Toast.LENGTH_SHORT).show()
-                onBack()
-            } else error = apiErrorText(context, r)
-        }
-    }
-
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(if (firstPassword) R.string.password_set else R.string.password_change)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Default.ArrowBack, stringResource(R.string.back)) }
-                },
-            )
-        },
-    ) { padding ->
-        Column(
-            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            PasswordField(current, { current = it }, stringResource(R.string.password_current))
-            PasswordField(new, { new = it }, stringResource(R.string.password_new))
-            PasswordField(repeat, { repeat = it }, stringResource(R.string.password_repeat),
-                error = if (mismatch) stringResource(R.string.password_mismatch) else null)
-            error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
-            Button(onClick = ::submit, enabled = new.isNotEmpty() && repeat == new && !busy, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(if (busy) R.string.login_working else R.string.save))
+            when {
+                r is ApiResult.Ok -> onDone(r.value)
+                r.replaceCandidate() != null -> replace = r.replaceCandidate()
+                r is ApiResult.Failed && (r.error == ApiErrors.INVALID_TICKET || r.error == ApiErrors.INVALID_PAIRING_CODE) -> onExpired()
+                else -> error = apiErrorText(context, r)
             }
         }
     }
+
+    Text(stringResource(R.string.who_title), style = MaterialTheme.typography.titleMedium)
+    Text(stringResource(R.string.who_household, household.name), style = MaterialTheme.typography.bodyMedium)
+    household.persons.forEach { p ->
+        val isOwner = p.personId == household.ownerPersonId
+        val enabled = !(ownerLocked && isOwner) && !busy
+        Row(
+            Modifier.fillMaxWidth().selectable(selected = selected == p.personId, enabled = enabled, role = Role.RadioButton,
+                onClick = { selected = p.personId }).padding(vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            RadioButton(selected = selected == p.personId, onClick = null, enabled = enabled)
+            Column(Modifier.padding(start = 8.dp)) {
+                Text(p.name, style = MaterialTheme.typography.bodyLarge,
+                    color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant)
+                if (isOwner) {
+                    Text(stringResource(if (ownerLocked) R.string.who_owner_locked else R.string.who_owner),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+    }
+    Row(
+        Modifier.fillMaxWidth().selectable(selected = selected == null, enabled = !busy, role = Role.RadioButton,
+            onClick = { selected = null }).padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RadioButton(selected = selected == null, onClick = null, enabled = !busy)
+        Text(stringResource(R.string.who_new_person), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 8.dp))
+    }
+    if (selected == null) NameField(newName, { newName = it }, enabled = !busy)
+    if (full && household.devices.replaceCandidate != null) {
+        Text(replaceText(household.devices.limit, household.devices.replaceCandidate), style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    Button(
+        enabled = !busy && (selected != null || newName.isNotBlank()),
+        onClick = { submit() },
+        modifier = Modifier.fillMaxWidth(),
+    ) { Text(stringResource(if (busy) R.string.login_working else R.string.who_continue)) }
+    error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
+
+    duplicate?.let { personId ->
+        val lockedOwner = ownerLocked && personId == household.ownerPersonId
+        AlertDialog(
+            onDismissRequest = { duplicate = null },
+            text = {
+                val existing = household.persons.firstOrNull { it.personId == personId }?.name ?: newName.trim()
+                Text(stringResource(R.string.who_duplicate, existing) +
+                    if (lockedOwner) "\n\n" + stringResource(R.string.who_owner_locked) else "")
+            },
+            confirmButton = {
+                if (!lockedOwner) TextButton(onClick = { duplicate = null; selected = personId; submit() }) {
+                    Text(stringResource(R.string.who_duplicate_yes))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { duplicate = null; submit(asNew = true) }) { Text(stringResource(R.string.who_duplicate_no)) }
+            },
+        )
+    }
+    replace?.let { candidate ->
+        AlertDialog(
+            onDismissRequest = { replace = null },
+            text = { Text(replaceText(household.devices.limit, candidate) + "\n\n" + stringResource(R.string.who_replace_question)) },
+            confirmButton = {
+                TextButton(onClick = { replace = null; submit(replaceDeviceId = candidate.deviceId, asNew = true) }) {
+                    Text(stringResource(R.string.who_replace_yes))
+                }
+            },
+            dismissButton = { TextButton(onClick = { replace = null }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
 }
 
-/** An e-mail address; [required] for an owner, optional for a member. Shape checked with [Emails.valid]. */
+/** "Dom ma 10 urządzeń. Nowe urządzenie zastąpi „Pixel 7” (Ania), ostatnio używane 3 gru 2026." */
 @Composable
-fun EmailField(value: String, onChange: (String) -> Unit, required: Boolean, modifier: Modifier = Modifier.fillMaxWidth()) {
-    val wrong = value.isNotBlank() && !Emails.valid(value)
-    OutlinedTextField(
-        value = value, onValueChange = onChange,
-        label = { Text(stringResource(if (required) R.string.email_required_label else R.string.email_optional_label)) },
-        isError = wrong,
-        supportingText = { Text(stringResource(if (wrong) R.string.email_wrong else R.string.email_hint)) },
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, autoCorrectEnabled = false),
-        modifier = modifier,
-    )
-}
+private fun replaceText(limit: Int?, c: ReplaceCandidate): String = stringResource(R.string.who_replace,
+    limit ?: 0, c.deviceName ?: "?", c.personName ?: "?", c.lastUsedAt?.let(::formatDate) ?: "?")
 
 @Composable
-private fun PasswordField(value: String, onChange: (String) -> Unit, label: String, error: String? = null) {
+fun NameField(value: String, onChange: (String) -> Unit, enabled: Boolean = true, label: String = stringResource(R.string.who_name)) {
     OutlinedTextField(
-        value = value, onValueChange = onChange,
+        value = value, onValueChange = { if (it.length <= 50) onChange(it) },
         label = { Text(label) },
-        isError = error != null,
-        supportingText = error?.let { { Text(it) } },
         singleLine = true,
-        visualTransformation = PasswordVisualTransformation(),
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+        enabled = enabled,
+        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
         modifier = Modifier.fillMaxWidth(),
     )
 }
+
+/** This device's name: the stored one (a device that had a login), else the system's. */
+private fun deviceName(container: com.gatar.recipedealer.AppContainer) =
+    container.settings.current.deviceName.ifBlank { container.defaultDeviceName() }.take(100)
+
+private fun deviceModel(): String = Build.MODEL.take(100)

@@ -3,6 +3,8 @@ paths:
   - "app/src/main/java/com/gatar/recipedealer/settings/**"
   - "app/src/main/java/com/gatar/recipedealer/ui/AccountScreens.kt"
   - "app/src/main/java/com/gatar/recipedealer/ui/HouseholdScreen.kt"
+  - "app/src/main/java/com/gatar/recipedealer/ui/Identity.kt"
+  - "app/src/main/java/com/gatar/recipedealer/ui/Pairing.kt"
   - "app/src/main/java/com/gatar/recipedealer/ui/SettingsScreen.kt"
   - "app/src/main/java/com/gatar/recipedealer/ui/ApiTexts.kt"
   - "app/src/main/java/com/gatar/recipedealer/api/**"
@@ -12,14 +14,63 @@ paths:
 
 # Accounts, households, server URL
 
-## Accounts (backend 2026-10-27, `docs/api.md` Accounts)
-- `ui/AccountScreens.kt`: `LoginScreen` (login / new household / join, see "Households"; user, password, device name =
-  `Settings.Global.DEVICE_NAME` or the model, editable and stored so a re-login keeps the server's device) and
-  `PasswordScreen` (`PUT /v1/me/password`; current password optional for a device the admin enrolled).
-  `AppContainer.signIn` / `signOut` (forgets the token locally only).
-- The token is not shown anywhere (kept in `settings`). Settings → "Konto": user and device name / enrolled by the
-  admin (names unknown: no endpoint returns them for a token; they come with the first login, so the text suggests
-  logout + login) / logged out. "Wyloguj" always (enrolled: the dialog warns a password is needed).
+## Accounts (rebuild 2026-12, stage 5 of `../docs/accounts-simplification.md`; backend `docs/api.md` "Logins and sessions", "Households")
+- Model: a household has persons (names, no logins), their devices and one owner whose login is Google or an e-mail
+  address (plus an optional backup address). Every login ends in a single-use **ticket**; a ticket, a pairing code
+  (or later a restore secret) gives the device a **Session** (`token`, `restoreSecret`, `me`). No passwords, roles,
+  login codes or invitations any more. App 1.x tokens keep working after the update (the app only fetches
+  `GET /v1/me`); 1.x itself cannot talk to the new backend.
+- `ui/AccountScreens.kt` `LoginScreen` (route `login`, opened while `needsLogin`): the welcome flow (plan §2) as a
+  small state machine (`Step`): "Dołącz do domu" (Google code scanner or a typed code → `POST /v1/auth/pair/preview`
+  → "Kim jesteś?" with the owner greyed out) · "Zaloguj się lub załóż dom" (Google or e-mail code → ticket; with a
+  household → "Kim jesteś?" with the owner preselected; without one → "Czy ktoś z domowników już używa aplikacji?"
+  → "Jak masz na imię?" → `POST /v1/auth/sessions` founds a household) · "Pomiń" (back, offline use; preview mode
+  is stage 6). "Kim jesteś?": a new name already in the household asks "To Ty?" first; a full household (preview /
+  ticket `devices`, or 409 `device_limit_reached` with `replaceCandidate`) asks before replacing the least recently
+  used device (`replaceDeviceId`). An expired ticket / used code goes back to the login / code step. Device name =
+  the stored one or `Settings.Global.DEVICE_NAME` / the model, model = `Build.MODEL`; renamed later in "Moje konto".
+- `ui/Identity.kt`: `googleTicket` (nonce from `POST /v1/auth/google/nonce` → Credential Manager
+  `GetSignInWithGoogleOption` with `BuildConfig.GOOGLE_SERVER_CLIENT_ID`, the web client → `POST /v1/auth/google`;
+  null = cancelled; googleid 1.1.1, newer ones need Kotlin 2.4 metadata), `EmailCodeLogin` (address → code; paste,
+  sent at 6 digits, 60 s countdown to "Wyślij ponownie", spam hint; `purpose` only changes the mail),
+  `IdentityDialog` (a login for one action on a working device: owner confirmation, new address, accepting a
+  handover, claiming; on another person's device the code comes first and Google warns that it adds the account to
+  the phone). The Google button on the welcome screen carries that warning as a hint.
+- `ui/Pairing.kt`: `scanPairingCode` (ML Kit Google code scanner through Play services, no camera permission),
+  `PairingCodes.fromScan` (`api/PairingCodes.kt`: the `/j#CODE` link or a bare code, alphabet without 0/O/1/I/L),
+  `qrCode` (zxing) and `PairingCodeDialog` (QR of `url`, the code `ABCDE-FGHJK`, expiry, the warning "Kod daje
+  dostęp do wszystkich przepisów domu", share sheet with the same warning).
+- `AppContainer.signIn(session)` stores the token and the names (`remember(me)`: person, device, household name and
+  id; also after every `GET /v1/me`); a session of another household empties the recipe / tag / image cache and the
+  inbox. `signOut(forgetData)` after "Odłącz to urządzenie" (cache kept), "Usuń mnie z domu" and deleting the
+  household (cache dropped). The person's name is stored under the old `userName` key.
+- A dead token: every `ApiResult.Unauthorized` (BackendClient's `onUnauthorized(reason)`, upload, workers) →
+  `UploadQueue.pauseForAuth(context, reason)` sets `authRejected` and `revokedReason` (+ one notification, tap →
+  welcome screen). 401 `device_revoked` carries `reason` (`RevokeReasons`: `person_removed` → "Nie należysz już do
+  domu „…”", `household_deleted`, else "To urządzenie zostało odłączone"), shown on the welcome screen with the
+  stored household name.
+- `BackendClient`: 401 / 403 / 429 with an endpoint-specific code are `Failed`, not `Unauthorized` / `Retry`; 503
+  `google_disabled` / `email_login_disabled` / `llm_unavailable` are `Failed` too. `Failed.body` keeps the whole
+  error object (not part of equality) for `replaceCandidate()`. Polish texts in `ApiTexts.accountErrorText`;
+  `email_domain_invalid` names the domain (`accountErrorFor`).
+- Settings tabs (`SettingsScreen`): "Ogólne", "Moje konto" (person name and device name with ✎, household, "Odłącz
+  to urządzenie", "Usuń mnie z domu" except for the owner) and "Mój dom" (`ui/HouseholdScreen.kt`). Logged out both
+  account tabs only offer the welcome screen.
+- "Mój dom" (`AccountState` loads `GET /v1/me` + `GET /v1/household/persons`, every time the tab opens): banners for
+  "Zostań właścicielem domu" (`canClaimOwner`, migrated household) and a handover (to me: "Przyjmij dom" with my own
+  login; from me: "Anuluj przekazanie"); the name (anyone renames it); the owner with its logins (addresses visible
+  to all) and, in owner mode, "Zmień główny sposób logowania", backup address add / change / promote / remove; the
+  plan counters (`Limits`: recipes, AI recipes incl. `aiCarried`, credits, misses, devices, AI per person); one card
+  per person with its devices (model, last use, a hint after 90 days unused) and ⋮ menus (rename oneself / own
+  devices; owner mode also others, "Przekaż dom", "Usuń z domu"); "Dodaj urządzenie lub domownika" (anyone);
+  "Usuń dom" (owner mode, not the default household).
+- Owner confirmation: `AccountState.run` turns 403 `owner_confirmation_required` into an `IdentityDialog` (owner's
+  addresses as a hint) → `POST /v1/household/owner-confirmation` → the same action again. Identity changes (logins,
+  handover, deletion) always ask (the server uses the confirmation up); the new login's ticket is taken first and
+  stays valid while the owner confirms. Owner mode = the owner, or another person who chose "Jestem właścicielem
+  (…) i działam z tego urządzenia" (one action per confirmation there).
+
+## Server and environments
 - The server is fixed per release (user, 2026-11-25): `BuildConfig.SERVER_URL` = `AppSettings.SERVER_URL`
   (`https://api.recipedealer.com` since 1.1.1, `https://2.31.66.200` up to 1.1.0; `app/build.gradle.kts`), shown
   read-only in Settings with the connection test; the stored `baseUrl` of older versions is ignored, so there is no
@@ -35,60 +86,5 @@ paths:
   tag / image cache (`filesDir` for production, `filesDir/stage/` for stage). Pending uploads of the other environment
   are resumed when it is chosen again. The switch (Settings → Ogólne → "Serwer") shows only when production's
   `GET /v1/me` says `environmentSwitch` (default household; remembered in `switchAllowed`), and always on stage; the
-  login screen on stage offers "Wróć na produkcję". Stage marks every screen with an orange "STAGE" strip
+  welcome screen on stage offers "Wróć na produkcję". Stage marks every screen with an orange "STAGE" strip
   (`MainActivity` top bar) and notifications with the sub-text "STAGE". Default: production (also debug builds).
-- A dead token: every `ApiResult.Unauthorized` (BackendClient's `onUnauthorized`, upload, workers) →
-  `UploadQueue.pauseForAuth` sets `authRejected` (+ one notification, tap → login). `AppSettings.needsLogin`
-  (no token or rejected) opens the login screen; back = offline use of the cache.
-- `BackendClient`: 401 / 403 / 429 with an endpoint-specific code (`invalid_credentials`, `registration_disabled`,
-  `too_many_requests`, …) are `Failed`, not `Unauthorized` / `Retry`; Polish texts in `ApiTexts` without the
-  server's English details.
-
-## Households (backend 2026-11-25, `docs/api.md` Households; app 2026-11-26)
-- Login screen modes: "Zaloguj się" (user, 2026-11-26: "Zaloguj się nazwą i hasłem", then ——LUB—— "Zaloguj się
-  jednorazowym kodem" with only the code field and an info tooltip; see login codes below) · "Nowy dom"
-  (`POST /v1/auth/households`, household name; the user becomes the owner) · "Dołącz" (`POST /v1/auth/join`,
-  invitation code typed as received; the server ignores case, spaces and dashes, so the field does not rewrite the
-  text). The old "Załóż konto" with the registration code is gone from the UI (`BackendClient.register` stays);
-  default-household members are invited by an owner now.
-- `AppSettings.householdId`: the household the local cache holds (blank = installs from before households = the
-  default household `DEFAULT_HOUSEHOLD_ID`). `AppContainer.signIn` empties the recipe cache, tag catalog, image cache
-  and inbox when the session's `householdId` differs; `signOut(forgetData = true)` after deleting the account or the
-  household. The device's own captures stay.
-- Settings has three tabs (user, 2026-11-26; `SettingsScreen`): "Ogólne" (only "Testuj połączenie" for the server,
-  its address is not shown; color theme, switches, tag manager, "Zapisz"), "Moje konto" and "Mój dom"
-  (`ui/HouseholdScreen.kt`: `AccountState` loads `GET /v1/me` + members + invitations once per login for both tabs,
-  `AccountTab`, `HouseholdTab`, `AccountDialogs`). Logged out, both account tabs show only "Zaloguj się".
-- "Moje konto": user and device name (from `me`, else the stored ones), e-mail (`PATCH /v1/me`; required for an owner,
-  optional for a member, shape checked like the server: `Emails.valid`), "Zmień / Ustaw hasło", "Wyloguj",
-  "Usuń moje konto".
-- "Mój dom" (online, reloaded every time the tab opens so the counters are current): name (owner renames), the plan
-  section (`Limits` in `HouseholdScreen.kt`, backend 2026-12-08 `plan`, `premiumUntil`, `limits`, `usage` of
-  `HouseholdView`): Plan (Darmowy / Premium [do …]), Przepisy "12 z 25", Przepisy AI "4 z 10" (free: `aiTotal`, whole
-  life) or "w tym miesiącu" (premium: `aiMonthly`), Dodatkowe przepisy AI (credits, only when > 0), Odczyty AI bez
-  przepisu (24 h), a grey hint what an AI recipe is, Użytkownicy, the dollar fuse only in the default household (a hidden
-  safety net for the others), Przepisy AI według osób ("Ania: 2 w tym miesiącu, 4 łącznie"; names in the nominative,
-  no gendered forms). Older backends (no `limits`): recipes, users, Claude this month as before; null = "bez limitu". One card
-  per user and working device (user, 2026-11-26; a user without devices gets one card), ⋮ menu: owner "Generuj kod
-  logowania" (for that device), role, remove the user, "Odłącz urządzenie" (any); member: "Odłącz urządzenie" (own),
-  invitations (owner: create → code shown once + system share sheet, list, revoke), "Usuń dom" (owner, not the
-  default household). Revoking this device signs out locally.
-- E-mail addresses (backend 22df8e9): every owner needs one; "Zrób właścicielem" is disabled for a user without one
-  (`Member.hasEmail`). An owner from before addresses (`Me.ownerWithoutEmail`) gets a banner in both tabs and its owner
-  actions (rename, invite, ⋮ menu) are disabled until it sets one; recipes keep working. "Nowy dom" requires an
-  address, "Dołącz" takes an optional one (omitted when empty).
-- Login codes: an owner's "Generuj kod logowania" (`POST /v1/household/members/{userId}/login-code`, also for itself)
-  shows the code once with the share sheet; "Zaloguj się jednorazowym kodem" (`POST /v1/auth/login-code`) logs that
-  device into the account. The user types only the code (user: simplest possible, the owner vouches). A code generated
-  on a device card (`{"deviceId"}`) logs in as that device: same device id and name, its old token stops working, no
-  duplicate. A code without a device uses the device name field's value (stored or default); a working device of that
-  name gets the new token. The app stores the name from `GET /v1/me`. A new code replaces the user's earlier one.
-  Revoking a device frees its name (server V23): a later login with it adds a new device.
-- Errors: `owner_required`, `last_owner`, `default_household`, `household_limit_reached`, `invalid_invitation_code`,
-  `recipe_limit_reached`, `llm_budget_exceeded`, `capture_id_taken`, `not_retryable`, `retry_limit_reached`,
-  `recipe_too_large` have Polish texts (`ApiTexts`). Which AI limit (plan's AI recipes, readings without a recipe in
-  24 h, monthly cost fuse) comes only as the server's English message (`CaptureView.message`, or `details` of a 409
-  `llm_budget_exceeded`): `ApiTexts.aiLimitText` matches the start of `ProcessingService`'s constants (keep them in
-  step) and `replacesMessage` then hides the English message; an unknown message keeps the generic text plus it. Reasons
-  `RECIPE_LIMIT_REACHED` (the decision screen shows the candidates again: `Inbox.canDecide`; no "Spróbuj
-  ponownie") and `LLM_BUDGET_EXCEEDED` ("Spróbuj ponownie" stays offered; the server answers 409 while the limit holds and reads the capture by itself once it allows).

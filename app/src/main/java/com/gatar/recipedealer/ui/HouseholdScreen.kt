@@ -1,7 +1,6 @@
 package com.gatar.recipedealer.ui
 
 import android.content.Context
-import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
@@ -38,67 +36,87 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.gatar.recipedealer.AppContainer
 import com.gatar.recipedealer.R
+import com.gatar.recipedealer.api.ApiErrors
 import com.gatar.recipedealer.api.ApiResult
 import com.gatar.recipedealer.api.BackendClient
-import com.gatar.recipedealer.api.Emails
+import com.gatar.recipedealer.api.DeviceChange
 import com.gatar.recipedealer.api.HouseholdView
-import com.gatar.recipedealer.api.Invitation
-import com.gatar.recipedealer.api.LoginCode
+import com.gatar.recipedealer.api.LoginRoles
 import com.gatar.recipedealer.api.Me
-import com.gatar.recipedealer.api.Member
-import com.gatar.recipedealer.api.MemberDevice
+import com.gatar.recipedealer.api.PairingCode
+import com.gatar.recipedealer.api.Person
+import com.gatar.recipedealer.api.PersonDevice
 import com.gatar.recipedealer.api.Plans
-import com.gatar.recipedealer.api.Roles
+import com.gatar.recipedealer.api.Ticket
 import com.gatar.recipedealer.container
 import com.gatar.recipedealer.inbox.Inbox
 import com.gatar.recipedealer.settings.AppSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import java.util.Locale
+import java.time.Duration
+import java.time.Instant
 
 /** A destructive action waiting for "OK" in a dialog. */
 class Confirm(val text: String, val button: String, val action: suspend (BackendClient) -> ApiResult<*>, val after: () -> Unit = {})
 
+/** A name to change in a dialog (household, person, device). */
+class Rename(val title: String, val label: String, val initial: String, val maxLength: Int,
+             val save: suspend (BackendClient, String) -> ApiResult<*>)
+
+/** A login the [IdentityDialog] asks for; [onTicket] gets it. */
+class IdentityRequest(
+    val title: String,
+    val text: String,
+    val purpose: String,
+    val allowGoogle: Boolean,
+    /** The owner logs in on another person's phone: e-mail code first, Google with a warning. */
+    val foreignDevice: Boolean,
+    /** Show the owner's addresses as a hint (owner confirmation). */
+    val ownerHint: Boolean,
+    val onTicket: (Ticket) -> Unit,
+)
+
 /**
  * What the Settings tabs "Moje konto" and "Mój dom" show (online only): the caller (`GET /v1/me`), the household's
- * users with their devices, invitations (owner), and the dialogs of their actions (`docs/api.md` Households).
+ * persons with their devices, and the dialogs of their actions (`docs/api.md` Households). An owner action the server
+ * answers with 403 `owner_confirmation_required` asks for the owner's login (`POST
+ * /v1/household/owner-confirmation`) and then runs again by itself (plan §7).
  */
 @Stable
 class AccountState(private val context: Context, private val container: AppContainer, private val scope: CoroutineScope) {
     var me by mutableStateOf<Me?>(null)
-    var members by mutableStateOf<List<Member>>(emptyList())
-    var invitations by mutableStateOf<List<Invitation>>(emptyList())
+    var persons by mutableStateOf<List<Person>>(emptyList())
     var error by mutableStateOf<String?>(null)
     var busy by mutableStateOf(false)
     var confirm by mutableStateOf<Confirm?>(null)
-    var invitation by mutableStateOf<Invitation?>(null)
-    var loginCode by mutableStateOf<LoginCode?>(null)
-    var renaming by mutableStateOf(false)
+    var rename by mutableStateOf<Rename?>(null)
+    var pairing by mutableStateOf<PairingCode?>(null)
+    var identity by mutableStateOf<IdentityRequest?>(null)
+    var identityError by mutableStateOf<String?>(null)
+    /** A person other than the owner chose "Działam jako właściciel": owner actions show, each needs the owner's login. */
+    var actAsOwner by mutableStateOf(false)
+
+    /** Owner actions are offered: the owner, or the owner acting on another person's device. */
+    val ownerMode get() = me?.let { it.owner || (actAsOwner && it.household.ownerPersonId != null) } == true
 
     suspend fun reload() {
         val client = container.backend() ?: run { error = apiErrorText(context, Inbox.NO_BACKEND); return }
         busy = true
         val r = client.me()
         if (r !is ApiResult.Ok) {
-            error = if (isMissingRoute(r)) context.getString(R.string.household_unsupported) else apiErrorText(context, r)
+            error = apiErrorText(context, r)
             busy = false
             return
         }
         me = r.value
-        // an admin-enrolled device never had a session: the household comes from here (the names are shown from
-        // `me`, not stored: a blank stored user name still means "enrolled", see the logout dialog)
-        if (container.settings.current.householdId.isBlank()) {
-            container.settings.update { it.copy(householdId = r.value.household.householdId) }
-        }
-        val m = client.members()
-        members = m.valueOrEmpty()
-        invitations = if (r.value.isOwner) client.invitations().valueOrEmpty() else emptyList()
-        error = apiErrorText(context, m)
+        container.remember(r.value)
+        val p = client.persons()
+        persons = (p as? ApiResult.Ok)?.value.orEmpty()
+        error = apiErrorText(context, p)
         busy = false
     }
 
@@ -108,20 +126,67 @@ class AccountState(private val context: Context, private val container: AppConta
         error = null
         scope.launch {
             val r = action(client)
-            if (r is ApiResult.Ok) {
-                after()
-                if (container.settings.current.needsLogin) { busy = false; return@launch }
-                reload()
-            } else {
-                error = if (isMissingRoute(r)) context.getString(R.string.household_unsupported) else apiErrorText(context, r)
-                busy = false
+            when {
+                r is ApiResult.Ok -> {
+                    after()
+                    if (container.settings.current.needsLogin) { busy = false; return@launch }
+                    reload()
+                }
+                r is ApiResult.Failed && r.error == ApiErrors.OWNER_CONFIRMATION_REQUIRED -> {
+                    busy = false
+                    askOwner { run(action, after) }
+                }
+                else -> {
+                    error = apiErrorText(context, r)
+                    busy = false
+                }
             }
         }
     }
 
-    fun deleteAccount() {
-        confirm = Confirm(context.getString(R.string.household_leave_confirm), context.getString(R.string.household_leave),
-            { it.deleteMe() }, after = { container.signOut(forgetData = true) })
+    /** The owner's login on this device, then [then] (the action that asked for it). */
+    private fun askOwner(then: () -> Unit) {
+        val self = me ?: return
+        identityError = null
+        identity = IdentityRequest(
+            title = context.getString(R.string.owner_confirm_title),
+            text = context.getString(if (self.owner) R.string.owner_confirm_text else R.string.owner_confirm_text_foreign,
+                self.household.ownerName ?: "?"),
+            purpose = IdentityPurposes.OWNER,
+            allowGoogle = true,
+            foreignDevice = !self.owner,
+            ownerHint = true,
+            onTicket = { t ->
+                container.backend()?.let { client ->
+                    scope.launch {
+                        val r = client.confirmOwner(t.ticket)
+                        if (r is ApiResult.Ok) {
+                            identity = null
+                            then()
+                        } else identityError = apiErrorText(context, r)
+                    }
+                }
+            },
+        )
+    }
+
+    /** A login of someone, then [action] with its ticket (new address, accepting a handover, claiming the household). */
+    fun withLogin(title: Int, text: Int, purpose: String, allowGoogle: Boolean = true,
+                  action: suspend (BackendClient, Ticket) -> ApiResult<*>) {
+        identityError = null
+        identity = IdentityRequest(context.getString(title), context.getString(text), purpose, allowGoogle,
+            foreignDevice = false, ownerHint = false,
+            onTicket = { t -> identity = null; run({ c -> action(c, t) }) })
+    }
+
+    fun disconnect() {
+        confirm = Confirm(context.getString(R.string.account_disconnect_confirm), context.getString(R.string.account_disconnect),
+            { it.disconnectDevice() }, after = { container.signOut() })
+    }
+
+    fun leave() {
+        confirm = Confirm(context.getString(R.string.account_leave_confirm, me?.household?.name.orEmpty()),
+            context.getString(R.string.account_leave), { it.leaveHousehold() }, after = { container.signOut(forgetData = true) })
     }
 }
 
@@ -133,64 +198,49 @@ fun rememberAccountState(): AccountState {
     return remember { AccountState(context, container, scope) }
 }
 
-/** "Moje konto": names, e-mail address (required for owners), password, logout, deleting the account. */
+/** "Moje konto": the person's name, this device's name, disconnecting this device, leaving the household. */
 @Composable
-fun AccountTab(state: AccountState, onPassword: () -> Unit, onLogout: () -> Unit) {
+fun AccountTab(state: AccountState) {
     val context = LocalContext.current
     val settings = context.container.settings.current
     val self = state.me
     state.error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
-    LabeledValue(stringResource(R.string.login_user), self?.userName ?: settings.userName)
-    LabeledValue(stringResource(R.string.login_device), self?.deviceName ?: settings.deviceName)
+    EditableValue(stringResource(R.string.account_person), self?.personName ?: settings.personName, enabled = self != null && !state.busy) {
+        self ?: return@EditableValue
+        state.rename = Rename(context.getString(R.string.account_person_rename), context.getString(R.string.who_name),
+            self.personName, 50) { c, name -> c.renamePerson(self.personId, name) }
+    }
+    EditableValue(stringResource(R.string.account_device), self?.deviceName ?: settings.deviceName, enabled = self != null && !state.busy) {
+        self ?: return@EditableValue
+        state.rename = Rename(context.getString(R.string.account_device_rename), context.getString(R.string.account_device),
+            self.deviceName, 100) { c, name -> c.updateDevice(DeviceChange(deviceName = name)) }
+    }
     if (self != null) {
-        if (self.ownerWithoutEmail) EmailBanner(stringResource(R.string.email_owner_banner))
-        EmailEditor(state, self)
-        Text(stringResource(R.string.household_you, self.household.name, roleLabel(context, self.role)),
-            style = MaterialTheme.typography.bodyMedium)
+        LabeledValue(stringResource(R.string.account_household), self.household.name +
+            if (self.owner) " · " + stringResource(R.string.role_owner) else "")
     } else if (state.busy) {
         Text(stringResource(R.string.loading), style = MaterialTheme.typography.bodySmall)
     }
     HorizontalDivider()
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedButton(onClick = onPassword) {
-            val noPassword = self?.let { !it.hasPassword } ?: settings.userName.isBlank()
-            Text(stringResource(if (noPassword) R.string.password_set else R.string.password_change))
-        }
-        OutlinedButton(onClick = onLogout) { Text(stringResource(R.string.settings_logout)) }
-    }
+    OutlinedButton(enabled = self != null && !state.busy, onClick = state::disconnect) { Text(stringResource(R.string.account_disconnect)) }
+    Text(stringResource(R.string.account_disconnect_desc), style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant)
     if (self != null) {
-        OutlinedButton(enabled = !state.busy, onClick = state::deleteAccount) {
-            Text(stringResource(R.string.household_leave), color = MaterialTheme.colorScheme.error)
+        if (self.owner) {
+            Text(stringResource(R.string.account_owner_cannot_leave), style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+        } else {
+            OutlinedButton(enabled = !state.busy, onClick = state::leave) {
+                Text(stringResource(R.string.account_leave), color = MaterialTheme.colorScheme.error)
+            }
         }
-    }
-}
-
-@Composable
-private fun EmailEditor(state: AccountState, self: Me) {
-    var email by remember(self.email) { mutableStateOf(self.email.orEmpty()) }
-    val changed = email.trim() != self.email.orEmpty()
-    // an owner cannot remove its address; a member may leave the field empty
-    val valid = if (email.isBlank()) !self.isOwner else Emails.valid(email)
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        EmailField(email, { email = it }, required = self.isOwner, modifier = Modifier.weight(1f))
-        Button(enabled = changed && valid && !state.busy, onClick = {
-            state.run({ c -> c.setEmail(email.trim()).also { r -> if (r is ApiResult.Ok) state.me = r.value } })
-        }) { Text(stringResource(R.string.save)) }
-    }
-}
-
-@Composable
-private fun EmailBanner(text: String) {
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
-        Text(text, color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.padding(12.dp))
     }
 }
 
 /**
- * "Mój dom": the household with its limits (recipes, users, Claude this month), its users with their devices,
- * invitations (owner), renaming, deleting. Owners manage everyone (once they have an e-mail address); members only
- * their own devices.
+ * "Mój dom": the household's name (anyone renames it), its owner and the owner's addresses, the plan and its
+ * counters, the persons with their devices, "Dodaj urządzenie lub domownika" (anyone), handover and claiming banners,
+ * owner actions (each with the owner's confirmation), deleting the household.
  */
 @Composable
 fun HouseholdTab(state: AccountState) {
@@ -203,76 +253,63 @@ fun HouseholdTab(state: AccountState) {
         return
     }
     val h = self.household
-    // owner actions wait for the owner's e-mail address (the server answers 409 email_required)
-    val manage = self.isOwner && !self.ownerWithoutEmail
-    if (self.ownerWithoutEmail) EmailBanner(stringResource(R.string.email_owner_banner_household))
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(h.name, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
-        if (manage) {
-            IconButton(onClick = { state.renaming = true }, enabled = !state.busy) {
-                Icon(Icons.Default.Edit, stringResource(R.string.household_rename))
+    val ownerMode = state.ownerMode
+
+    if (self.canClaimOwner) {
+        Banner(stringResource(R.string.claim_text)) {
+            Button(enabled = !state.busy, onClick = {
+                state.withLogin(R.string.claim_title, R.string.claim_login_text, IdentityPurposes.LOGIN) { c, t -> c.claimOwner(t.ticket) }
+            }) { Text(stringResource(R.string.claim_action)) }
+        }
+    }
+    h.ownerTransfer?.let { transfer ->
+        if (self.transferToMe) {
+            Banner(stringResource(R.string.transfer_incoming, h.ownerName ?: "?", transfer.expiresAt?.let(::formatInstant) ?: "?")) {
+                Button(enabled = !state.busy, onClick = {
+                    state.withLogin(R.string.transfer_accept_title, R.string.transfer_accept_text, IdentityPurposes.LOGIN) { c, t ->
+                        c.acceptTransfer(t.ticket)
+                    }
+                }) { Text(stringResource(R.string.transfer_accept)) }
+            }
+        } else if (self.owner) {
+            Banner(stringResource(R.string.transfer_outgoing, transfer.toName ?: "?", transfer.expiresAt?.let(::formatInstant) ?: "?")) {
+                OutlinedButton(enabled = !state.busy, onClick = { state.run({ it.cancelTransfer() }) }) {
+                    Text(stringResource(R.string.transfer_cancel))
+                }
             }
         }
     }
+
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(h.name, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
+        IconButton(enabled = !state.busy, onClick = {
+            state.rename = Rename(context.getString(R.string.household_rename), context.getString(R.string.household_name), h.name, 100) { c, name ->
+                c.renameHousehold(name)
+            }
+        }) { Icon(Icons.Default.Edit, stringResource(R.string.household_rename)) }
+    }
+
+    OwnerSection(state, self)
+    HorizontalDivider()
     Limits(h)
 
     HorizontalDivider()
     Text(stringResource(R.string.household_members), style = MaterialTheme.typography.titleMedium)
-    // one card per user and device (user, 2026-11-26); a user without a working device gets one card too
-    state.members.flatMap { m -> m.devices.ifEmpty { listOf(null) }.map { m to it } }.forEach { (m, device) ->
-        MemberCard(
-            member = m,
-            device = device,
-            self = self,
-            manage = manage,
-            enabled = !state.busy,
-            onRole = { role -> state.run({ it.setRole(m.userId, role) }) },
-            onLoginCode = {
-                state.run({ c ->
-                    c.createLoginCode(m.userId, device?.deviceId).also { r -> if (r is ApiResult.Ok) state.loginCode = r.value }
-                })
-            },
-            onRemove = {
-                state.confirm = Confirm(context.getString(R.string.household_remove_confirm, m.userName),
-                    context.getString(R.string.household_remove), { it.removeMember(m.userId) })
-            },
-            onRevoke = { d ->
-                state.confirm = Confirm(
-                    context.getString(if (d.current) R.string.household_revoke_own_confirm else R.string.household_revoke_confirm,
-                        d.deviceName),
-                    context.getString(R.string.household_revoke),
-                    { it.revokeDevice(d.deviceId) },
-                    // this device's token is dead now: back to the login screen, the cache stays
-                    after = { if (d.current) container.signOut() },
-                )
-            },
-        )
-    }
+    state.persons.forEach { p -> PersonCard(state, p, self, ownerMode) }
+    Button(enabled = !state.busy, onClick = {
+        state.run({ c -> c.createPairingCode().also { r -> if (r is ApiResult.Ok) state.pairing = r.value } })
+    }) { Text(stringResource(R.string.pair_add)) }
+    Text(stringResource(R.string.pair_add_desc), style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant)
 
-    if (self.isOwner) {
+    if (!self.owner && h.ownerPersonId != null) {
         HorizontalDivider()
-        Text(stringResource(R.string.household_invitations), style = MaterialTheme.typography.titleMedium)
-        Text(stringResource(R.string.household_invitations_desc), style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
-        state.invitations.forEach { inv ->
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    stringResource(R.string.household_invitation_row, inv.createdBy ?: "?",
-                        inv.expiresAt?.let(::formatInstant) ?: "?"),
-                    style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f),
-                )
-                IconButton(onClick = { state.run({ it.revokeInvitation(inv.invitationId) }) }, enabled = !state.busy) {
-                    Icon(Icons.Default.Close, stringResource(R.string.household_invitation_revoke))
-                }
-            }
+        TextButton(onClick = { state.actAsOwner = !state.actAsOwner }) {
+            Text(stringResource(if (state.actAsOwner) R.string.owner_act_off else R.string.owner_act_on, h.ownerName ?: "?"))
         }
-        Button(
-            enabled = manage && !state.busy,
-            onClick = { state.run({ c -> c.createInvitation().also { r -> if (r is ApiResult.Ok) state.invitation = r.value } }) },
-        ) { Text(stringResource(R.string.household_invite)) }
     }
 
-    if (self.isOwner && h.householdId != AppSettings.DEFAULT_HOUSEHOLD_ID) {
+    if (ownerMode && h.householdId != AppSettings.DEFAULT_HOUSEHOLD_ID) {
         HorizontalDivider()
         OutlinedButton(
             enabled = !state.busy,
@@ -285,10 +322,169 @@ fun HouseholdTab(state: AccountState) {
     }
 }
 
-/** The dialogs of both tabs: confirmations, a new invitation or login code, renaming. */
+/** The owner and its logins (visible to everyone); in owner mode: change the primary login, the backup address. */
+@Composable
+private fun OwnerSection(state: AccountState, self: Me) {
+    val context = LocalContext.current
+    val h = self.household
+    Text(stringResource(R.string.owner_title), style = MaterialTheme.typography.titleMedium)
+    if (h.ownerPersonId == null) {
+        Text(stringResource(R.string.owner_none), style = MaterialTheme.typography.bodyMedium)
+        return
+    }
+    LabeledValue(stringResource(R.string.owner_person), h.ownerName.orEmpty())
+    val primary = h.ownerLogins.firstOrNull { it.role == LoginRoles.PRIMARY }
+    val backup = h.ownerLogins.firstOrNull { it.role == LoginRoles.BACKUP }
+    LabeledValue(stringResource(R.string.owner_primary), primary?.let { loginLabel(context, it) }.orEmpty())
+    if (backup != null || state.ownerMode) LabeledValue(stringResource(R.string.owner_backup), backup?.let { loginLabel(context, it) }.orEmpty())
+    if (!state.ownerMode) return
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        OutlinedButton(enabled = !state.busy, onClick = {
+            state.withLogin(R.string.owner_change_primary, R.string.owner_change_primary_text, IdentityPurposes.NEW_ADDRESS) { c, t ->
+                c.addLogin(t.ticket, LoginRoles.PRIMARY)
+            }
+        }) { Text(stringResource(R.string.owner_change_primary)) }
+        OutlinedButton(enabled = !state.busy, onClick = {
+            state.withLogin(if (backup == null) R.string.owner_add_backup else R.string.owner_change_backup,
+                R.string.owner_backup_text, IdentityPurposes.NEW_ADDRESS, allowGoogle = false) { c, t ->
+                c.addLogin(t.ticket, LoginRoles.BACKUP)
+            }
+        }) { Text(stringResource(if (backup == null) R.string.owner_add_backup else R.string.owner_change_backup)) }
+        if (backup != null) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(enabled = !state.busy, onClick = { state.run({ it.promoteLogin(backup.loginId) }) }) {
+                    Text(stringResource(R.string.owner_promote_backup))
+                }
+                OutlinedButton(enabled = !state.busy, onClick = { state.run({ it.removeLogin(backup.loginId) }) }) {
+                    Text(stringResource(R.string.owner_remove_backup))
+                }
+            }
+        }
+        Text(stringResource(R.string.owner_identity_hint), style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** One person with its devices; the menus offer what the caller may do (the server checks it again). */
+@Composable
+private fun PersonCard(state: AccountState, person: Person, self: Me, ownerMode: Boolean) {
+    val context = LocalContext.current
+    val container = context.container
+    val isSelf = person.personId == self.personId
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(person.name + if (isSelf) " " + stringResource(R.string.household_self) else "",
+                        style = MaterialTheme.typography.titleMedium)
+                    if (person.owner) {
+                        Text(stringResource(R.string.role_owner), style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                val items = buildList {
+                    if (isSelf || ownerMode) add(R.string.person_rename to {
+                        state.rename = Rename(context.getString(R.string.person_rename), context.getString(R.string.who_name),
+                            person.name, 50) { c, name -> c.renamePerson(person.personId, name) }
+                    })
+                    if (ownerMode && !person.owner) add(R.string.transfer_propose to {
+                        state.confirm = Confirm(context.getString(R.string.transfer_propose_confirm, person.name),
+                            context.getString(R.string.transfer_propose), { it.proposeTransfer(person.personId) })
+                    })
+                    if (ownerMode && !person.owner && !isSelf) add(R.string.household_remove to {
+                        state.confirm = Confirm(context.getString(R.string.household_remove_confirm, person.name),
+                            context.getString(R.string.household_remove), { it.removePerson(person.personId) })
+                    })
+                }
+                ActionsMenu(items, enabled = !state.busy)
+            }
+            if (person.devices.isEmpty()) {
+                Text(stringResource(R.string.household_no_devices), style = MaterialTheme.typography.bodyMedium)
+            }
+            person.devices.forEach { d ->
+                HorizontalDivider()
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(d.deviceName + if (d.current) " " + stringResource(R.string.household_this_device) else "",
+                            style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            listOfNotNull(d.deviceModel?.takeIf { it != d.deviceName },
+                                d.lastUsedAt?.let { stringResource(R.string.household_last_used, formatInstant(it)) })
+                                .joinToString(" · "),
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        if (unused(d)) {
+                            Text(stringResource(R.string.device_unused), style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error)
+                        }
+                    }
+                    val mine = isSelf || ownerMode
+                    if (mine) {
+                        ActionsMenu(listOf(
+                            R.string.device_rename to {
+                                state.rename = Rename(context.getString(R.string.device_rename), context.getString(R.string.account_device),
+                                    d.deviceName, 100) { c, name -> c.renameDevice(d.deviceId, name) }
+                            },
+                            R.string.household_revoke to {
+                                state.confirm = Confirm(
+                                    if (d.current) context.getString(R.string.account_disconnect_confirm)
+                                    else context.getString(R.string.household_revoke_confirm, d.deviceName),
+                                    context.getString(R.string.household_revoke),
+                                    { it.revokeDevice(d.deviceId) },
+                                    // this device's token is dead now: back to the welcome screen, the cache stays
+                                    after = { if (d.current) container.signOut() },
+                                )
+                            },
+                        ), enabled = !state.busy)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Not used for 90 days: the plan suggests disconnecting it (§6). */
+private fun unused(d: PersonDevice): Boolean = !d.current && d.lastUsedAt?.let {
+    runCatching { Duration.between(Instant.parse(it), Instant.now()).toDays() >= 90 }.getOrDefault(false)
+} == true
+
+@Composable
+private fun ActionsMenu(items: List<Pair<Int, () -> Unit>>, enabled: Boolean) {
+    if (items.isEmpty()) return
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { open = true }, enabled = enabled) {
+            Icon(Icons.Default.MoreVert, stringResource(R.string.household_member_actions))
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            items.forEach { (label, action) ->
+                DropdownMenuItem(text = { Text(stringResource(label)) }, onClick = { open = false; action() })
+            }
+        }
+    }
+}
+
+@Composable
+private fun Banner(text: String, action: @Composable () -> Unit) {
+    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(text, color = MaterialTheme.colorScheme.onSecondaryContainer, style = MaterialTheme.typography.bodyMedium)
+            action()
+        }
+    }
+}
+
+@Composable
+private fun EditableValue(label: String, value: String, enabled: Boolean, onEdit: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.weight(1f)) { LabeledValue(label, value) }
+        IconButton(onClick = onEdit, enabled = enabled) { Icon(Icons.Default.Edit, label) }
+    }
+}
+
+/** The dialogs of both tabs: confirmations, renaming, the pairing code, logins. */
 @Composable
 fun AccountDialogs(state: AccountState) {
-    val context = LocalContext.current
     state.confirm?.let { c ->
         AlertDialog(
             onDismissRequest = { state.confirm = null },
@@ -297,76 +493,50 @@ fun AccountDialogs(state: AccountState) {
             dismissButton = { TextButton(onClick = { state.confirm = null }) { Text(stringResource(R.string.cancel)) } },
         )
     }
-    state.invitation?.let { inv ->
-        val expires = inv.expiresAt?.let(::formatInstant) ?: "?"
-        CodeDialog(
-            title = stringResource(R.string.household_invitation_created),
-            code = inv.code.orEmpty(),
-            how = stringResource(R.string.household_invitation_how, expires),
-            shareText = context.getString(R.string.household_invitation_text, state.me?.household?.name.orEmpty(),
-                inv.code.orEmpty(), expires),
-            onClose = { state.invitation = null },
-        )
+    state.pairing?.let { code ->
+        PairingCodeDialog(code, state.me?.household?.name.orEmpty(), onClose = { state.pairing = null })
     }
-    state.loginCode?.let { lc ->
-        val expires = lc.expiresAt?.let(::formatInstant) ?: "?"
-        // a code for a device logs in as that device
-        val target = lc.deviceName?.let { stringResource(R.string.login_code_target_device, lc.userName, it) } ?: lc.userName
-        CodeDialog(
-            title = stringResource(R.string.login_code_created, target),
-            code = lc.code,
-            how = stringResource(R.string.login_code_how, target, expires),
-            shareText = context.getString(R.string.login_code_text, target, lc.code, expires),
-            onClose = { state.loginCode = null },
-        )
-    }
-    if (state.renaming) {
-        var name by remember { mutableStateOf(state.me?.household?.name.orEmpty()) }
+    state.rename?.let { r ->
+        var name by remember(r) { mutableStateOf(r.initial) }
         AlertDialog(
-            onDismissRequest = { state.renaming = false },
-            title = { Text(stringResource(R.string.household_rename)) },
+            onDismissRequest = { state.rename = null },
+            title = { Text(r.title) },
             text = {
                 OutlinedTextField(
-                    value = name, onValueChange = { name = it },
-                    label = { Text(stringResource(R.string.household_name)) },
+                    value = name, onValueChange = { if (it.length <= r.maxLength) name = it },
+                    label = { Text(r.label) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 )
             },
             confirmButton = {
-                TextButton(enabled = name.isNotBlank(), onClick = {
-                    state.renaming = false
-                    state.run({ it.renameHousehold(name.trim()) })
+                TextButton(enabled = name.isNotBlank() && name.trim() != r.initial, onClick = {
+                    state.rename = null
+                    state.run({ c -> r.save(c, name.trim()) })
                 }) { Text(stringResource(R.string.save)) }
             },
-            dismissButton = { TextButton(onClick = { state.renaming = false }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { TextButton(onClick = { state.rename = null }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
+    state.identity?.let { req ->
+        IdentityDialog(
+            title = req.title,
+            text = req.text,
+            purpose = req.purpose,
+            onTicket = req.onTicket,
+            onDismiss = { state.identity = null },
+            allowGoogle = req.allowGoogle,
+            foreignDevice = req.foreignDevice,
+            ownerLogins = if (req.ownerHint) state.me?.household?.ownerLogins.orEmpty() else emptyList(),
+            error = state.identityError,
         )
     }
 }
 
-/** A single-use code shown once, with the system share sheet (copying is one of its targets). */
-@Composable
-private fun CodeDialog(title: String, code: String, how: String, shareText: String, onClose: () -> Unit) {
-    val context = LocalContext.current
-    AlertDialog(
-        onDismissRequest = onClose,
-        title = { Text(title) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(code, style = MaterialTheme.typography.headlineMedium, fontFamily = FontFamily.Monospace)
-                Text(how, style = MaterialTheme.typography.bodyMedium)
-            }
-        },
-        confirmButton = { TextButton(onClick = { share(context, shareText) }) { Text(stringResource(R.string.household_invitation_share)) } },
-        dismissButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.close)) } },
-    )
-}
-
 /**
- * The plan and its counters (backend 2026-12-08: `plan`, `limits`, `usage`): recipes, AI recipes (free: in the
- * household's whole life; premium: this month), extra AI recipes, readings without a recipe in 24 h, users, and AI
- * recipes per person. Older backends: the counters of [HouseholdView] alone. The monthly cost fuse is shown only in
- * the default household (for everyone else it is a hidden safety net, `docs/accounts-simplification.md`).
+ * The plan and its counters: recipes, AI recipes (free: in the household's whole life, earlier households of the
+ * owner's login included; premium: this month), extra AI recipes, readings without a recipe in 24 h, devices, and AI
+ * recipes per person (names in the nominative, no gendered forms).
  */
 @Composable
 private fun Limits(h: HouseholdView) {
@@ -374,16 +544,8 @@ private fun Limits(h: HouseholdView) {
     fun limit(count: Int, max: Int?) =
         if (max == null) context.getString(R.string.household_unlimited, count.toString())
         else context.getString(R.string.household_count_of, count, max)
-    val limits = h.limits
-    val usage = h.usage
-    if (limits == null || usage == null) {
-        LabeledValue(stringResource(R.string.household_recipes), limit(h.recipeCount, h.recipeLimit))
-        LabeledValue(stringResource(R.string.household_users), limit(h.userCount, h.userLimit))
-        LabeledValue(stringResource(R.string.household_claude),
-            if (h.llmBudgetUsd == null) context.getString(R.string.household_unlimited, dollars(h.llmSpentUsd))
-            else "${dollars(h.llmSpentUsd)} / ${dollars(h.llmBudgetUsd)}")
-        return
-    }
+    val limits = h.limits ?: return
+    val usage = h.usage ?: return
     LabeledValue(stringResource(R.string.household_plan), when {
         h.plan != Plans.PREMIUM -> stringResource(R.string.plan_free)
         h.premiumUntil != null -> stringResource(R.string.plan_premium_until, formatDate(h.premiumUntil))
@@ -392,120 +554,19 @@ private fun Limits(h: HouseholdView) {
     LabeledValue(stringResource(R.string.household_recipes), limit(usage.recipes, limits.recipes))
     when {
         limits.aiMonthly != null -> LabeledValue(stringResource(R.string.household_ai_monthly), limit(usage.aiThisMonth, limits.aiMonthly))
-        limits.aiTotal != null -> LabeledValue(stringResource(R.string.household_ai_total), limit(usage.aiTotal, limits.aiTotal))
+        limits.aiTotal != null -> LabeledValue(stringResource(R.string.household_ai_total),
+            limit(usage.aiTotal + usage.aiCarried, limits.aiTotal) +
+                if (usage.aiCarried > 0) " " + stringResource(R.string.household_ai_carried, usage.aiCarried) else "")
         else -> LabeledValue(stringResource(R.string.household_ai_monthly), limit(usage.aiThisMonth, null))
     }
     if (usage.aiCredits > 0) LabeledValue(stringResource(R.string.household_ai_credits), usage.aiCredits.toString())
     LabeledValue(stringResource(R.string.household_ai_misses), limit(usage.aiMissesToday, limits.aiMissesPerDay))
     Text(stringResource(if (limits.aiMonthly != null) R.string.household_ai_hint_monthly else R.string.household_ai_hint_total),
         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    LabeledValue(stringResource(R.string.household_users), limit(h.userCount, h.userLimit))
-    if (h.householdId == AppSettings.DEFAULT_HOUSEHOLD_ID) {
-        LabeledValue(stringResource(R.string.household_claude),
-            if (h.llmBudgetUsd == null) context.getString(R.string.household_unlimited, dollars(h.llmSpentUsd))
-            else "${dollars(h.llmSpentUsd)} / ${dollars(h.llmBudgetUsd)}")
-    }
-    if (usage.aiByUser.isNotEmpty()) {
-        LabeledValue(stringResource(R.string.household_ai_by_user), usage.aiByUser.joinToString("\n") {
-            context.getString(R.string.household_ai_user, it.userName, it.aiThisMonth, it.aiTotal)
+    LabeledValue(stringResource(R.string.household_devices), limit(usage.devices, limits.devices))
+    if (usage.aiByPerson.isNotEmpty()) {
+        LabeledValue(stringResource(R.string.household_ai_by_user), usage.aiByPerson.joinToString("\n") {
+            context.getString(R.string.household_ai_user, it.name, it.aiThisMonth, it.aiTotal)
         })
     }
-}
-
-/** Cents are enough here ("Statystyki dla nerdów" show 4 decimals). */
-private fun dollars(v: Double) = String.format(Locale.ROOT, "$%.2f", v)
-
-/** One user with one of its devices ([device] null: the user has no working device). */
-@Composable
-private fun MemberCard(
-    member: Member,
-    device: MemberDevice?,
-    self: Me,
-    manage: Boolean,
-    enabled: Boolean,
-    onRole: (String) -> Unit,
-    onLoginCode: () -> Unit,
-    onRemove: () -> Unit,
-    onRevoke: (MemberDevice) -> Unit,
-) {
-    val context = LocalContext.current
-    val isSelf = member.userId == self.userId
-    var menu by remember { mutableStateOf(false) }
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(member.userName + if (isSelf) " " + stringResource(R.string.household_self) else "",
-                        style = MaterialTheme.typography.titleMedium)
-                    if (device == null) {
-                        Text(stringResource(R.string.household_no_devices), style = MaterialTheme.typography.bodyMedium)
-                    } else {
-                        Text(device.deviceName + if (device.current) " " + stringResource(R.string.household_this_device) else "",
-                            style = MaterialTheme.typography.bodyMedium)
-                    }
-                    Text(
-                        listOfNotNull(roleLabel(context, member.role),
-                            device?.lastUsedAt?.let { stringResource(R.string.household_last_used, formatInstant(it)) })
-                            .joinToString(" · "),
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                // owners manage everyone; members only revoke their own devices
-                val canRevoke = device != null && (self.isOwner || isSelf)
-                if (manage || canRevoke) {
-                    Box {
-                        IconButton(onClick = { menu = true }, enabled = enabled) {
-                            Icon(Icons.Default.MoreVert, stringResource(R.string.household_member_actions))
-                        }
-                        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                            if (manage) {
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(R.string.login_code_generate)) },
-                                    onClick = { menu = false; onLoginCode() },
-                                )
-                                if (member.role == Roles.OWNER) {
-                                    DropdownMenuItem(
-                                        text = { Text(stringResource(R.string.household_make_member)) },
-                                        onClick = { menu = false; onRole(Roles.MEMBER) },
-                                    )
-                                } else {
-                                    // only a user with an e-mail address becomes an owner
-                                    DropdownMenuItem(
-                                        text = {
-                                            Text(stringResource(if (member.hasEmail) R.string.household_make_owner
-                                                else R.string.household_make_owner_no_email))
-                                        },
-                                        enabled = member.hasEmail,
-                                        onClick = { menu = false; onRole(Roles.OWNER) },
-                                    )
-                                }
-                                if (!isSelf) {
-                                    DropdownMenuItem(
-                                        text = { Text(stringResource(R.string.household_remove)) },
-                                        onClick = { menu = false; onRemove() },
-                                    )
-                                }
-                            }
-                            if (canRevoke) {
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(R.string.household_revoke)) },
-                                    onClick = { menu = false; onRevoke(device!!) },
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-private fun roleLabel(context: Context, role: String) =
-    context.getString(if (role == Roles.OWNER) R.string.role_owner else R.string.role_member)
-
-private fun <T> ApiResult<List<T>>.valueOrEmpty(): List<T> = (this as? ApiResult.Ok)?.value.orEmpty()
-
-private fun share(context: Context, text: String) {
-    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
-    context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 }

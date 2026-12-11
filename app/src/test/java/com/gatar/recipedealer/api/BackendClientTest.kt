@@ -460,113 +460,118 @@ class BackendClientTest {
         assertEquals(ApiResult.Failed(412, ApiErrors.HEAD_CHANGED), client().deleteRecipe(rid, lockId))
     }
 
-    // --- accounts ---
+    // --- logins and sessions ---
 
-    private val session = """{"token":"rd_new","userId":"u1","deviceId":"d1","userName":"Ania"}"""
+    private val me = """{"personId":"p1","personName":"Ania","deviceId":"d1","deviceName":"Pixel 9","deviceModel":"Pixel 9 Pro",
+        "owner":true,"ownerConfirmedUntil":"2026-12-10T12:15:00Z","restoreSecretValid":true,"canClaimOwner":false,
+        "household":{"householdId":"h1","name":"Dom","createdAt":"…","ownerPersonId":"p1","ownerName":"Ania",
+        "ownerLogins":[{"loginId":"l1","kind":"google","role":"primary","email":"ania@gmail.com","verifiedAt":"…"},
+                       {"loginId":"l2","kind":"email","role":"backup","email":"ania@wp.pl","verifiedAt":"…"}],
+        "ownerTransfer":null,"plan":"free","premiumUntil":null,"premiumPaidBy":null,
+        "limits":{"recipes":25,"aiTotal":10,"aiMonthly":null,"aiMissesPerDay":10,"devices":10},
+        "usage":{"recipes":12,"aiTotal":4,"aiCarried":1,"aiThisMonth":2,"aiCredits":0,"aiMissesToday":1,"devices":3,
+                 "aiByPerson":[{"personId":"p1","name":"Ania","aiThisMonth":2,"aiTotal":4}]}},
+        "environmentSwitch":false}"""
+    private val session = """{"token":"rd_new","restoreSecret":"rs_x","me":$me}"""
+    private val ticket = """{"ticket":"rt_1","email":"ania@wp.pl","expiresAt":"…",
+        "household":{"householdId":"h1","name":"Dom","ownerPersonId":"p1","persons":[{"personId":"p1","name":"Ania"}],
+        "devices":{"limit":10,"count":10,"replaceCandidate":{"deviceId":"d5","deviceName":"Stary","personId":"p1",
+        "personName":"Ania","lastUsedAt":"2026-09-01T10:00:00Z"}}},"addressTaken":false}"""
 
-    @Test fun loginAndRegisterWithoutToken() = runTest {
-        respond(201, session); respond(201, session)
-        val s = client().login(LoginRequest("ania", "pw", "Pixel 9")).valueOrNull()!!
-        assertEquals(Session("rd_new", "u1", "d1", "Ania"), s)
+    @Test fun emailLoginWithoutToken() = runTest {
+        respond(202); respond(200, ticket)
+        assertEquals(ApiResult.Ok(Unit, 202), client().startEmail(" ania@wp.pl ", CodePurposes.OWNER_CONFIRMATION))
         server.takeRequest().apply {
             assertEquals("POST", method)
-            assertEquals("/api/v1/auth/login", path)
+            assertEquals("/api/v1/auth/email/start", path)
             assertNull(getHeader("Authorization"))
-            assertEquals("""{"userName":"ania","password":"pw","deviceName":"Pixel 9"}""", body.readUtf8())
+            assertEquals("""{"email":"ania@wp.pl","purpose":"owner_confirmation"}""", body.readUtf8())
         }
-        assertTrue(client().register(RegisterRequest("Ania", "pw", "Tab", "kod")) is ApiResult.Ok)
+        val t = client().verifyEmail("ania@wp.pl", "123456").valueOrNull()!!
         server.takeRequest().apply {
-            assertEquals("/api/v1/auth/register", path)
+            assertEquals("/api/v1/auth/email/verify", path)
             assertNull(getHeader("Authorization"))
-            assertEquals("""{"userName":"Ania","password":"pw","deviceName":"Tab","registrationCode":"kod"}""", body.readUtf8())
+            assertEquals("""{"email":"ania@wp.pl","code":"123456"}""", body.readUtf8())
+        }
+        assertEquals("rt_1", t.ticket)
+        assertEquals(listOf(PersonRef("p1", "Ania")), t.household!!.persons)
+        assertEquals("d5", t.household!!.devices.replaceCandidate!!.deviceId)
+        assertFalse(t.addressTaken)
+    }
+
+    @Test fun googleNonceAndLogin() = runTest {
+        respond(200, """{"nonce":"n1"}"""); respond(200, """{"ticket":"rt_2","household":null,"addressTaken":true}""")
+        assertEquals("n1", client().googleNonce().valueOrNull()!!.nonce)
+        server.takeRequest().apply { assertEquals("/api/v1/auth/google/nonce", path); assertNull(getHeader("Authorization")) }
+        val t = client().googleLogin("id-token").valueOrNull()!!
+        assertEquals("""{"idToken":"id-token"}""", server.takeRequest().body.readUtf8())
+        assertNull(t.household)
+        assertTrue(t.addressTaken)
+    }
+
+    @Test fun sessionAndPairingOmitEmptyFields() = runTest {
+        respond(201, session); respond(200, """{"household":{"householdId":"h1","name":"Dom","ownerPersonId":"p1",
+            "persons":[{"personId":"p1","name":"Ania"},{"personId":"p2","name":"Bartek"}],"devices":{"limit":10,"count":3}},
+            "code":"ABCDEFGHJK"}"""); respond(201, session)
+        val s = client(token = null).createSession(SessionRequest("rt_1", "Pixel 9", "Pixel 9 Pro", personName = "Ania")).valueOrNull()!!
+        server.takeRequest().apply {
+            assertEquals("/api/v1/auth/sessions", path)
+            assertNull(getHeader("Authorization"))
+            assertEquals("""{"ticket":"rt_1","deviceName":"Pixel 9","deviceModel":"Pixel 9 Pro","personName":"Ania"}""", body.readUtf8())
+        }
+        assertEquals("rd_new", s.token)
+        assertEquals("h1", s.me.household.householdId)
+        val preview = client(token = null).previewPairing("abcde-fghjk").valueOrNull()!!
+        assertEquals("""{"code":"abcde-fghjk"}""", server.takeRequest().body.readUtf8())
+        assertEquals(listOf("Ania", "Bartek"), preview.household.persons.map { it.name })
+        assertNull(preview.household.devices.replaceCandidate)
+        client(token = null).pair(PairRequest("ABCDEFGHJK", "Tablet", personId = "p2", replaceDeviceId = "d5"))
+        server.takeRequest().apply {
+            assertEquals("/api/v1/auth/pair", path)
+            assertEquals("""{"code":"ABCDEFGHJK","deviceName":"Tablet","personId":"p2","replaceDeviceId":"d5"}""", body.readUtf8())
         }
     }
 
-    @Test fun setPasswordOmitsMissingCurrent() = runTest {
-        respond(204); respond(204)
-        assertEquals(ApiResult.Ok(Unit, 204), client().setPassword(PasswordChange("new")))
-        server.takeRequest().apply {
-            assertCall("PUT", "/api/v1/me/password")
-            assertEquals("""{"password":"new"}""", body.readUtf8())
-        }
-        client().setPassword(PasswordChange("new", "old"))
-        assertEquals("""{"password":"new","currentPassword":"old"}""", server.takeRequest().body.readUtf8())
+    @Test fun fullHouseholdOffersTheDeviceToReplace() = runTest {
+        respond(409, """{"error":"device_limit_reached","details":["x"],"replaceCandidate":{"deviceId":"d5",
+            "deviceName":"Stary","personId":"p1","personName":"Ania","lastUsedAt":"2026-09-01T10:00:00Z"}}""")
+        val r = client(token = null).pair(PairRequest("ABCDEFGHJK", "Tablet", personName = "Ola"))
+        assertEquals(ApiResult.Failed(409, ApiErrors.DEVICE_LIMIT_REACHED, listOf("x")), r)
+        assertEquals(ReplaceCandidate("d5", "Stary", "p1", "Ania", "2026-09-01T10:00:00Z"), r.replaceCandidate())
+        respond(409, """{"error":"household_limit_reached"}""")
+        assertNull(client(token = null).pair(PairRequest("X", "T", personName = "O")).replaceCandidate())
     }
 
-    @Test fun accountErrorsAreAnswersNotDeadTokens() = runTest {
+    @Test fun loginErrorsAreAnswersNotDeadTokens() = runTest {
         var rejected = 0
         val c = BackendClient(server.url("/api").toString(), "secret", onUnauthorized = { rejected++ })
-        respond(401, """{"error":"invalid_credentials","details":["x"]}""")
-        respond(403, """{"error":"registration_disabled"}""")
-        respond(403, """{"error":"invalid_credentials"}""")
+        respond(403, """{"error":"invalid_code","details":["x"]}""")
         respond(429, """{"error":"too_many_requests"}""")
-        respond(401, """{"error":"unauthorized"}""")
-        assertEquals(ApiResult.Failed(401, ApiErrors.INVALID_CREDENTIALS, listOf("x")), c.login(LoginRequest("a", "b", "c")))
-        assertEquals(ApiResult.Failed(403, ApiErrors.REGISTRATION_DISABLED), c.register(RegisterRequest("a", "b", "c", "d")))
-        assertEquals(ApiResult.Failed(403, ApiErrors.INVALID_CREDENTIALS), c.setPassword(PasswordChange("n", "o")))
-        assertEquals(ApiResult.Failed(429, ApiErrors.TOO_MANY_REQUESTS), c.login(LoginRequest("a", "b", "c")))
+        respond(422, """{"error":"email_domain_invalid"}""")
+        respond(503, """{"error":"email_login_disabled"}""")
+        respond(503, """{"error":"google_disabled"}""")
+        respond(403, """{"error":"owner_confirmation_required"}""")
+        respond(403, """{"error":"invalid_pairing_code"}""")
+        assertEquals(ApiResult.Failed(403, ApiErrors.INVALID_CODE, listOf("x")), c.verifyEmail("a@b.pl", "1"))
+        assertEquals(ApiResult.Failed(429, ApiErrors.TOO_MANY_REQUESTS), c.startEmail("a@b.pl"))
+        assertEquals(ApiResult.Failed(422, ApiErrors.EMAIL_DOMAIN_INVALID), c.startEmail("a@b.pl"))
+        assertEquals(ApiResult.Failed(503, ApiErrors.EMAIL_LOGIN_DISABLED), c.startEmail("a@b.pl"))
+        assertEquals(ApiResult.Failed(503, ApiErrors.GOOGLE_DISABLED), c.googleNonce())
+        assertEquals(ApiResult.Failed(403, ApiErrors.OWNER_CONFIRMATION_REQUIRED), c.removePerson("p2"))
+        assertEquals(ApiResult.Failed(403, ApiErrors.INVALID_PAIRING_CODE), c.previewPairing("x"))
         assertEquals(0, rejected)
+    }
+
+    @Test fun revokedDeviceSaysWhy() = runTest {
+        val reasons = mutableListOf<String?>()
+        val c = BackendClient(server.url("/api").toString(), "secret", onUnauthorized = { reasons += it })
+        respond(401, """{"error":"device_revoked","reason":"person_removed","details":["x"]}""")
+        respond(401, """{"error":"device_revoked","details":["x"]}""")
+        respond(401, """{"error":"unauthorized"}""")
+        assertEquals(ApiResult.Unauthorized(401, RevokeReasons.PERSON), c.me())
+        assertEquals(ApiResult.Unauthorized(401, RevokeReasons.DEVICE), c.sync())
         assertEquals(ApiResult.Unauthorized(401), c.capture(cid))
-        assertEquals(1, rejected)
-    }
-
-    // --- households ---
-
-    @Test fun newHouseholdAndJoinWithoutToken() = runTest {
-        val withHousehold = """{"token":"rd_new","userId":"u1","deviceId":"d1","userName":"Ania","householdId":"h1"}"""
-        respond(201, withHousehold); respond(201, withHousehold)
-        val s = client().createHousehold(NewHouseholdRequest("Dom", "Ania", "pw", "Pixel 9", "ania@example.org"))
-            .valueOrNull()!!
-        assertEquals("h1", s.householdId)
-        server.takeRequest().apply {
-            assertEquals("POST", method)
-            assertEquals("/api/v1/auth/households", path)
-            assertNull(getHeader("Authorization"))
-            assertEquals("""{"householdName":"Dom","userName":"Ania","password":"pw","deviceName":"Pixel 9","email":"ania@example.org"}""",
-                body.readUtf8())
-        }
-        assertTrue(client().join(JoinRequest("abcd-efgh", "Bartek", "pw", "Tab")) is ApiResult.Ok)
-        server.takeRequest().apply {
-            assertEquals("/api/v1/auth/join", path)
-            assertNull(getHeader("Authorization"))
-            assertEquals("""{"invitationCode":"abcd-efgh","userName":"Bartek","password":"pw","deviceName":"Tab"}""", body.readUtf8())
-        }
-        // a backend from before households: no householdId
-        respond(201, session)
-        assertNull(client().login(LoginRequest("a", "b", "c")).valueOrNull()!!.householdId)
-    }
-
-    @Test fun loginCodesAndEmail() = runTest {
-        respond(201, """{"code":"ABCD-EFGH","userId":"u2","userName":"Bartek","expiresAt":"…"}""")
-        respond(201, """{"token":"rd_tab","userId":"u2","deviceId":"d9","userName":"Bartek","householdId":"h1"}""")
-        val me = """{"userId":"u1","userName":"Ania","role":"owner","hasPassword":true,"email":"%s","deviceId":"d1",
-            "deviceName":"Pixel 9","household":{"householdId":"h1","name":"Dom","recipeCount":0,"userCount":1,"llmSpentUsd":0}}"""
-        respond(200, me.format("ania@example.org"))
-        respond(409, """{"error":"email_required"}""")
-        assertEquals("ABCD-EFGH", client().createLoginCode("u2").valueOrNull()!!.code)
-        server.takeRequest().assertCall("POST", "/api/v1/household/members/u2/login-code")
-        assertEquals("Bartek", client(token = null).loginWithCode(CodeLoginRequest("abcdefgh", "Tablet")).valueOrNull()!!.userName)
-        server.takeRequest().apply {
-            assertEquals("/api/v1/auth/login-code", path)
-            assertNull(getHeader("Authorization"))
-            assertEquals("""{"loginCode":"abcdefgh","deviceName":"Tablet"}""", body.readUtf8())
-        }
-        val updated = client().setEmail("ania@example.org").valueOrNull()!!
-        assertFalse(updated.ownerWithoutEmail)
-        server.takeRequest().apply {
-            assertCall("PATCH", "/api/v1/me")
-            assertEquals("""{"email":"ania@example.org"}""", body.readUtf8())
-        }
-        assertEquals(ApiResult.Failed(409, ApiErrors.EMAIL_REQUIRED), client().setEmail(""))
-        assertEquals("""{"email":""}""", server.takeRequest().body.readUtf8())
-
-        // a code for one device of the user
-        respond(201, """{"code":"WXYZ-2345","userId":"u2","userName":"Bartek","deviceId":"d7","deviceName":"Tablet"}""")
-        assertEquals("Tablet", client().createLoginCode("u2", "d7").valueOrNull()!!.deviceName)
-        server.takeRequest().apply {
-            assertEquals("/api/v1/household/members/u2/login-code", path)
-            assertEquals("""{"deviceId":"d7"}""", body.readUtf8())
-        }
+        assertEquals(listOf(RevokeReasons.PERSON, RevokeReasons.DEVICE, null), reasons)
     }
 
     @Test fun emailShape() {
@@ -576,75 +581,100 @@ class BackendClientTest {
         assertFalse(Emails.valid("ania@example"))
         assertFalse(Emails.valid("a b@example.org"))
         assertFalse(Emails.valid("a@@example.org"))
+        assertEquals("dom.co.uk", Emails.domain(" a.b@dom.co.uk "))
     }
 
-    @Test fun meWithLimitsAndWithout() = runTest {
-        respond(200, """{"userId":"u1","userName":"Ania","role":"owner","hasPassword":true,"deviceId":"d1",
-            "deviceName":"Pixel 9","household":{"householdId":"h1","name":"Dom","recipeLimit":40,"recipeCount":12,
-            "userLimit":10,"userCount":3,"llmBudgetUsd":1.00,"llmSpentUsd":0.0123,"createdAt":"2026-11-25T10:00:00Z"}}""")
-        respond(200, """{"userId":"u1","userName":"Ania","role":"member","hasPassword":false,"deviceId":"d1",
-            "deviceName":"Pixel 9","household":{"householdId":"h1","name":"Dom","recipeLimit":null,"recipeCount":120,
-            "userLimit":10,"userCount":3,"llmBudgetUsd":null,"llmSpentUsd":0}}""")
-        val owner = client().me().valueOrNull()!!
+    // --- households ---
+
+    @Test fun meWithOwnerPlanAndUsage() = runTest {
+        respond(200, me)
+        val m = client().me().valueOrNull()!!
         server.takeRequest().assertCall("GET", "/api/v1/me")
-        assertTrue(owner.isOwner)
-        assertTrue(owner.ownerWithoutEmail)
-        assertEquals(40, owner.household.recipeLimit)
-        assertEquals(1.0, owner.household.llmBudgetUsd!!, 0.0)
-        assertEquals(0.0123, owner.household.llmSpentUsd, 0.0)
-        val member = client().me().valueOrNull()!!
-        assertFalse(member.isOwner)
-        assertNull(member.household.recipeLimit)
-        assertNull(member.household.llmBudgetUsd)
+        assertTrue(m.owner)
+        assertFalse(m.transferToMe)
+        val h = m.household
+        assertEquals(listOf(LoginRoles.PRIMARY, LoginRoles.BACKUP), h.ownerLogins.map { it.role })
+        assertEquals(LoginKinds.GOOGLE, h.ownerLogins[0].kind)
+        assertEquals(PlanLimits(recipes = 25, aiTotal = 10, aiMonthly = null, aiMissesPerDay = 10, devices = 10), h.limits)
+        assertEquals(1, h.usage!!.aiCarried)
+        assertEquals(3, h.usage!!.devices)
+        assertEquals(listOf(AiPersonUsage("p1", "Ania", 2, 4)), h.usage!!.aiByPerson)
+        respond(200, me.replace("\"ownerTransfer\":null", """"ownerTransfer":{"fromPersonId":"p2","toPersonId":"p1","toName":"Ania","expiresAt":"…"}"""))
+        assertTrue(client().me().valueOrNull()!!.transferToMe)
     }
 
-    @Test fun mePlanLimitsAndUsage() = runTest {
-        respond(200, """{"userId":"u1","userName":"Ania","role":"owner","deviceId":"d1","deviceName":"Pixel 9",
-            "household":{"householdId":"h1","name":"Dom","recipeLimit":25,"recipeCount":12,"userLimit":10,"userCount":3,
-            "llmBudgetUsd":0.50,"llmSpentUsd":0.0123,"createdAt":"…","plan":"premium","premiumUntil":"2027-01-31T23:00:00Z",
-            "limits":{"recipes":25,"aiTotal":10,"aiMonthly":null,"aiMissesPerDay":10},
-            "usage":{"recipes":12,"aiTotal":4,"aiThisMonth":2,"aiCredits":3,"aiMissesToday":1,
-            "aiByUser":[{"userId":"u1","userName":"Ania","aiThisMonth":2,"aiTotal":4}]}}}""")
-        val h = client().me().valueOrNull()!!.household
-        assertEquals(Plans.PREMIUM, h.plan)
-        assertEquals("2027-01-31T23:00:00Z", h.premiumUntil)
-        assertEquals(PlanLimits(recipes = 25, aiTotal = 10, aiMonthly = null, aiMissesPerDay = 10), h.limits)
-        assertEquals(3, h.usage!!.aiCredits)
-        assertEquals(listOf(AiUserUsage("u1", "Ania", 2, 4)), h.usage!!.aiByUser)
-    }
-
-    @Test fun membersRolesAndDevices() = runTest {
-        val members = """[{"userId":"u1","userName":"Ania","role":"owner","createdAt":"…",
-            "devices":[{"deviceId":"d1","deviceName":"Pixel 9","createdAt":"…","lastUsedAt":"…","current":true}]},
-            {"userId":"u2","userName":"Bartek","role":"member","createdAt":"…","devices":[]}]"""
-        respond(200, members); respond(200, members); respond(204); respond(204)
-        val list = client().members().valueOrNull()!!
-        server.takeRequest().assertCall("GET", "/api/v1/household/members")
-        assertEquals(listOf("Ania", "Bartek"), list.map { it.userName })
+    @Test fun personsAndDevices() = runTest {
+        val persons = """[{"personId":"p1","name":"Ania","owner":true,"createdAt":"…",
+            "devices":[{"deviceId":"d1","deviceName":"Pixel 9","deviceModel":"Pixel 9 Pro","createdAt":"…","lastUsedAt":"…","current":true}]},
+            {"personId":"p2","name":"Bartek","owner":false,"createdAt":"…","devices":[]}]"""
+        respond(200, persons); respond(200, persons); respond(200, persons); respond(204); respond(204); respond(200, me); respond(204); respond(204)
+        val list = client().persons().valueOrNull()!!
+        server.takeRequest().assertCall("GET", "/api/v1/household/persons")
+        assertEquals(listOf("Ania", "Bartek"), list.map { it.name })
         assertTrue(list[0].devices.single().current)
-        assertTrue(client().setRole("u2", Roles.OWNER) is ApiResult.Ok)
+        client().renamePerson("p2", "Bartek K.")
         server.takeRequest().apply {
-            assertCall("PATCH", "/api/v1/household/members/u2")
-            assertEquals("""{"role":"owner"}""", body.readUtf8())
+            assertCall("PATCH", "/api/v1/household/persons/p2")
+            assertEquals("""{"name":"Bartek K."}""", body.readUtf8())
         }
-        assertEquals(ApiResult.Ok(Unit, 204), client().removeMember("u2"))
-        server.takeRequest().assertCall("DELETE", "/api/v1/household/members/u2")
+        client().renameDevice("d1", "Tablet")
+        server.takeRequest().apply {
+            assertCall("PATCH", "/api/v1/household/devices/d1")
+            assertEquals("""{"name":"Tablet"}""", body.readUtf8())
+        }
+        assertEquals(ApiResult.Ok(Unit, 204), client().removePerson("p2"))
+        server.takeRequest().assertCall("DELETE", "/api/v1/household/persons/p2")
         assertEquals(ApiResult.Ok(Unit, 204), client().revokeDevice("d1"))
         server.takeRequest().assertCall("DELETE", "/api/v1/household/devices/d1")
+        client().updateDevice(DeviceChange(deviceName = "Kuchnia"))
+        server.takeRequest().apply {
+            assertCall("PATCH", "/api/v1/me/device")
+            assertEquals("""{"deviceName":"Kuchnia"}""", body.readUtf8())
+        }
+        assertEquals(ApiResult.Ok(Unit, 204), client().disconnectDevice())
+        server.takeRequest().assertCall("DELETE", "/api/v1/me/device")
+        assertEquals(ApiResult.Ok(Unit, 204), client().leaveHousehold())
+        server.takeRequest().assertCall("DELETE", "/api/v1/me/person")
     }
 
-    @Test fun invitationsRenameAndDeletion() = runTest {
-        respond(201, """{"invitationId":"i1","code":"ABCD-EFGH","createdBy":"Ania","createdAt":"…","expiresAt":"…"}""")
-        respond(200, """[{"invitationId":"i1","createdBy":"Ania","createdAt":"…","expiresAt":"…"}]""")
-        respond(204)
-        respond(200, """{"householdId":"h1","name":"Nowa nazwa","recipeCount":0,"userCount":1,"llmSpentUsd":0}""")
-        respond(204); respond(204)
-        assertEquals("ABCD-EFGH", client().createInvitation().valueOrNull()!!.code)
-        server.takeRequest().assertCall("POST", "/api/v1/household/invitations")
-        assertNull(client().invitations().valueOrNull()!!.single().code)
-        server.takeRequest().assertCall("GET", "/api/v1/household/invitations")
-        assertEquals(ApiResult.Ok(Unit, 204), client().revokeInvitation("i1"))
-        server.takeRequest().assertCall("DELETE", "/api/v1/household/invitations/i1")
+    @Test fun ownerActions() = runTest {
+        val logins = """[{"loginId":"l3","kind":"email","role":"primary","email":"nowy@wp.pl"}]"""
+        respond(201, """{"code":"ABCDE-FGHJK","url":"https://recipedealer.com/j#ABCDEFGHJK","expiresAt":"…"}""")
+        respond(200, """{"confirmedUntil":"…"}""")
+        respond(200, logins); respond(200, logins); respond(204)
+        respond(200, """{"householdId":"h1","name":"Dom"}"""); respond(204)
+        respond(200, me); respond(200, me)
+        respond(200, """{"householdId":"h1","name":"Nowa nazwa"}"""); respond(204)
+        assertEquals("https://recipedealer.com/j#ABCDEFGHJK", client().createPairingCode().valueOrNull()!!.url)
+        server.takeRequest().assertCall("POST", "/api/v1/household/pairing-codes")
+        client().confirmOwner("rt_1")
+        server.takeRequest().apply {
+            assertCall("POST", "/api/v1/household/owner-confirmation")
+            assertEquals("""{"ticket":"rt_1"}""", body.readUtf8())
+        }
+        assertEquals("nowy@wp.pl", client().addLogin("rt_2", LoginRoles.PRIMARY).valueOrNull()!!.single().email)
+        server.takeRequest().apply {
+            assertCall("POST", "/api/v1/household/logins")
+            assertEquals("""{"ticket":"rt_2","role":"primary"}""", body.readUtf8())
+        }
+        client().promoteLogin("l2")
+        server.takeRequest().assertCall("POST", "/api/v1/household/logins/l2/promote")
+        client().removeLogin("l2")
+        server.takeRequest().assertCall("DELETE", "/api/v1/household/logins/l2")
+        client().proposeTransfer("p2")
+        server.takeRequest().apply {
+            assertCall("POST", "/api/v1/household/owner-transfer")
+            assertEquals("""{"personId":"p2"}""", body.readUtf8())
+        }
+        client().cancelTransfer()
+        server.takeRequest().assertCall("DELETE", "/api/v1/household/owner-transfer")
+        client().acceptTransfer("rt_3")
+        server.takeRequest().apply {
+            assertCall("POST", "/api/v1/household/owner-transfer/accept")
+            assertEquals("""{"ticket":"rt_3"}""", body.readUtf8())
+        }
+        client().claimOwner("rt_4")
+        server.takeRequest().assertCall("POST", "/api/v1/household/claim-owner")
         assertEquals("Nowa nazwa", client().renameHousehold("Nowa nazwa").valueOrNull()!!.name)
         server.takeRequest().apply {
             assertCall("PATCH", "/api/v1/household")
@@ -652,27 +682,33 @@ class BackendClientTest {
         }
         assertEquals(ApiResult.Ok(Unit, 204), client().deleteHousehold())
         server.takeRequest().assertCall("DELETE", "/api/v1/household")
-        assertEquals(ApiResult.Ok(Unit, 204), client().deleteMe())
-        server.takeRequest().assertCall("DELETE", "/api/v1/me")
     }
 
     @Test fun householdErrorsAreAnswersNotDeadTokens() = runTest {
         var rejected = 0
         val c = BackendClient(server.url("/api").toString(), "secret", onUnauthorized = { rejected++ })
-        respond(403, """{"error":"owner_required","details":["x"]}""")
-        respond(409, """{"error":"last_owner"}""")
-        respond(403, """{"error":"invalid_invitation_code"}""")
+        respond(409, """{"error":"owner_cannot_leave","details":["x"]}""")
         respond(409, """{"error":"household_limit_reached"}""")
         respond(409, """{"error":"recipe_limit_reached"}""")
         respond(409, """{"error":"llm_budget_exceeded"}""")
-        assertEquals(ApiResult.Failed(403, ApiErrors.OWNER_REQUIRED, listOf("x")), c.createInvitation())
-        assertEquals(ApiResult.Failed(409, ApiErrors.LAST_OWNER), c.deleteMe())
-        assertEquals(ApiResult.Failed(403, ApiErrors.INVALID_INVITATION_CODE), c.join(JoinRequest("x", "a", "b", "c")))
+        assertEquals(ApiResult.Failed(409, ApiErrors.OWNER_CANNOT_LEAVE, listOf("x")), c.leaveHousehold())
         assertEquals(ApiResult.Failed(409, ApiErrors.HOUSEHOLD_LIMIT_REACHED),
-            c.createHousehold(NewHouseholdRequest("D", "a", "b", "c")))
+            c.createSession(SessionRequest("rt", "P", personName = "A")))
         assertEquals(ApiResult.Failed(409, ApiErrors.RECIPE_LIMIT_REACHED), c.resolve(cid, 0, Resolution.new()))
         assertEquals(ApiResult.Failed(409, ApiErrors.LLM_BUDGET_EXCEEDED), c.forceLlmExtraction(cid))
         assertEquals(0, rejected)
+    }
+
+    @Test fun pairingCodesFromScans() {
+        assertEquals("ABCDEFGHJK", PairingCodes.fromScan("https://recipedealer.com/j#ABCDEFGHJK"))
+        assertEquals("ABCDEFGHJK", PairingCodes.fromScan("https://stage.recipedealer.com/j/#abcde-fghjk"))
+        assertEquals("ABCDEFGHJK", PairingCodes.fromScan(" ABCDE-FGHJK "))
+        assertNull(PairingCodes.fromScan("https://example.org/x#ABCDEFGHJK"))
+        assertNull(PairingCodes.fromScan("https://recipedealer.com/j"))
+        assertNull(PairingCodes.fromScan("ABCDEFGH0K"))   // 0 is not in the alphabet
+        assertNull(PairingCodes.fromScan("ABCDE"))
+        assertNull(PairingCodes.fromScan(null))
+        assertEquals("ABCDE-FGHJK", PairingCodes.display("abcdefghjk"))
     }
 
     // --- common ---

@@ -52,7 +52,6 @@ import com.gatar.recipedealer.store.CaptureStatus
 import com.gatar.recipedealer.ui.DecisionScreen
 import com.gatar.recipedealer.ui.ExtractionStatsScreen
 import com.gatar.recipedealer.ui.LoginScreen
-import com.gatar.recipedealer.ui.PasswordScreen
 import com.gatar.recipedealer.ui.ManualEntryScreen
 import com.gatar.recipedealer.ui.RecipeDetailScreen
 import com.gatar.recipedealer.ui.RecipeEditScreen
@@ -147,7 +146,6 @@ object Routes {
     const val DICTATE = "dictate"
     const val TAGS = "tags"
     const val LOGIN = "login"
-    const val PASSWORD = "password"
     fun capture(id: String) = "capture/$id"
     fun decision(id: String) = "decision/$id"
     fun compare(id: String, index: Int, recipeId: String) = "compare/$id/$index/$recipeId"
@@ -188,7 +186,7 @@ private fun AppNavHost(nav: NavHostController) {
         container.inbox.refresh()
         container.recipeSync.sync()
     }
-    // no token, or the server rejected it (also while the app is open): the login screen; back = offline use
+    // no token, or the server rejected it (also while the app is open): the welcome screen; back = offline use
     LaunchedEffect(settings.needsLogin) {
         if (settings.needsLogin) nav.navigate(Routes.LOGIN) { launchSingleTop = true }
     }
@@ -315,7 +313,6 @@ private fun AppNavHost(nav: NavHostController) {
                     onBack = { nav.popBackStack() },
                     onTags = { nav.navigate(Routes.TAGS) },
                     onLogin = { nav.navigate(Routes.LOGIN) },
-                    onPassword = { nav.navigate(Routes.PASSWORD) },
                 )
             }
             composable(Routes.LOGIN) {
@@ -323,7 +320,6 @@ private fun AppNavHost(nav: NavHostController) {
                     if (!nav.popBackStack()) nav.navigate(Routes.RECIPES)
                 })
             }
-            composable(Routes.PASSWORD) { PasswordScreen(onBack = { nav.popBackStack() }) }
             composable(Routes.DICTATE) {
                 DictationScreen(
                     onBack = { nav.popBackStack() },

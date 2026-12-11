@@ -10,7 +10,7 @@ sealed interface SendResult {
     /** 400: schema validation failed, too many pages, …; do not retry. [error]: the server's code, if any. */
     data class Invalid(val details: List<String>, val error: String? = null) : SendResult
     /** 401 / 403: stop the queue, ask for the token. */
-    data class Unauthorized(val code: Int) : SendResult
+    data class Unauthorized(val code: Int, val reason: String? = null) : SendResult
     /** 413: keep failed, report. */
     data object TooLarge : SendResult
     /** 429, 5xx, network errors: retry with backoff, same captureId. */
