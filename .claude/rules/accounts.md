@@ -75,7 +75,8 @@ Dated history, stage notes and rejected options: `docs/decisions.md` ("Accounts"
 ## Preview mode (plan §3)
 - No token: the welcome screen opens by itself until "Pomiń" (`welcomeSkipped`, per environment; a dead token always
   opens it). `AppSettings.signedIn` / `showWelcome`. `AppContainer.backend()` is null without a token, so nothing
-  reaches the server before a login (sync, inbox, photos, dictation, workers; checked in the stage Caddy log).
+  reaches the server before a login (sync, inbox, photos, dictation, workers; checked in the stage Caddy log). One
+  exception: a social video share reads `GET /v1/client-config` anonymously (the switch, `capture.md`).
 - Bundled samples: `assets/samples/starter.json` (byte-identical to the backend's pack, `SampleRecipesTest` compares
   them) seeded into an empty cache as `sample-N` (`RecipeCache.seedBundledSamples`, `CachedRecipe.bundled`); a
   login drops them (`removeBundledSamples`), the new household's server copies come with the sync (`sample: true`).

@@ -65,6 +65,12 @@ Web gotchas:
     only the AAC track (`MediaExtractor` → `MediaMuxer`, no re-encoding) and `Transcriber` sends it to
     `POST /v1/transcriptions` (Mistral on the server). Failures (old server 404, 503, offline) only leave a note in
     `diagnostics.notes` (`transcription: …`); the caption alone still makes the capture.
+  - Server switch (`settings/ClientSwitches`, `GET /v1/client-config` without a token, read in
+    `WebSourceExtractor` before a social URL; 4 s, else the last value per environment, `true` when none):
+    `socialVideoMedia` false → `WebCaptureRunner(socialVideoMedia = false)`: Instagram / Facebook skip
+    `SocialPage` (caption from the metadata), TikTok / YouTube run it with `withMedia` false (caption and title only,
+    no subtitle fetch), no `SocialAudio` / transcription; note `socialMedia: switched off by the server`. It exists
+    for a Google Play objection: keep the mechanism (audio, subtitles) out of every store text and policy wording.
   - A social-video capture without ingredients and steps but with `raw.text` counts as usable and is sent like any
     other. Notification "Wysłane – przepis z opisu posta odczyta
     serwer.".

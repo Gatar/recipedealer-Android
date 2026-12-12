@@ -46,6 +46,8 @@ class WebCaptureRunner(
     private val ocr: OcrEngine,
     private val transcriber: Transcriber? = null,
     private val workDir: java.io.File? = null,
+    /** false (server switch): a social video gives only the post's caption and title, no audio, video or subtitles. */
+    private val socialVideoMedia: Boolean = true,
 ) {
     suspend fun capture(url: String): Extraction = withContext(Dispatchers.Main) {
         val timings = linkedMapOf<String, Long>()
@@ -104,9 +106,13 @@ class WebCaptureRunner(
         var transcript: String? = null
         var videoTitle: String? = null
         if (social != null && (!best.recipe.hasIngredients || !best.recipe.hasSteps)) {
-            val media = timed(timings, "socialMedia") { SocialPage(page).media(social) }
-            notes += "socialMedia: " + when (media) {
-                null -> "no answer"
+            // switched off: Instagram / Facebook need nothing from the page script (caption from the metadata),
+            // TikTok / YouTube still read caption and title from the page data, without subtitles
+            val needsPage = socialVideoMedia || social == SocialMedia.Platform.TIKTOK || social == SocialMedia.Platform.YOUTUBE
+            val media = if (!needsPage) null else timed(timings, "socialMedia") { SocialPage(page).media(social, socialVideoMedia) }
+            notes += "socialMedia: " + when {
+                !socialVideoMedia && media == null -> "switched off by the server"
+                media == null -> "no answer"
                 else -> listOfNotNull(media.caption?.let { "caption ${it.length}" }, media.transcript?.let { "subtitles ${it.length}" },
                     media.audioUrl?.let { "audio" }, media.videoUrl?.let { "video" }, media.note).joinToString(", ")
             }
@@ -117,7 +123,8 @@ class WebCaptureRunner(
                 else -> SocialCaption.best(page.metaTexts())
             }
             videoTitle = media?.title?.let(SocialCaption::title)
-            transcript = media?.transcript ?: media?.let { timed(timings, "transcription") { transcribe(it, url, notes) } }
+            transcript = media?.transcript
+                ?: media?.takeIf { socialVideoMedia }?.let { timed(timings, "transcription") { transcribe(it, url, notes) } }
         }
         val turns = if (social == null && AiChat.isChat(url)) timed(timings, "chatTurns") { AiChat.turns(page) } else emptyList()
         val conversation = AiChat.format(turns)
@@ -250,13 +257,17 @@ class WebSourceExtractor(
     private val scripts: ExtractorScripts,
     private val ocr: OcrEngine,
     private val transcriber: Transcriber? = null,
+    /** The server's switch (`GET /v1/client-config`): false = social videos give only the post's caption. */
+    private val socialVideoMedia: suspend () -> Boolean = { true },
 ) : SourceExtractor {
     override suspend fun extract(job: CaptureJob): Extraction {
         val url = job.route.url ?: return Extraction(errors = listOf("no url"))
+        val media = SocialMedia.platform(url) == null || socialVideoMedia()
         return withContext(Dispatchers.Main) {
             val webView = offscreenWebView(context)
             try {
-                WebCaptureRunner(PageController(webView, scripts), ocr, transcriber, java.io.File(context.cacheDir, "social")).capture(url)
+                WebCaptureRunner(PageController(webView, scripts), ocr, transcriber, java.io.File(context.cacheDir, "social"),
+                    socialVideoMedia = media).capture(url)
             } finally {
                 webView.stopLoading()
                 webView.destroy()

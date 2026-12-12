@@ -25,8 +25,9 @@ class SocialPage(private val page: PageController) {
         val note: String? = null,
     )
 
-    suspend fun media(platform: SocialMedia.Platform, timeoutMs: Long = 15_000): Media? {
-        page.eval("$SCRIPT('${platform.name}'); true")
+    /** [withMedia] false (server switch): only caption and title from the page data, no subtitles, audio or video. */
+    suspend fun media(platform: SocialMedia.Platform, withMedia: Boolean = true, timeoutMs: Long = 15_000): Media? {
+        page.eval("$SCRIPT('${platform.name}', $withMedia); true")
         val until = System.currentTimeMillis() + timeoutMs
         while (System.currentTimeMillis() < until) {
             val raw = page.eval("window.__rdSocial || ''")
@@ -45,9 +46,12 @@ class SocialPage(private val page: PageController) {
     }
 
     private companion object {
-        /** One function taking the platform name; stores its JSON result in `window.__rdSocial`. */
+        /**
+         * One function taking the platform name and whether media may be read; stores its JSON result in
+         * `window.__rdSocial`.
+         */
         val SCRIPT = """
-(function (platform) {
+(function (platform, withMedia) {
   window.__rdSocial = null;
   var o = {};
   function done() { window.__rdSocial = JSON.stringify(o); }
@@ -62,6 +66,7 @@ class SocialPage(private val page: PageController) {
       .filter(function (u) { return /^https:/.test(u || ''); })[0];
   }
   try {
+    if (!withMedia && (platform === 'INSTAGRAM' || platform === 'FACEBOOK')) { o.note = 'media off'; return done(); }
     if (platform === 'INSTAGRAM') {
       var h = html(), i = h.indexOf('video_dash_manifest');
       if (i > 0) {
@@ -98,9 +103,10 @@ class SocialPage(private val page: PageController) {
         var det = d['webapp.reflow.video.detail'] || d['webapp.video-detail'];
         it = det && det.itemInfo && det.itemInfo.itemStruct;
       }
-      o.videoUrl = videoSrc();
+      if (withMedia) o.videoUrl = videoSrc();
       if (!it) { o.note = 'no item data'; return done(); }
       o.caption = it.desc;
+      if (!withMedia) { o.note = 'media off'; return done(); }
       var subs = (it.video && it.video.subtitleInfos) || [];
       var sub = subs.filter(function (s) { return s.Source === 'ASR' && s.Url; })[0] || subs.filter(function (s) { return s.Url; })[0];
       if (!sub) { o.note = 'no subtitles'; return done(); }
@@ -112,6 +118,7 @@ class SocialPage(private val page: PageController) {
       var r = window.ytInitialPlayerResponse || {};
       o.caption = r.videoDetails && r.videoDetails.shortDescription;
       o.title = r.videoDetails && r.videoDetails.title;
+      if (!withMedia) { o.note = 'media off'; return done(); }
       var tracks = ((r.captions || {}).playerCaptionsTracklistRenderer || {}).captionTracks || [];
       var track = tracks.filter(function (t) { return t.kind === 'asr'; })[0] || tracks[0];
       if (!track) { o.note = 'no captions'; return done(); }

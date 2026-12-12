@@ -191,6 +191,10 @@ class BackendClient(
 
     suspend fun me(): ApiResult<Me> = call(get(url("/v1/me")), Me.serializer())
 
+    /** Server switches, without a token (preview mode has none); an older backend answers 404 (missing route). */
+    suspend fun clientConfig(): ApiResult<ClientConfig> =
+        call(request(url("/v1/client-config"), authorize = false).get(), ClientConfig.serializer())
+
     suspend fun updateDevice(change: DeviceChange): ApiResult<Me> =
         call(request(url("/v1/me/device")).patch(json(encode(DeviceChange.serializer(), change))), Me.serializer())
 

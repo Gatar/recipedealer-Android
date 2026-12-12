@@ -27,6 +27,13 @@ a decision matters. Releases and what was verified when: `CHANGELOG.md`. Added h
   `LocalWindowInfo`); `googleid` stays 1.1.1 (1.2.x needs Kotlin 2.3+), platform ExifInterface kept (no network for
   the androidx library in the sandbox, not needed from Android 11). Tested on emulators with Android 11, 12, 17 and
   the tablet (Android 14).
+- 2026-12-12 (user): server switch for social video media (`ClientSwitches`, `GET /v1/client-config`, backend
+  first needed: the release after 2026-12-12; older backends answer 404 = on). Read fresh before every social video
+  capture (4 s timeout, then the last value, `true` when none), also in preview mode: the one anonymous call before
+  a login, because Google's reviewers test without an account. Off: Instagram / Facebook skip the page script,
+  TikTok / YouTube keep caption and title from the page data, no subtitles, audio or transcription. Plan for an
+  objection: switch off at once, then a release without that code. Moving the extraction to the server was rejected
+  (backend `docs/decisions.md`, LLM).
 
 ## Inbox and LLM (`inbox-llm.md`)
 - 2026-10-27 (backend): a candidate that matches no recipe becomes a new recipe without asking (auto-NEW).

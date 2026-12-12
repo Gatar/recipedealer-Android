@@ -478,6 +478,21 @@ class BackendClientTest {
         "devices":{"limit":10,"count":10,"replaceCandidate":{"deviceId":"d5","deviceName":"Stary","personId":"p1",
         "personName":"Ania","lastUsedAt":"2026-09-01T10:00:00Z"}}},"addressTaken":false}"""
 
+    @Test fun clientConfigWithoutTokenAndAgainstAnOldBackend() = runTest {
+        respond(200, """{"socialVideoMedia":false}""")
+        assertEquals(ClientConfig(socialVideoMedia = false), client().clientConfig().valueOrNull())
+        server.takeRequest().apply {
+            assertEquals("GET", method)
+            assertEquals("/api/v1/client-config", path)
+            assertNull(getHeader("Authorization"))
+        }
+        respond(200, """{}""")
+        assertEquals(ClientConfig(socialVideoMedia = true), client(token = null).clientConfig().valueOrNull())
+        respond(404, """{"error":"no_route"}""")
+        val old = client().clientConfig()
+        assertTrue(old is ApiResult.Failed && old.code == 404 && old.error != ApiErrors.NOT_FOUND)
+    }
+
     @Test fun emailLoginWithoutToken() = runTest {
         respond(202); respond(200, ticket)
         assertEquals(ApiResult.Ok(Unit, 202), client().startEmail(" ania@wp.pl ", CodePurposes.OWNER_CONFIRMATION))

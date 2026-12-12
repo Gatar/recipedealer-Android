@@ -541,6 +541,13 @@ data class Me(
     val transferToMe get() = household.ownerTransfer?.toPersonId == personId
 }
 
+/** `GET /v1/client-config` (no token): switches the server flips for every app. */
+@Serializable
+data class ClientConfig(
+    /** false: for social video links keep only the post's caption, read no audio, video or subtitles. */
+    val socialVideoMedia: Boolean = true,
+)
+
 @Serializable
 data class PersonDevice(
     val deviceId: String,

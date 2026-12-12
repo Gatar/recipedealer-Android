@@ -29,6 +29,7 @@ import com.gatar.recipedealer.web.ExtractorScripts
 import com.gatar.recipedealer.web.TextSourceExtractor
 import com.gatar.recipedealer.web.Transcriber
 import com.gatar.recipedealer.web.WebSourceExtractor
+import com.gatar.recipedealer.settings.ClientSwitches
 import com.gatar.recipedealer.settings.EnvironmentStore
 import com.gatar.recipedealer.settings.SettingsRepository
 import com.gatar.recipedealer.store.CaptureStore
@@ -66,13 +67,15 @@ class AppContainer(val context: Context) {
     private val dataDir = environments.current.dataDir(context.filesDir)
     val settings = SettingsRepository(context, environments.current)
     val store = CaptureStore(File(dataDir, "captures"))
+    /** Server switches without a login (`GET /v1/client-config`), per environment. */
+    val clientSwitches = ClientSwitches.of(context, environments.current) { anonymousBackend().clientConfig() }
     val scripts = ExtractorScripts(context)
     val ocr = OcrEngine()
     val processor = CaptureProcessor(
         context, store,
         mapOf(
             SourceType.TEXT to TextSourceExtractor(context, scripts),
-            SourceType.WEB to WebSourceExtractor(context, scripts, ocr, Transcriber(::transcribe)),
+            SourceType.WEB to WebSourceExtractor(context, scripts, ocr, Transcriber(::transcribe), clientSwitches::socialVideoMedia),
             SourceType.IMAGE to ImageSourceExtractor(ocr),
             SourceType.PDF to PdfSourceExtractor(ocr),
         ),
