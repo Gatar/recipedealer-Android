@@ -2,6 +2,7 @@ package com.gatar.recipedealer.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -37,11 +38,12 @@ import com.gatar.recipedealer.R
 @Composable
 fun BoxScope.AiChip(compact: Boolean = false) {
     val label = stringResource(R.string.ai_illustration)
+    // TooltipBox does not pass its modifier's alignment to the parent Box: align a wrapper instead.
+    Box(Modifier.align(Alignment.BottomEnd).padding(if (compact) 3.dp else 6.dp)) {
     TooltipBox(
         positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
         tooltip = { PlainTooltip { Text(label) } },
         state = rememberTooltipState(),
-        modifier = Modifier.align(Alignment.BottomEnd).padding(if (compact) 3.dp else 6.dp),
     ) {
         Row(
             Modifier
@@ -56,5 +58,6 @@ fun BoxScope.AiChip(compact: Boolean = false) {
             Text("AI", color = Color.White.copy(alpha = 0.9f), fontSize = if (compact) 8.sp else 10.sp,
                 lineHeight = if (compact) 9.sp else 12.sp)
         }
+    }
     }
 }
