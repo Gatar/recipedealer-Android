@@ -113,6 +113,15 @@ History moved out of `CLAUDE.md` (2026-11-30). New releases are added here (`rel
   Verified with the debug build (commit cdf1e04) on the emulator against stage: delete, restore with recipes,
   joining elsewhere while paused, fresh start, back to production without a login; no crash. The release APK
   itself is not installed yet.
+- 2.3.0 (versionCode 17, 2026-12-12): 2.2.0 + minimum Android 11 (was 14; capture service untyped below Android
+  14), lint cleanup, `androidx.biometric` and its permissions out of the manifest, "Dodaj domownika/urządzenie" in
+  the phone's overflow menu, and the server's social video switch (`GET /v1/client-config`, read before each social
+  video share, also without a login; off = caption and title only). Needs backend ab340dc for the switch (in
+  production 2026-12-12; an older backend = switch on). Verified: minSdk 30 on emulators with Android 11, 12, 17
+  and the tablet (Android 14); the switch's debug build (2aba096) on the emulator against stage before the backend
+  had it (IG transcript, TikTok and YouTube subtitles as before); JVM tests and lint. Not verified: the switch
+  turned off in a real app, Google login and restore keys without `androidx.biometric`. The release APK itself is
+  not installed yet.
 - M1 skeleton: done (share target + routing, capture model + schema + contract tests, local sender, capture list).
 - M2 web capture: done. Verified on the emulator: kwestiasmaku (timeout trigger, heuristic groups), recipetineats
   (WPRM groups + JSON-LD), allrecipes, aniagotuje (microdata), ChatGPT / Gemini / Claude share links, 6 shares at
