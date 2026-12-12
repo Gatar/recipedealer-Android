@@ -7,25 +7,27 @@ paths:
   - "app/src/main/java/com/gatar/recipedealer/ui/Pairing.kt"
   - "app/src/main/java/com/gatar/recipedealer/ui/SettingsScreen.kt"
   - "app/src/main/java/com/gatar/recipedealer/ui/ApiTexts.kt"
-  - "app/src/main/java/com/gatar/recipedealer/api/**"
+  - "app/src/main/java/com/gatar/recipedealer/api/PairingCodes.kt"
+  - "app/src/main/java/com/gatar/recipedealer/account/**"
   - "app/src/main/java/com/gatar/recipedealer/RecipeDealerApp.kt"
   - "app/build.gradle.kts"
 ---
 
 # Accounts, households, server URL
 
-## Accounts (rebuild 2026-12, stage 5 of `../docs/accounts-simplification.md`; backend `docs/api.md` "Logins and sessions", "Households")
+Dated history, stage notes and rejected options: `docs/decisions.md` ("Accounts"). Reasons behind the model:
+`../docs/accounts-simplification.md` (read one section, not the whole file).
+
+## Accounts (backend `docs/api.md` "Logins and sessions", "Households")
 - Model: a household has persons (names, no logins), their devices and one owner whose login is Google or an e-mail
   address (plus an optional backup address). Every login ends in a single-use **ticket**; a ticket, a pairing code
   or a restore ticket gives the device a **Session** (`token`, `me`). No passwords, roles,
-  login codes or invitations any more. App 1.x tokens keep working after the update (the app only fetches
-  `GET /v1/me`); 1.x itself cannot talk to the new backend.
+  login codes or invitations. App 1.x cannot talk to the backend.
 - `ui/AccountScreens.kt` `LoginScreen` (route `login`, opened while `needsLogin`): the welcome flow (plan §2) as a
   small state machine (`Step`): "Dołącz do domu" (Google code scanner or a typed code → `POST /v1/auth/pair/preview`
   → "Kim jesteś?" with the owner greyed out) · "Zaloguj się lub załóż dom" (Google or e-mail code → ticket; with a
   household → "Kim jesteś?" with the owner preselected; without one → "Czy ktoś z domowników już używa aplikacji?"
-  → "Jak masz na imię?" → `POST /v1/auth/sessions` founds a household) · "Pomiń" (back, offline use; preview mode
-  is stage 6). "Kim jesteś?": a new name already in the household asks "To Ty?" first; a full household (preview /
+  → "Jak masz na imię?" → `POST /v1/auth/sessions` founds a household) · "Pomiń" (preview mode, below). "Kim jesteś?": a new name already in the household asks "To Ty?" first; a full household (preview /
   ticket `devices`, or 409 `device_limit_reached` with `replaceCandidate`) asks before replacing the least recently
   used device (`replaceDeviceId`). An expired ticket / used code goes back to the login / code step. Device name =
   the stored one or `Settings.Global.DEVICE_NAME` / the model, model = `Build.MODEL`; renamed later in "Moje konto".
@@ -70,7 +72,7 @@ paths:
   stays valid while the owner confirms. Owner mode = the owner, or another person who chose "Jestem właścicielem
   (…) i działam z tego urządzenia" (one action per confirmation there).
 
-## Preview mode (stage 6, 2026-12-11; plan §3)
+## Preview mode (plan §3)
 - No token: the welcome screen opens by itself until "Pomiń" (`welcomeSkipped`, per environment; a dead token always
   opens it). `AppSettings.signedIn` / `showWelcome`. `AppContainer.backend()` is null without a token, so nothing
   reaches the server before a login (sync, inbox, photos, dictation, workers; checked in the stage Caddy log).
@@ -85,7 +87,7 @@ paths:
   Ciebie" as "Czeka na konto" with "Zaloguj się" and goes out by itself after the login (`signIn` → `resume`).
 - Strip "Zaloguj się, żeby dodawać własne przepisy" on the recipe list and in Settings → Ogólne; no popups.
 
-## Restore keys (stage 7, 2026-12-11; plan §6; chosen over Block Store: Play requires sign-in restoration from 2027-04)
+## Restore keys (plan §6; Block Store is not used, see decisions)
 - `account/RestoreKeys.kt`: Credential Manager Restore Credentials (androidx.credentials 1.6.0, Play services ≥ 24.22,
   Android 9+, so it also works at the planned minSdk 30). One key per app on a phone; the system moves it to a new
   phone (device-to-device, or the E2E-encrypted Google backup when the phone has a screen lock and backup on; else
@@ -103,7 +105,7 @@ paths:
 - Emulator test: never uninstall / `pm clear`; a "new phone" = delete `shared_prefs/settings-stage.xml` and
   `files/stage` with `run-as` while on stage.
 
-## Deleted household (stage 8, 2026-12-11; plan §8)
+## Deleted household (plan §8)
 - A household the owner deleted can be restored for 30 days; its devices are **paused**: 403 `household_deleted` with
   `restorableUntil` → `ApiResult.Unauthorized(403, RevokeReasons.PAUSED, until)` (not from the server: our own
   reason) → `pauseForAuth` stores `revokedReason` + `restorableUntil`; the token stays. The welcome screen says
@@ -115,17 +117,16 @@ paths:
   (confirmation with the recipe count) → `POST /v1/auth/household/restore`, with the paused token when this device
   is paused (`token` null: goes on), else a new owner device (`signIn`). Permanent deletion at once: mail to
   privacy@recipedealer.com (text on the screen).
-- "Usuń dom" no longer signs out: `afterHouseholdDeleted` calls `GET /v1/me`, the 403 (or 401 `household_deleted`
+- "Usuń dom" does not sign out: `afterHouseholdDeleted` calls `GET /v1/me`, the 403 (or 401 `household_deleted`
   for an empty household, deleted for good at once) opens the welcome screen with the right text. The cache stays.
 
 ## Server and environments
-- The server is fixed per release (user, 2026-11-25): `BuildConfig.SERVER_URL` = `AppSettings.SERVER_URL`
-  (`https://api.recipedealer.com` since 1.1.1, `https://2.31.66.200` up to 1.1.0; `app/build.gradle.kts`), shown
-  read-only in Settings with the connection test; the stored `baseUrl` of older versions is ignored, so there is no
-  local mode in the app any more. A debug build may name a development server:
+- The server is fixed per release: `BuildConfig.SERVER_URL` = `AppSettings.SERVER_URL`
+  (`https://api.recipedealer.com`; `app/build.gradle.kts`), shown read-only in Settings with the connection test;
+  the stored `baseUrl` of older versions is ignored, so there is no local mode in the app. A debug build may name a development server:
   `./gradlew :app:assembleDebug -PserverUrl=http://10.0.2.2:8080`. In the Claude Code sandbox the emulator cannot
   reach a backend started from the sandbox (connect timeout): test against production instead.
-- Environments (user, 2026-12-01; plan `../docs/stage-environment.md` in the meta-repo): production
+- Environments (plan `../docs/stage-environment.md` in the meta-repo): production
   (`BuildConfig.SERVER_URL`) and stage (`SERVER_URL_STAGE` = `https://stage.recipedealer.com`; a debug build's
   `-PserverUrl=…` replaces stage). `settings/AppEnvironment.kt`: `EnvironmentStore` (prefs `environment`) holds the
   choice, read once per process; `switchTo` stores it, cancels the upload work and restarts the app

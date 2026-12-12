@@ -14,6 +14,8 @@ paths:
 
 # Capture on the phone (web, text, images, PDF, preview)
 
+Dated history and verification notes: `docs/decisions.md` ("Capture").
+
 ## Web capture (§6.3)
 `web/WebCapture.kt` (`WebCaptureRunner`): off-screen WebView → 5 s DOM quiet or 15 s hard timeout → extractor →
 Cloudflare wait (≤30 s, never OCR the challenge) → consent-wall check → late-content retries every 5 s until 30 s →
@@ -22,7 +24,7 @@ OCR fallback (whole-page snapshot, tiled ML Kit, OCR text through `loadText`, fi
 (known CMP containers + fixed/sticky layers about cookies or consent, CSS rule against re-insertion, 700 ms repaint):
 aniagotuje's Funding Choices dialog was read instead of the page. `ExtractorMerge` merges JSON-LD → microdata →
 plugins → heuristic with the group rule; heuristic notes are dropped next to ingredients and steps from structured
-data (allrecipes: they were readers' reviews). Site plugin `kwestiasmaku` (2026-11-24): its microdata has only name,
+data (allrecipes: they were readers' reviews). Site plugin `kwestiasmaku`: its microdata has only name,
 author, image and rating, so ingredients and steps came from the heuristic and every recipe was `needsReview` on the
 server; Drupal fields read with `sections` (groups = `div.wyroznione` labels between the lists). `recipe.language`
 comes from the content (`LanguageGuess`), page `lang` only breaks ties. `completeness.bestStage` = strongest stage
@@ -30,13 +32,13 @@ that gave ingredients or steps. `BrowserActivity` is the visible WebView (failur
 
 Web gotchas:
 - Pages with Trusted Types (Gemini, YouTube) reject `innerHTML` and `DOMParser`: the extractor creates a `default`
-  policy that passes strings through (`allowHtmlStrings`, 2026-12-01) before Readability. Before that Readability
-  failed, `readableText` was empty and the body scan glued Gemini's draft answers into one recipe. If the policy is
+  policy that passes strings through (`allowHtmlStrings`) before Readability (without it `readableText` is empty and the body
+  scan glues Gemini's draft answers into one recipe). If the policy is
   refused (`trustedTypes:` in `diagnostics.errors`), it still falls back to the live body.
 - Loading the same Gemini share link many times in a row gets throttled (answer stops rendering) – not a bug.
 - `WebView.enableSlowWholeDocumentDraw()` is called in `RecipeDealerApp.onCreate` (must precede any WebView).
 - Instagram / Facebook reel pages send a mobile WebView on to `instagram://…` / `fb://…`; followed, the capture was
-  the "Webpage not available" error page. `PageController.isWebNavigation` keeps the WebView on http(s) (2026-11-30).
+  the "Webpage not available" error page. `PageController.isWebNavigation` keeps the WebView on http(s).
   The page holds the full caption only in `og:title` / `<title>` (FB cuts `og:description` at ~200 chars); the body is
   an "open in app" interstitial (IG) or a cookie dialog over a black player (FB). So for these hosts
   (`SocialCaption`, before the OCR fallback, which is then skipped) the longest cleaned caption goes to `raw.text`
@@ -44,12 +46,12 @@ Web gotchas:
   the title is the caption's first line, provenance `heuristic`. A WEB capture with `raw.text` counts as usable
   (`ResultNotifier`: "Zapisałem opis posta…" instead of the failure). Captions without headings (many Polish ones)
   give no ingredients / steps on the phone; the backend structures them. Do not tune the heuristic to captions.
-- Social videos (2026-12-01, `SocialMedia`, `SocialPage`, `SocialAudio`): Instagram, Facebook, TikTok, YouTube
+- Social videos (`SocialMedia`, `SocialPage`, `SocialAudio`): Instagram, Facebook, TikTok, YouTube
   (Shorts, videos, youtu.be). No late-content retries for them. `SocialPage` runs a script in the loaded page and polls
   `window.__rdSocial`. What is said in the video joins the caption in `raw.text` under "Spoken in the video
   (automatic transcript):" (`SocialMedia.rawText`). Only a caption without a transcript goes through the
   heuristic: with a transcript ingredients and steps stay empty, so the server's heuristic step fails and Haiku reads
-  caption and transcript together (user, 2026-12-01; the server's heuristic also needs ≥ 2 ingredients and steps).
+  caption and transcript together (the server's heuristic also needs ≥ 2 ingredients and steps).
   - Instagram is loaded with `?l=1` (`SocialMedia.loadUrl`): the plain reel page is an "open in the app" screen
     without player data (its player data also loads by script, a `fetch` of the HTML does not have it); `?l=1` has
     the full caption in `og:title` and a DASH manifest with an audio-only track. The capture keeps the address
@@ -64,16 +66,16 @@ Web gotchas:
     `POST /v1/transcriptions` (Mistral on the server). Failures (old server 404, 503, offline) only leave a note in
     `diagnostics.notes` (`transcription: …`); the caption alone still makes the capture.
   - A social-video capture without ingredients and steps but with `raw.text` counts as usable and is sent like any
-    other (every usable capture is sent since 2026-12-02). Notification "Wysłane – przepis z opisu posta odczyta
+    other. Notification "Wysłane – przepis z opisu posta odczyta
     serwer.".
 - Page `lang` is not the content language (AI-chat share pages say `en` for Polish answers).
-- AI-chat shares (2026-12-01, `AiChat`; hosts as the backend's `LlmInputBuilder.sourceKind`): the page script reads
+- AI-chat shares (`AiChat`; hosts as the backend's `LlmInputBuilder.sourceKind`): the page script reads
   the turns with `innerText` (buttons such as suggested follow-ups hidden while reading) and the conversation, as
   `User:` / `Assistant:` blocks, replaces `raw.web.readableText` (Readability glued the answers together). ChatGPT
   share pages: `li[data-message-role]` (checked live); the Claude / Gemini selectors are unverified. After more than
   one question the answers may be drafts (user: people work a recipe out with the chat first): ingredients and steps
   stay empty, the capture is sent like any usable one, and the server's LLM
-  (prompt p6) takes the last complete version plus later changes.
+  prompt takes the last complete version plus later changes.
 - Chrome's link share (`text/plain`, URL in EXTRA_TEXT) carries a ~126×126 page-preview PNG in **ClipData** (no
   EXTRA_STREAM). It must not count as a shared file (it turned link shares into 0 % IMAGE captures):
   `ShareRouter.clipDataIsContent`. Shares via `adb am start` never have ClipData – test real-app shapes in
@@ -87,7 +89,7 @@ Web gotchas:
   images / pages is joined with `\f`; `lines[].page` is the image / page index.
 - PDF: text layer (`PdfRenderer.Page.getTextContents()`, API 35+ or ext S ≥ 13) + OCR of each page at 1600 px on
   white, ≤ 10 pages, original attached as `document-N.pdf`. The server refuses a capture with more than 10 pages (PDF
-  pages and photos together, 400 `too_many_pages`, backend 2026-12-08), so `CaptureLauncher` counts the pages of the
+  pages and photos together, 400 `too_many_pages`), so `CaptureLauncher` counts the pages of the
   shared PDFs before anything starts (`PdfRenderer.pageCount` on the content URI; unreadable = 1, as on the server)
   and over 10 returns `Outcome.Refused` → toast "PDF ma 34 strony, najwyżej 10. Udostępnij tylko strony z przepisem."
   (no capture is stored). Images need no check: the extractor keeps the first 10.
@@ -96,7 +98,7 @@ Web gotchas:
   24 h) stays a retry with the WorkManager backoff, shown as "Ponowię: dom wysłał w ciągu doby …".
 - `am start` has no array-of-URI extra: SEND_MULTIPLE is covered by `ShareFlowTest` (instrumented).
 
-## In-app sources: "Nowy przepis" (user, 2026-12-02)
+## In-app sources: "Nowy przepis"
 - `ui/NewRecipePicker.kt` (`rememberNewRecipePicker`, held once in `MainActivity`): bottom bar item after "Przepisy"
   (phone and tablet), the "+" in the tablet top bar and the Udostępnienia tab, the phone's "⋮" menu. Items: Wpisz
   ręcznie (manual form), Wybierz zdjęcie (`PickMultipleVisualMedia`, ≤ 10), Wybierz plik PDF / DOCX (`OpenDocument`),
@@ -109,9 +111,9 @@ Web gotchas:
 - DOCX (`capture/DocxText`, also as a share): `word/document.xml` → text (paragraph = line), sent as a TEXT capture
   with the file name as title; images in it are lost. The old binary `.doc` is not read.
 
-## Dictation: "Podyktuj przepis" (user, 2026-12-02)
+## Dictation: "Podyktuj przepis"
 - `ui/DictationScreen.kt` (route `dictate`, `DictationViewModel`) + `capture/Dictation.kt`: RECORD_AUDIO asked on the
-  first tap (granted → one more tap starts; already granted → the first tap starts; user 2026-12-02); `DictationRecorder` = MediaRecorder AAC/MP4 mono 32 kHz 64 kbit/s,
+  first tap (granted → one more tap starts; already granted → the first tap starts); `DictationRecorder` = MediaRecorder AAC/MP4 mono 32 kHz 64 kbit/s,
   pause / resume, stops at 25 min (server limit 15 MB ≈ 31 min). "Gotowe" → `BackendClient.transcribe` (existing
   `POST /v1/transcriptions`, `language` = device language) → `Dictation.send`: a TEXT capture with an empty recipe and
   only `raw.text` (`Recipe dictated by the user (automatic transcript):` + text; no on-device heuristic), action
@@ -119,7 +121,7 @@ Web gotchas:
   `needs_decision` → NEW for all) → `done`: sync, open the recipe and its editor over it (LLM results are
   `needsReview`, so the editor offers "Zatwierdzam bez zmian"); `needs_attention` → decision screen; slower →
   "dam znać powiadomieniem" (the StatusWorker notifies). Back while recording / transcribing asks first.
-- Verified on stage 2026-12-02 (emulator): transcription ~4 s, structuring + tags ~15 s, editor after ~20–25 s.
+- Typical timing: transcription ~4 s, structuring + tags ~15 s, editor after ~20–25 s.
 - Testing on the emulator (its microphone hears nothing): a debug build uses `files/dictation-test.m4a` or `.wav`
   instead of the recording when present (`run-as … cp`); macOS `say -v Zosia -o x.wav --file-format=WAVE
   --data-format=LEI16@16000 "…"` makes one (the sandbox has no AAC encoder). Delete it after the test.
@@ -127,5 +129,4 @@ Web gotchas:
 ## Preview, editing, manual entry (§6.7, D5)
 - `capture/RecipeEdits.kt`: `RecipeDraft` (form strings ↔ Recipe, items one per line), `applyEdit` (changed fields →
   provenance `user`, raw untouched, completeness recomputed), `manualCapture` (`MANUAL`, provenance `manual`).
-- A capture is not edited on the phone any more (2026-12-02: sent at once, fixed in the recipe editor afterwards); a
-  sent capture cannot change anyway (idempotent PUT answers 200 and keeps the old one).
+- A capture is not edited on the phone (sent at once, fixed in the recipe editor afterwards); a sent capture cannot change anyway (idempotent PUT answers 200 and keeps the old one).

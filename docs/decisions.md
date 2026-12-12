@@ -1,0 +1,49 @@
+# App decisions log
+
+History behind `.claude/rules/*.md`: when and why decisions were taken, the backend version a feature first needed,
+and what was tried and dropped. The rules hold the current state; read this only when the reason or the history of
+a decision matters. Releases and what was verified when: `CHANGELOG.md`. Added here instead of the rules from
+2026-12-12.
+
+## Capture (`capture.md`)
+- 2026-11-24: site plugin `kwestiasmaku`.
+- 2026-11-30: `PageController.isWebNavigation` keeps the WebView on http(s) (IG / FB reels sent it to `instagram://`).
+- 2026-12-01: Trusted Types policy (`allowHtmlStrings`). Before it Readability failed on Gemini / YouTube, so
+  `readableText` was empty and the body scan glued Gemini's draft answers into one recipe.
+- 2026-12-01: social videos (`SocialMedia`, `SocialPage`, `SocialAudio`); user: with a transcript ingredients and
+  steps stay empty so Haiku reads caption and transcript together.
+- 2026-12-01: AI-chat shares (`AiChat`); the server read them with prompt p6 then (p7 now).
+- 2026-12-02 (user): "Nowy przepis" in-app sources; dictation ("Podyktuj przepis", RECORD_AUDIO asked on the first
+  tap). Every usable capture is sent at once since this day (replaced the "review, then Wyślij" assumption and the
+  "Wysyłaj automatycznie" setting); a capture is no longer edited on the phone (fixed in the
+  recipe editor afterwards). Dictation verified on stage (emulator): transcription ~4 s, structuring + tags ~15 s,
+  editor after ~20–25 s.
+- 2026-12-08: the backend refuses captures over 10 pages, so the app counts PDF pages before starting.
+
+## Inbox and LLM (`inbox-llm.md`)
+- 2026-10-27 (backend): a candidate that matches no recipe becomes a new recipe without asking (auto-NEW).
+- 2026-10-28 (backend): LLM extraction. User: `sourceSummary` stays lower case for now, no renaming. "Odrzuć" for a
+  waiting capture (an invoice shared by mistake), needs backend b8a3535.
+- 2026-11-03 (backend): translation of new recipes. Setting on by default since app 1.2.1 (user, 2026-12-01).
+- 2026-12-02 (user): "Do decyzji" merged into the Udostępnienia tab; similar recipe in the row; "Spróbuj ponownie"
+  only for failed AI readings. Comparison needs `GET /v1/captures/{id}/extracted/{index}` (backend d19db85).
+- 2026-12-08 (backend): forced LLM only for `needs_attention` with a retryable reason, at most twice per capture.
+
+## Recipes (`recipes.md`)
+- 2026-10-25: tags agreed with the user. "Zatwierdzam bez zmian" needs backend 4857305 (2026-10-25); older backends
+  answered 200 and kept the `needsReview` flag.
+- 2026-11-03 (backend): automatic tagging of new recipes; recipe photo from the phone (`POST /v1/blobs`).
+- 2026-11-24 (user): list order by date added, list layout setting, color themes.
+- 2026-12-02 (user): recipe detail always on cards, layout only from the detail's icon; a third layout (ingredients
+  beside the photo, 1:1) was tried and dropped the same day. Main screen by screen width; the phone's title came back
+  the same evening (it fits).
+- 2026-12-12 (user): "Dodaj domownika/urządzenie" in the phone's "⋮" menu.
+
+## Accounts (`accounts.md`)
+- 2026-11-25 (user): the server is fixed per release. `https://api.recipedealer.com` since 1.1.1,
+  `https://2.31.66.200` up to 1.1.0.
+- 2026-12-01 (user): production / stage environments in the app.
+- 2026-12 (stage 5 of `../docs/accounts-simplification.md`): accounts rebuild. App 1.x tokens kept working after the
+  update to 2.0.0 (the app only fetches `GET /v1/me`); 1.x itself cannot talk to the new backend.
+- 2026-12-11: stage 6 preview mode; stage 7 restore keys, chosen over Block Store because Play requires sign-in
+  restoration from 2027-04; stage 8 deleted household ("Usuń dom" stopped signing out).

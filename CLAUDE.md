@@ -11,7 +11,8 @@ The full task description is `final-app.md` (sections referenced below as §N). 
 - Do not tune the heading heuristics to a single AI-chat answer; the backend handles the rest.
 - When a decision or assumption in `final-app.md` turns out wrong: tell the user, update the docs.
 - Where knowledge goes: rules and pitfalls here; notes for one area in `.claude/rules/` (loaded when matching files
-  are read or edited); releases and what was verified when in `CHANGELOG.md`. Keep this file short.
+  are read or edited), written as the current state; dated history, reasons and dropped options in
+  `docs/decisions.md`; releases and what was verified when in `CHANGELOG.md`. Keep this file short.
 
 ## Area notes (`.claude/rules/`, read the file when working on the area)
 - `capture.md`: web capture pipeline, text / image / PDF extraction, preview and manual entry, WebView gotchas.
@@ -28,10 +29,9 @@ Deviation from §6.5 / §7.2 (told the user): a `screenshot` attachment (long sc
 height > 2.5 × width) keeps its width (≤ 1600 px) and full height (≤ 20 000 px) instead of a 1600 px long edge –
 a 1080×11513 page scaled to 1600 px would be ~150 px wide and unreadable for vision.
 
-Sending (user, 2026-12-02; replaced the "review, then Wyślij" assumption and the "Wysyłaj automatycznie" setting):
-every usable capture (`ResultNotifier.isUsable`) is sent right after extraction; the server decides (auto-NEW, or
-it waits for the user in "Czeka na Ciebie"). An unusable one stays on the phone as failed. Instrumented tests run
-without a login (the install wipes it), so their captures never reach a server.
+Sending (replaced the "review, then Wyślij" assumption of `final-app.md`): every usable capture
+(`ResultNotifier.isUsable`) is sent right after extraction; the server decides (auto-NEW, or it waits for the user
+in "Czeka na Ciebie"). An unusable one stays on the phone as failed. Instrumented tests run without a login (the install wipes it), so their captures never reach a server.
 
 ## Layout
 - `model/Capture.kt` – contract data classes (kotlinx.serialization; property order = JSON key order).
