@@ -78,7 +78,7 @@ in "Czeka na Ciebie"). An unusable one stays on the phone as failed. Instrumente
   cleaned up afterwards). Manual tests on the emulator: `emulator-tester` agent (`../.claude/agents/`; returns a
   verdict and screenshot paths, never changes code).
 
-## Release APK (phones get it as a file, no Play Store, no adb; `release-apk` skill in `../.claude/skills/`)
+## Release APK (household phones get it as a file, no adb; `release-apk` skill in `../.claude/skills/`; Play Store releases: `../docs/play-store-app.md`)
 - Signing key outside both repos: `../signing/recipedealer-release.jks` (PKCS12, alias `recipedealer`) + its password
   in `../signing/store-password.txt`; `app/build.gradle.kts` picks them up, without them the release is unsigned.
   Losing the key = no updates (uninstall + new login). The user keeps a backup. Never commit or print the password.
