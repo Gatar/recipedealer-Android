@@ -150,7 +150,10 @@ private fun PhotoCard(cached: CachedRecipe, modifier: Modifier) {
     Card(modifier) {
         val image = cachedImage(cached.imageKey, 1600) { recipeImage(cached, it) }
         val photo = Modifier.fillMaxWidth().aspectRatio(3f / 2f).clip(RoundedCornerShape(12.dp))
-        if (image != null) Image(image, null, photo, contentScale = ContentScale.Crop)
+        if (image != null) Box(photo) {
+            Image(image, null, Modifier.matchParentSize(), contentScale = ContentScale.Crop)
+            if (cached.thumbnailGenerated) AiChip()
+        }
         else Box(photo.background(LocalCardColors.current.page.copy(alpha = 0.6f)), contentAlignment = Alignment.Center) {
             Icon(Icons.Default.Restaurant, null, Modifier.size(64.dp), tint = InkMuted)
         }

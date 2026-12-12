@@ -37,6 +37,13 @@ class ImageCache(
         }.getOrNull()?.let { write(f, it) }
     }
 
+    /** Stores bundled bytes as the blob [sha256] (the app's sample sketches); returns it. */
+    fun put(sha256: String, bytes: ByteArray): File? {
+        if (!BLOB_ID.matches(sha256)) return null
+        val f = File(dir, sha256)
+        return if (f.exists()) f else write(f, bytes)
+    }
+
     /** Another household (or none): its photos go too. */
     fun clear() {
         dir.deleteRecursively()

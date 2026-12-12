@@ -321,10 +321,10 @@ fun RecipeListScreen(
                     }
                     items(shown, key = { it.recipeId }) { r ->
                         if (grid) {
-                            RecipeCard(r.title, r.imageKey, r.thumbnail, columns, r.sample) { onOpen(r.recipeId) }
+                            RecipeCard(r.title, r.imageKey, r.thumbnail, columns, r.sample, r.generated) { onOpen(r.recipeId) }
                         } else {
                             Column {
-                                RecipeRow(r.title, r.subtitle, r.needsReview, r.imageKey, r.thumbnail, r.sample) { onOpen(r.recipeId) }
+                                RecipeRow(r.title, r.subtitle, r.needsReview, r.imageKey, r.thumbnail, r.sample, r.generated) { onOpen(r.recipeId) }
                                 HorizontalDivider()
                             }
                         }
@@ -416,6 +416,7 @@ fun RecipeRow(
     imageKey: Any,
     thumbnail: (suspend (ImageCache) -> File?)?,
     sample: Boolean = false,
+    generated: Boolean = false,
     onClick: () -> Unit,
 ) {
     Row(
@@ -425,8 +426,10 @@ fun RecipeRow(
         Box(Modifier.size(56.dp).clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
             contentAlignment = Alignment.Center) {
             val image = thumbnail?.let { cachedImage(imageKey, 200, it) }
-            if (image != null) Image(image, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-            else Icon(Icons.Default.Restaurant, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (image != null) {
+                Image(image, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                if (generated) AiChip(compact = true)
+            } else Icon(Icons.Default.Restaurant, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -452,6 +455,7 @@ private fun RecipeCard(
     thumbnail: (suspend (ImageCache) -> File?)?,
     columns: Int,
     sample: Boolean,
+    generated: Boolean,
     onClick: () -> Unit,
 ) {
     val shape = RoundedCornerShape(12.dp)
@@ -462,8 +466,10 @@ private fun RecipeCard(
             contentAlignment = Alignment.Center,
         ) {
             val image = thumbnail?.let { cachedImage(imageKey, if (columns == 1) 900 else 500, it) }
-            if (image != null) Image(image, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-            else Icon(Icons.Default.Restaurant, null, Modifier.size(if (columns == 1) 64.dp else 40.dp),
+            if (image != null) {
+                Image(image, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                if (generated) AiChip(compact = columns >= 3)
+            } else Icon(Icons.Default.Restaurant, null, Modifier.size(if (columns == 1) 64.dp else 40.dp),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Text(
@@ -488,13 +494,15 @@ private class ListRow(
     val imageKey: Any,
     val thumbnail: suspend (ImageCache) -> File?,
     val sample: Boolean = false,
+    val generated: Boolean = false,
 ) {
     constructor(r: CachedRecipe) : this(r.recipeId, r.title, r.sourceSummary, r.needsReview,
-        r.imageKey, { recipeImage(r, it) }, r.sample)
+        r.imageKey, { recipeImage(r, it) }, r.sample, r.thumbnailGenerated)
 
     constructor(h: SearchHit, cached: CachedRecipe?) : this(h.recipeId, h.title ?: cached?.title, h.sourceSummary ?: cached?.sourceSummary,
         cached?.needsReview == true, cached?.imageKey ?: h.thumbnailBlob ?: h.recipeId,
-        { images -> cached?.let { recipeImage(it, images) } ?: h.thumbnailBlob?.let { images.blob(it) } }, cached?.sample == true)
+        { images -> cached?.let { recipeImage(it, images) } ?: h.thumbnailBlob?.let { images.blob(it) } }, cached?.sample == true,
+        cached?.thumbnailGenerated ?: (h.thumbnailBlob != null && h.thumbnailKind == "generated"))
 }
 
 /**

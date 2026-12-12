@@ -27,6 +27,8 @@ data class CachedRecipe(
     val recipe: JsonObject,
     val sourceSummary: String? = null,
     val thumbnailBlob: String? = null,
+    /** `generated`: [thumbnailBlob] is an AI sketch of the dish (marked in the UI), else a photo. */
+    val thumbnailKind: String? = null,
     /** Tag ids (`category:tag`) in catalog order. */
     val tags: List<String> = emptyList(),
     /** From `GET /v1/recipes/{id}`. */
@@ -53,6 +55,8 @@ data class CachedRecipe(
         ?.takeIf { it.isNotBlank() }
     /** Changes whenever the shown photo changes (bitmap cache key). */
     val imageKey: String get() = thumbnailBlob ?: imageUrl ?: recipeId
+    /** The shown image is the server's AI sketch of the dish (the recipe has no photo). */
+    val thumbnailGenerated: Boolean get() = thumbnailBlob != null && thumbnailKind == "generated"
     fun content(): Recipe = RecipeJson.decode(recipe)
 }
 
@@ -105,6 +109,7 @@ class RecipeCache(private val file: File) {
                 recipe = item.recipe!!,
                 sourceSummary = item.sourceSummary,
                 thumbnailBlob = item.thumbnailBlob,
+                thumbnailKind = item.thumbnailKind,
                 tags = item.tags,
                 sample = item.sample,
                 urls = old?.urls.orEmpty(),
@@ -160,6 +165,7 @@ class RecipeCache(private val file: File) {
             recipe = view.recipe,
             sourceSummary = view.sourceSummary,
             thumbnailBlob = view.thumbnailBlob,
+            thumbnailKind = view.thumbnailKind,
             tags = view.tags,
             urls = view.urls,
             origin = view.origin,

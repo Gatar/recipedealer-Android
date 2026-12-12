@@ -10,6 +10,7 @@ import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -62,6 +63,15 @@ class RecipeSyncTest {
             assertEquals("A", it.recipe["author"].toString().trim('"'))
             assertEquals(listOf("x"), it.content().ingredientGroups.single().items)
         }
+    }
+
+    @Test fun generatedThumbnailIsMarkedAndAMissingKindMeansPhoto() = runTest {
+        val sketch = live("s", "Żurek").replace("\"thumbnailBlob\"", "\"thumbnailKind\":\"generated\",\"thumbnailBlob\"")
+        page(sketch + "," + live("p", "Bigos"), "c1", hasMore = false)
+        sync.sync()
+        assertTrue(cache.get("s")!!.thumbnailGenerated)
+        assertFalse(cache.get("p")!!.thumbnailGenerated)
+        assertTrue(RecipeCache(file).get("s")!!.thumbnailGenerated)
     }
 
     @Test fun incrementalSyncUsesCursorAndAppliesTombstones() = runTest {

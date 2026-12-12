@@ -112,6 +112,8 @@ data class RecipeMatch(
     val sourceSummary: String? = null,
     val thumbnailBlob: String? = null,
     val updatedAt: String? = null,
+    /** `photo` | `generated` (an AI sketch of the dish); absent on older backends = photo. */
+    val thumbnailKind: String? = null,
 )
 
 /** `GET /v1/recipes` sync feed page. */
@@ -130,6 +132,8 @@ data class SyncItem(
     val recipe: JsonObject? = null,
     val sourceSummary: String? = null,
     val thumbnailBlob: String? = null,
+    /** `photo` | `generated` (an AI sketch of the dish); absent on older backends = photo. */
+    val thumbnailKind: String? = null,
     /** Tag ids (`category:tag`) in catalog order. */
     val tags: List<String> = emptyList(),
     /** A recipe of the household's sample pack (backend 1d2b1fd; absent = false). */
@@ -149,6 +153,8 @@ data class RecipeView(
     val recipe: JsonObject,
     val sourceSummary: String? = null,
     val thumbnailBlob: String? = null,
+    /** `photo` | `generated` (an AI sketch of the dish); absent on older backends = photo. */
+    val thumbnailKind: String? = null,
     val urls: List<String> = emptyList(),
     val tags: List<String> = emptyList(),
     val createdAt: String? = null,
@@ -246,6 +252,8 @@ data class SearchHit(
     val sourceSummary: String? = null,
     val thumbnailBlob: String? = null,
     val updatedAt: String? = null,
+    /** `photo` | `generated` (an AI sketch of the dish); absent on older backends = photo. */
+    val thumbnailKind: String? = null,
 )
 
 /** `GET /v1/tags` and the answer of every catalog change: categories and tags in the user's order. */

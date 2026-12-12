@@ -7,6 +7,7 @@ paths:
   - "app/src/main/java/com/gatar/recipedealer/ui/RecipePhotoPicker.kt"
   - "app/src/main/java/com/gatar/recipedealer/ui/ManualEntryScreen.kt"
   - "app/src/main/java/com/gatar/recipedealer/ui/TabletRecipeView.kt"
+  - "app/src/main/java/com/gatar/recipedealer/ui/AiChip.kt"
   - "app/src/main/java/com/gatar/recipedealer/ui/TagScreens.kt"
   - "app/src/main/java/com/gatar/recipedealer/ui/SettingsScreen.kt"
   - "app/src/main/java/com/gatar/recipedealer/ui/theme/**"
@@ -34,6 +35,11 @@ Dated history and minimum backend versions: `docs/decisions.md` ("Recipes").
   `"<id>-gzip"` and the backend then answers 412 to `If-Match`.
 - Web recipes have `thumbnailBlob` (server copy of `images[0]`): the app shows the blob first, the `images[0]` URL
   only as a fallback (`recipeImage`).
+- `thumbnailKind` `generated` (backend: a default dish sketch, the recipe has no photo; absent = photo) →
+  `CachedRecipe.thumbnailGenerated` → `AiChip` ("✦ AI", semi-transparent, bottom-right, tooltip and
+  `contentDescription` "Ilustracja wygenerowana przez AI") on cards, rows and the detail photo. Preview mode: the 4
+  bundled samples get the same sketches (`assets/samples/images/`, byte-identical to the backend catalog, stored in
+  `ImageCache` under their SHA-256 by `seedSamples`, so the server's sample copy hits the cache after a login).
 
 ## Look
 - Color theme: setting `colorTheme`, a select in Settings applied at once. SYSTEM = the original

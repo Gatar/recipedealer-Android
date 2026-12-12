@@ -31,6 +31,20 @@ class SampleRecipesTest {
         if (backend.exists()) assertEquals(backend.readText(), pack)
     }
 
+    @Test fun everySampleHasASketchIdenticalToTheBackendCatalog() {
+        val titles = SampleRecipes.parse(pack).map { it.title }
+        assertEquals(titles.toSet(), SampleRecipes.IMAGES.keys)
+        SampleRecipes.IMAGES.values.forEach { asset ->
+            val bundled = File("src/main/assets/$asset")
+            assertTrue(asset, bundled.exists())
+            val backend = File("../../RecipeDealerBE-PoC/src/main/resources/dish-catalog/images/" + bundled.name)
+            if (backend.exists()) assertTrue(asset, backend.readBytes().contentEquals(bundled.readBytes()))
+        }
+        val samples = SampleRecipes.parse(pack, mapOf("Szybka szarlotka" to "a".repeat(64)))
+        assertTrue(samples.single { it.title == "Szybka szarlotka" }.thumbnailGenerated)
+        assertEquals(1, samples.count { it.thumbnailGenerated })
+    }
+
     @Test fun samplesSeedOnlyAnEmptyCacheAndGoAtLogin() {
         val cache = RecipeCache(File(tmp.newFolder("r"), "recipes.json"))
         cache.seedBundledSamples(SampleRecipes.parse(pack))

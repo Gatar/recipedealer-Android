@@ -63,6 +63,7 @@
     <string name="gate_later">Nie teraz</string>
     <string name="preview_banner">Zaloguj się, żeby dodawać własne przepisy.</string>
     <string name="sample_badge">Przykład</string>
+    <string name="ai_illustration">Ilustracja wygenerowana przez AI</string>
     <string name="sample_bundled_note">Przepis przykładowy. Po założeniu konta dostaniesz go w swoim domu i będzie można go zmieniać.</string>
     <string name="status_needs_account">Czeka na konto</string>
     <string name="shares_needs_account">Zaloguj się, żeby wysłać przepis.</string>

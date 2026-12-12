@@ -100,7 +100,15 @@ class AppContainer(val context: Context) {
         if (settings.current.signedIn) return
         val json = runCatching { context.assets.open(SampleRecipes.ASSET).use { it.readBytes().decodeToString() } }.getOrNull()
             ?: return
-        recipes.seedBundledSamples(SampleRecipes.parse(json))
+        val sketches = SampleRecipes.IMAGES.mapNotNull { (title, asset) ->
+            runCatching {
+                val bytes = context.assets.open(asset).use { it.readBytes() }
+                val sha = java.security.MessageDigest.getInstance("SHA-256").digest(bytes)
+                    .joinToString("") { "%02x".format(it) }
+                images.put(sha, bytes)?.let { title to sha }
+            }.getOrNull()
+        }.toMap()
+        recipes.seedBundledSamples(SampleRecipes.parse(json, sketches))
     }
 
     /** Queue a capture for sending (backend from the settings, else the local sender). */
