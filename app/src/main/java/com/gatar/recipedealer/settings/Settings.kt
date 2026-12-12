@@ -1,6 +1,7 @@
 package com.gatar.recipedealer.settings
 
 import android.content.Context
+import androidx.core.content.edit
 import com.gatar.recipedealer.BuildConfig
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -128,29 +129,29 @@ class SettingsRepository(context: Context, private val environment: AppEnvironme
     @Synchronized
     fun update(change: (AppSettings) -> AppSettings) {
         val s = change(current)
-        session.edit()
-            .putString(TOKEN, s.token.trim())
-            .putString(USER_NAME, s.personName)
-            .putString(HOUSEHOLD_NAME, s.householdName)
-            .putString(REVOKED_REASON, s.revokedReason)
-            .putString(RESTORABLE_UNTIL, s.restorableUntil)
-            .putString(DEVICE_NAME, s.deviceName.trim())
-            .putString(HOUSEHOLD_ID, s.householdId)
-            .putBoolean(AUTH_REJECTED, s.authRejected)
-            .putBoolean(WELCOME_SKIPPED, s.welcomeSkipped)
-            .putBoolean(RESTORE_CHECKED, s.restoreChecked)
-            .commit()
-        prefs.edit()
-            .putBoolean(BACKGROUND, s.backgroundMode)
-            .remove(AUTO_SEND)
-            .putString(DETAIL_LAYOUT, s.detailLayout?.name)
-            .putBoolean(DETAIL_THEMED, s.detailThemed)
-            .remove(TABLET_VIEW) // carried over into detailLayout by read()
-            .putBoolean(TAG_COLUMN, s.tagColumn)
-            .putInt(LIST_COLUMNS, s.listColumns)
-            .putString(COLOR_THEME, s.colorTheme.name)
-            .putBoolean(TRANSLATE_NEW, s.translateNew)
-            .apply()
+        session.edit(commit = true) {
+            putString(TOKEN, s.token.trim())
+            putString(USER_NAME, s.personName)
+            putString(HOUSEHOLD_NAME, s.householdName)
+            putString(REVOKED_REASON, s.revokedReason)
+            putString(RESTORABLE_UNTIL, s.restorableUntil)
+            putString(DEVICE_NAME, s.deviceName.trim())
+            putString(HOUSEHOLD_ID, s.householdId)
+            putBoolean(AUTH_REJECTED, s.authRejected)
+            putBoolean(WELCOME_SKIPPED, s.welcomeSkipped)
+            putBoolean(RESTORE_CHECKED, s.restoreChecked)
+        }
+        prefs.edit {
+            putBoolean(BACKGROUND, s.backgroundMode)
+            remove(AUTO_SEND)
+            putString(DETAIL_LAYOUT, s.detailLayout?.name)
+            putBoolean(DETAIL_THEMED, s.detailThemed)
+            remove(TABLET_VIEW) // carried over into detailLayout by read()
+            putBoolean(TAG_COLUMN, s.tagColumn)
+            putInt(LIST_COLUMNS, s.listColumns)
+            putString(COLOR_THEME, s.colorTheme.name)
+            putBoolean(TRANSLATE_NEW, s.translateNew)
+        }
         _settings.value = read()
     }
 

@@ -27,6 +27,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.gatar.recipedealer.R
@@ -42,12 +43,13 @@ import java.util.Locale
 @Composable
 fun ExtractionStatsScreen(recipeId: String, onBack: () -> Unit) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     var stats by remember { mutableStateOf<ExtractionStats?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(recipeId) {
         val r = context.container.backend()?.extractionStats(recipeId) ?: Inbox.NO_BACKEND
         stats = (r as? ApiResult.Ok)?.value
-        error = if (isMissingRoute(r)) context.getString(R.string.stats_unsupported) else apiErrorText(context, r)
+        error = if (isMissingRoute(r)) resources.getString(R.string.stats_unsupported) else apiErrorText(context, r)
     }
     Scaffold(
         topBar = {

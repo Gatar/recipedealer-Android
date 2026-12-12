@@ -2,6 +2,7 @@ package com.gatar.recipedealer.capture
 
 import android.content.Context
 import android.media.MediaRecorder
+import android.os.Build
 import com.gatar.recipedealer.container
 import com.gatar.recipedealer.model.Raw
 import com.gatar.recipedealer.model.SourceType
@@ -52,7 +53,8 @@ object Dictation {
 
 /** One recording into [file]; [amplitude] (0..1) for the animation while it runs. */
 class DictationRecorder(context: Context, val file: File, onMaxDuration: () -> Unit) {
-    private val recorder = MediaRecorder(context).apply {
+    private val recorder = (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) MediaRecorder(context)
+        else @Suppress("DEPRECATION") MediaRecorder()).apply {
         setAudioSource(MediaRecorder.AudioSource.MIC)
         setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
         setAudioEncoder(MediaRecorder.AudioEncoder.AAC)

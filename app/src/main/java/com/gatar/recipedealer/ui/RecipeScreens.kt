@@ -52,7 +52,6 @@ import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.RadioButton
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
@@ -87,6 +86,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -133,6 +133,7 @@ fun RecipeListScreen(
     onLogin: () -> Unit = {},
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val container = context.container
     val account by container.settings.settings.collectAsStateWithLifecycle()
     val recipes by container.recipes.recipes.collectAsStateWithLifecycle()
@@ -178,7 +179,7 @@ fun RecipeListScreen(
         if (query.isBlank()) return@LaunchedEffect
         delay(300)
         val r = container.backend()?.search(query.trim()) ?: return@LaunchedEffect
-        if (r is ApiResult.Ok) hits = r.value else searchNote = context.getString(R.string.search_local)
+        if (r is ApiResult.Ok) hits = r.value else searchNote = resources.getString(R.string.search_local)
     }
     val local = remember(recipes, query) { LocalSearch.filter(recipes, query) }
     val byId = remember(recipes) { recipes.associateBy { it.recipeId } }
@@ -194,7 +195,7 @@ fun RecipeListScreen(
     }
     // A wide screen (tablet) keeps the full top bar and the tag column; a phone has no title, a "⋮" menu and the tags
     // in a popup (user, 2026-12-02). By screen width, not by the "tablet view" setting (that one is the recipe's look).
-    val wide = LocalConfiguration.current.screenWidthDp >= WIDE_SCREEN_DP
+    val wide = windowSizeDp().width.value >= WIDE_SCREEN_DP
     var tagPopup by rememberSaveable { mutableStateOf(false) }
     val showColumn = wide && settings.tagColumn && used.isNotEmpty()
     /** 0 = list, else the grid's column count. */
@@ -541,6 +542,7 @@ fun RecipeDetailScreen(
     onGate: () -> Unit = {},
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val container = context.container
     val all by container.recipes.recipes.collectAsStateWithLifecycle()
     val cached = all.firstOrNull { it.recipeId == recipeId }
@@ -548,7 +550,7 @@ fun RecipeDetailScreen(
     var note by remember { mutableStateOf<String?>(null) }
     var mergedInto by remember { mutableStateOf(container.recipes.redirect(recipeId)) }
     val settings by container.settings.settings.collectAsStateWithLifecycle()
-    val layout = settings.detailLayout(LocalConfiguration.current.screenWidthDp >= WIDE_SCREEN_DP)
+    val layout = settings.detailLayout(windowSizeDp().width.value >= WIDE_SCREEN_DP)
     val catalog by container.tags.catalog.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     var picking by remember { mutableStateOf(false) }
@@ -559,12 +561,12 @@ fun RecipeDetailScreen(
         when (val r = client.setRecipeTags(recipeId, tags)) {
             is ApiResult.Ok -> {
                 container.recipes.setTags(recipeId, r.value.tags)
-                note = context.getString(R.string.tags_saved)
+                note = resources.getString(R.string.tags_saved)
             }
             is ApiResult.Failed -> note = if (r.error == ApiErrors.UNKNOWN_TAG) {
                 container.tags.refresh(client)
-                context.getString(R.string.tag_unknown)
-            } else if (isMissingRoute(r)) context.getString(R.string.tags_unsupported)
+                resources.getString(R.string.tag_unknown)
+            } else if (isMissingRoute(r)) resources.getString(R.string.tags_unsupported)
             else apiErrorText(context, r)
             else -> note = apiErrorText(context, r)
         }
@@ -578,9 +580,9 @@ fun RecipeDetailScreen(
                 val target = if (r.error == ApiErrors.RECIPE_MERGED) r.details.firstNotNullOfOrNull { UUID.find(it)?.value } else null
                 container.recipes.remove(recipeId, target)
                 mergedInto = target
-                note = context.getString(if (r.error == ApiErrors.RECIPE_MERGED) R.string.recipe_merged else R.string.recipe_deleted)
+                note = resources.getString(if (r.error == ApiErrors.RECIPE_MERGED) R.string.recipe_merged else R.string.recipe_deleted)
             } else note = apiErrorText(context, r)
-            is ApiResult.Retry -> note = if (cached != null) context.getString(R.string.recipe_offline) else apiErrorText(context, r)
+            is ApiResult.Retry -> note = if (cached != null) resources.getString(R.string.recipe_offline) else apiErrorText(context, r)
             else -> note = apiErrorText(context, r)
         }
     }

@@ -1,8 +1,8 @@
 package com.gatar.recipedealer.capture
 
 object TextCleaner {
-    private val ZERO_WIDTH = Regex("[​‌‍⁠﻿]")
-    private val NBSP = Regex("[   ]")
+    private val ZERO_WIDTH = Regex("[\u200B\u200C\u200D\u2060\uFEFF]")
+    private val NBSP = Regex("[\u00A0\u202F\u2007]")
     private val TRAILING_SPACE = Regex("[ \t]+\n")
     private val BLANK_RUNS = Regex("\n{3,}")
 

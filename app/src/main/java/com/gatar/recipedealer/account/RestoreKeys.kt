@@ -84,7 +84,8 @@ object RestoreKeys {
             return false
         }
         val responseJson = (response as? CreateRestoreCredentialResponse)?.responseJson
-            ?: CreateRestoreCredentialResponse.createFrom(response.data).responseJson
+            ?: response.data.getString(CreateRestoreCredentialResponse.BUNDLE_KEY_CREATE_RESTORE_CREDENTIAL_RESPONSE)
+            ?: run { Log.w(TAG, "restore key not created: empty response"); return false }
         val stored = client.putRestoreKey(responseJson)
         if (stored !is ApiResult.Ok) Log.w(TAG, "restore key refused: $stored")
         return stored is ApiResult.Ok

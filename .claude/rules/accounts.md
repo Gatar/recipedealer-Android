@@ -89,7 +89,7 @@ Dated history, stage notes and rejected options: `docs/decisions.md` ("Accounts"
 
 ## Restore keys (plan §6; Block Store is not used, see decisions)
 - `account/RestoreKeys.kt`: Credential Manager Restore Credentials (androidx.credentials 1.6.0, Play services ≥ 24.22,
-  Android 9+, so it also works at the planned minSdk 30). One key per app on a phone; the system moves it to a new
+  Android 9+, below minSdk 30). One key per app on a phone; the system moves it to a new
   phone (device-to-device, or the E2E-encrypted Google backup when the phone has a screen lock and backup on; else
   `E2eeUnavailableException` → created with `isCloudBackupEnabled = false`). Uninstall / `pm clear` delete it.
 - Registration: `AppContainer.ensureRestoreKey(activity)` (MainActivity, whenever signed in): `GET /v1/me`

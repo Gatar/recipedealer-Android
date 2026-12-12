@@ -12,7 +12,7 @@ android {
 
     defaultConfig {
         applicationId = "com.gatar.recipedealer"
-        minSdk = 34
+        minSdk = 30
         targetSdk = 37
         versionCode = 16
         versionName = "2.2.0"
@@ -84,6 +84,11 @@ tasks.withType<Test>().configureEach {
     // `-PtestTmpDir=…`: temp dir of the test JVM (the Claude Code sandbox cannot write the system one)
     providers.gradleProperty("testTmpDir").orNull?.let { systemProperty("java.io.tmpdir", it) }
 }
+
+// androidx.biometric (from androidx.credentials, also through googleid) is used only by the credential-provider
+// classes (apps that store passwords for others), never by a caller like this app: excluded everywhere so its
+// USE_BIOMETRIC / USE_FINGERPRINT permissions stay out of the manifest (Play Store plan §2).
+configurations.configureEach { exclude(group = "androidx.biometric") }
 
 dependencies {
     implementation(platform(libs.androidx.compose.bom))

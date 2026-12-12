@@ -6,9 +6,14 @@ import android.graphics.BitmapRegionDecoder
 import android.graphics.Matrix
 import android.graphics.Rect
 import android.media.ExifInterface
+import android.os.Build
+import androidx.core.graphics.scale
 import java.io.File
 
-/** Decoding of shared images: EXIF orientation, tiles for OCR, downscaled JPEG attachments. */
+/**
+ * Decoding of shared images: EXIF orientation, tiles for OCR, downscaled JPEG attachments. The platform's
+ * ExifInterface is enough from Android 11 on (`lint.xml`).
+ */
 object ImageFiles {
     /** [width] × [height] after applying [rotation] (degrees clockwise from EXIF). */
     data class Info(val width: Int, val height: Int, val rotation: Int, val rawWidth: Int, val rawHeight: Int)
@@ -46,6 +51,10 @@ object ImageFiles {
         return s
     }
 
+    private fun regionDecoder(file: File): BitmapRegionDecoder =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) BitmapRegionDecoder.newInstance(file.path)
+        else @Suppress("DEPRECATION") BitmapRegionDecoder.newInstance(file.path, false)!!
+
     private fun rotate(b: Bitmap, degrees: Int): Bitmap {
         if (degrees == 0) return b
         val r = Bitmap.createBitmap(b, 0, 0, b.width, b.height, Matrix().apply { postRotate(degrees.toFloat()) }, true)
@@ -73,7 +82,7 @@ object ImageFiles {
                 override fun close() = bmp.recycle()
             }
         }
-        val decoder = BitmapRegionDecoder.newInstance(file.path)
+        val decoder = regionDecoder(file)
         val sample = sampleFor(info.width, OCR_MAX_WIDTH)
         return object : TileSource {
             override val width = info.width
@@ -100,7 +109,7 @@ object ImageFiles {
         val sample = if (screenshot) downSample(info.width, targetW) else downSample(maxOf(info.width, info.height), maxOf(targetW, targetH))
         val opts = BitmapFactory.Options().apply { inSampleSize = sample }
         val decoded = if (info.rotation == 0 && visibleHeight < info.height) {
-            BitmapRegionDecoder.newInstance(file.path).let { d ->
+            regionDecoder(file).let { d ->
                 try { d.decodeRegion(Rect(0, 0, info.width, visibleHeight), opts) } finally { d.recycle() }
             }
         } else {
@@ -108,7 +117,7 @@ object ImageFiles {
         } ?: error("cannot decode ${file.name}")
         val rotated = rotate(decoded, info.rotation)
         val scaled = if (rotated.width == targetW && rotated.height == targetH) rotated
-            else Bitmap.createScaledBitmap(rotated, targetW, targetH, true).also { if (it !== rotated) rotated.recycle() }
+            else rotated.scale(targetW, targetH).also { if (it !== rotated) rotated.recycle() }
         out.outputStream().use { scaled.compress(Bitmap.CompressFormat.JPEG, 85, it) }
         return (scaled.width to scaled.height).also { scaled.recycle() }
     }

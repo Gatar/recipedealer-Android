@@ -46,6 +46,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -100,6 +102,7 @@ private sealed interface Step {
 @Composable
 fun LoginScreen(gate: String? = null, onBack: () -> Unit, onDone: () -> Unit) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val container = context.container
     // "Pomiń" / back: preview mode (plan §3); the welcome screen stops opening by itself
     fun skip() {
@@ -128,7 +131,7 @@ fun LoginScreen(gate: String? = null, onBack: () -> Unit, onDone: () -> Unit) {
         if (s.authRejected && s.revokedReason == RevokeReasons.PAUSED) {
             val me = (container.backend()?.me() as? ApiResult.Ok)?.value ?: return@LaunchedEffect
             container.resumeAfterRestore(me)
-            Toast.makeText(context, context.getString(R.string.restore_household_done, me.household.name), Toast.LENGTH_LONG).show()
+            Toast.makeText(context, resources.getString(R.string.restore_household_done, me.household.name), Toast.LENGTH_LONG).show()
             onDone()
         }
     }
@@ -136,8 +139,8 @@ fun LoginScreen(gate: String? = null, onBack: () -> Unit, onDone: () -> Unit) {
     fun done(session: Session, newHousehold: Boolean) {
         container.signIn(session)
         Toast.makeText(context,
-            if (newHousehold) context.getString(R.string.welcome_household_created)
-            else context.getString(R.string.welcome_signed_in, session.me.personName, session.me.household.name),
+            if (newHousehold) resources.getString(R.string.welcome_household_created)
+            else resources.getString(R.string.welcome_signed_in, session.me.personName, session.me.household.name),
             Toast.LENGTH_LONG).show()
         onDone()
     }
@@ -145,7 +148,7 @@ fun LoginScreen(gate: String? = null, onBack: () -> Unit, onDone: () -> Unit) {
     fun onTicket(t: Ticket) = when {
         t.deletedHousehold != null -> go(Step.RestoreHousehold(t))
         t.household != null -> go(Step.Who(t.household, ticket = t))
-        t.addressTaken -> error = context.getString(R.string.auth_address_taken)
+        t.addressTaken -> error = resources.getString(R.string.auth_address_taken)
         else -> go(Step.AskExisting(t))
     }
 
@@ -182,20 +185,20 @@ fun LoginScreen(gate: String? = null, onBack: () -> Unit, onDone: () -> Unit) {
                 )
                 is Step.NewHousehold -> NewHouseholdStep(s.ticket,
                     onDone = { done(it, newHousehold = true) },
-                    onExpired = { go(Step.Login); error = context.getString(R.string.auth_ticket_expired) })
+                    onExpired = { go(Step.Login); error = resources.getString(R.string.auth_ticket_expired) })
                 is Step.RestoreHousehold -> RestoreHouseholdStep(s.ticket,
                     onRestored = { token, me ->
                         if (token == null) container.resumeAfterRestore(me) else container.signIn(Session(token, me))
-                        Toast.makeText(context, context.getString(R.string.restore_household_done, me.household.name),
+                        Toast.makeText(context, resources.getString(R.string.restore_household_done, me.household.name),
                             Toast.LENGTH_LONG).show()
                         onDone()
                     },
-                    onExpired = { go(Step.Login); error = context.getString(R.string.auth_ticket_expired) })
+                    onExpired = { go(Step.Login); error = resources.getString(R.string.auth_ticket_expired) })
                 is Step.Who -> WhoStep(s,
                     onDone = { done(it, newHousehold = false) },
                     onExpired = {
                         go(if (s.ticket != null) Step.Login else if (s.restore != null) Step.Start else Step.Join)
-                        error = context.getString(when {
+                        error = resources.getString(when {
                             s.ticket != null -> R.string.auth_ticket_expired
                             s.restore != null -> R.string.restore_expired
                             else -> R.string.auth_invalid_pairing_code
@@ -492,6 +495,7 @@ private fun WhoStep(step: Step.Who, onDone: (Session) -> Unit, onExpired: () -> 
 @Composable
 private fun RestoringStep(onFound: (RestorePreview) -> Unit, onNone: (String?) -> Unit) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val container = context.container
     LaunchedEffect(Unit) {
         fun checked() = container.settings.update { it.copy(restoreChecked = true) }
@@ -520,7 +524,7 @@ private fun RestoringStep(onFound: (RestorePreview) -> Unit, onNone: (String?) -
                 checked()
                 if (r.error == ApiErrors.INVALID_RESTORE_KEY) RestoreKeys.clear(context)
                 onNone(when (r.error) {
-                    ApiErrors.INVALID_RESTORE_KEY -> context.getString(R.string.restore_refused)
+                    ApiErrors.INVALID_RESTORE_KEY -> resources.getString(R.string.restore_refused)
                     else -> apiErrorText(context, r)
                 })
             }
@@ -535,7 +539,7 @@ private fun RestoringStep(onFound: (RestorePreview) -> Unit, onNone: (String?) -
 
 /** "Dom ma 10 urządzeń. Nowe urządzenie zastąpi „Pixel 7” (Ania), ostatnio używane 3 gru 2026." */
 @Composable
-private fun replaceText(limit: Int?, c: ReplaceCandidate): String = stringResource(R.string.who_replace,
+private fun replaceText(limit: Int?, c: ReplaceCandidate): String = pluralStringResource(R.plurals.who_replace, limit ?: 0,
     limit ?: 0, c.deviceName ?: "?", c.personName ?: "?", c.lastUsedAt?.let(::formatDate) ?: "?")
 
 @Composable

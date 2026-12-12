@@ -14,6 +14,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.core.content.FileProvider
 import com.gatar.recipedealer.R
 import com.gatar.recipedealer.api.ApiResult
@@ -44,6 +45,7 @@ class PhotoPicker(
 @Composable
 fun rememberPhotoPicker(onUploaded: (String) -> Unit): PhotoPicker? {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     val uploaded by rememberUpdatedState(onUploaded)
     var uploading by remember { mutableStateOf(false) }
@@ -58,9 +60,9 @@ fun rememberPhotoPicker(onUploaded: (String) -> Unit): PhotoPicker? {
         val r = jpeg?.let { context.container.backend()?.uploadPhoto(it) ?: Inbox.NO_BACKEND }
         uploading = false
         when {
-            r == null -> error = context.getString(R.string.photo_unreadable)
+            r == null -> error = resources.getString(R.string.photo_unreadable)
             r is ApiResult.Ok -> uploaded(r.value.ref)
-            isMissingRoute(r) -> error = context.getString(R.string.photo_unsupported)
+            isMissingRoute(r) -> error = resources.getString(R.string.photo_unsupported)
             else -> error = apiErrorText(context, r)
         }
     }
@@ -82,7 +84,7 @@ fun rememberPhotoPicker(onUploaded: (String) -> Unit): PhotoPicker? {
             try {
                 camera.launch(FileProvider.getUriForFile(context, authority(context.packageName), f))
             } catch (e: ActivityNotFoundException) {
-                error = context.getString(R.string.photo_no_camera)
+                error = resources.getString(R.string.photo_no_camera)
             }
         },
         uploading = uploading,

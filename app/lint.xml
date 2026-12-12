@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!-- googleid 1.2.x is built with Kotlin 2.4 metadata; the app's Kotlin 2.2 compiler cannot read it. Upgrade it
+         together with Kotlin. -->
+    <issue id="GradleDependency">
+        <ignore regexp="googleid" />
+    </issue>
+    <!-- The platform ExifInterface is fine from Android 11 (minSdk 30); lint's advice targets the bugs of Android 7 and
+         below. The androidx library is not worth a dependency here. -->
+    <issue id="ExifInterface">
+        <ignore path="src/main/java/com/gatar/recipedealer/ocr/ImageFiles.kt" />
+    </issue>
+</lint>

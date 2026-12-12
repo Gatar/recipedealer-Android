@@ -37,8 +37,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -69,6 +69,7 @@ fun CompareScreen(
     onFinished: () -> Unit,
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val container = context.container
     val settings by container.settings.settings.collectAsStateWithLifecycle()
     val recipes by container.recipes.recipes.collectAsStateWithLifecycle()
@@ -95,7 +96,7 @@ fun CompareScreen(
         when (val r = client.extracted(captureId, index)) {
             is ApiResult.Ok -> extracted = CachedRecipe(recipeId = "extracted:$captureId:$index", updatedAt = "",
                 needsReview = r.value.needsReview, recipe = r.value.recipe)
-            else -> error = if (isMissingRoute(r)) context.getString(R.string.compare_unsupported) else apiErrorText(context, r)
+            else -> error = if (isMissingRoute(r)) resources.getString(R.string.compare_unsupported) else apiErrorText(context, r)
         }
         // the current version as the server has it now (the cache may be behind)
         (client.recipe(recipeId) as? ApiResult.Ok)?.value?.let(container.recipes::putDetail)
@@ -112,7 +113,7 @@ fun CompareScreen(
         val r = container.inbox.discard(captureId)
         busy = false
         if (r is ApiResult.Ok) onFinished()
-        else error = if (isMissingRoute(r)) context.getString(R.string.server_too_old) else apiErrorText(context, r)
+        else error = if (isMissingRoute(r)) resources.getString(R.string.server_too_old) else apiErrorText(context, r)
     }
 
     Scaffold(
@@ -161,7 +162,7 @@ fun CompareScreen(
                     if (error == null) Text(stringResource(R.string.loading))
                 }
             } else {
-                val wide = LocalConfiguration.current.screenWidthDp >= 600
+                val wide = windowSizeDp().width >= 600.dp
                 val recipe = if (showNew) newRecipe else currentRecipe
                 if (recipe != null) {
                     // one scroll for both versions: a switch shows the other one at the same offset

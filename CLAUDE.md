@@ -1,6 +1,6 @@
 # RecipeDealer capture app
 
-Android app (Kotlin + Jetpack Compose, minSdk 34) that receives shares (link, text, images, PDF), extracts the
+Android app (Kotlin + Jetpack Compose, minSdk 30 = Android 11, targetSdk 37) that receives shares (link, text, images, PDF), extracts the
 recipe on the device and sends a **capture** (structured recipe + all raw material) to a backend over HTTPS / REST.
 The full task description is `final-app.md` (sections referenced below as §N). Backend: `../RecipeDealerBE-PoC`
 (separate repo). Shared rules (language, contract, deployment order, VPS, permission pitfalls): `../CLAUDE.md`.
@@ -10,6 +10,11 @@ The full task description is `final-app.md` (sections referenced below as §N). 
 - Keep the data model minimal; the contract `schema/capture-v1.json` follows the rules in `../CLAUDE.md`.
 - Do not tune the heading heuristics to a single AI-chat answer; the backend handles the rest.
 - When a decision or assumption in `final-app.md` turns out wrong: tell the user, update the docs.
+- minSdk 30: an API above 30 goes behind `Build.VERSION.SDK_INT` or a compat class (`IntentCompat`, …).
+  `./gradlew :app:lintDebug` (sandbox flags as for tests, works `--offline`) must report "No issues found";
+  justified ignores live in `app/lint.xml`. Test API-sensitive changes on the Android 11 / 12 emulators too.
+- `androidx.biometric` is excluded from every configuration (`app/build.gradle.kts`): only the credential-provider
+  side of androidx.credentials uses it, and its permissions must stay out of the manifest (Play Store).
 - Where knowledge goes: rules and pitfalls here; notes for one area in `.claude/rules/` (loaded when matching files
   are read or edited), written as the current state; dated history, reasons and dropped options in
   `docs/decisions.md`; releases and what was verified when in `CHANGELOG.md`. Keep this file short.
@@ -37,7 +42,7 @@ in "Czeka na Ciebie"). An unusable one stays on the phone as failed. Instrumente
 - `model/Capture.kt` – contract data classes (kotlinx.serialization; property order = JSON key order).
 - `share/` – `ShareActivity` (translucent trampoline), `CaptureLauncher` (copies files into app storage, starts the
   capture; also the in-app "Nowy przepis" sources), `ShareRouter`.
-- `capture/` – `CaptureService` (shortService FGS), `CaptureProcessor`, `CaptureBuilder`, extractors per source.
+- `capture/` – `CaptureService` (shortService FGS; below Android 14 untyped with its own 3-minute limit), `CaptureProcessor`, `CaptureBuilder`, extractors per source.
 - `store/CaptureStore.kt` – file-based store: `files/captures/<id>/{capture.json,state.json,job.json,files/}`.
 - `upload/` – `CaptureSender` (local / HTTP), upload runner.
 - `api/` – `BackendClient` (everything after the upload: inbox, decisions, sync feed, recipes, revisions, search,

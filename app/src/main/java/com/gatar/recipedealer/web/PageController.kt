@@ -1,5 +1,6 @@
 package com.gatar.recipedealer.web
 
+import androidx.core.graphics.createBitmap
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Bitmap
@@ -198,7 +199,7 @@ class PageController(val webView: WebView, private val scripts: ExtractorScripts
             override val width = width
             override val height = height
             override suspend fun render(top: Int, bottom: Int): Bitmap {
-                val bmp = Bitmap.createBitmap(width, bottom - top, Bitmap.Config.ARGB_8888)
+                val bmp = createBitmap(width, bottom - top)
                 val canvas = Canvas(bmp)
                 canvas.drawColor(Color.WHITE)
                 canvas.translate(0f, -top.toFloat())

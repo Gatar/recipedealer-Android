@@ -57,7 +57,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -186,9 +186,9 @@ fun TagFilterPopup(
     onManage: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val maxHeight = windowSizeDp().height * 0.7f // the app's window, read outside the dialog's own
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         (LocalView.current.parent as? DialogWindowProvider)?.window?.setDimAmount(0f)
-        val maxHeight = (LocalConfiguration.current.screenHeightDp * 0.7f).dp
         Surface(
             Modifier.fillMaxWidth(2f / 3f).heightIn(max = maxHeight),
             shape = RoundedCornerShape(20.dp),
@@ -288,6 +288,7 @@ private sealed interface TagDialog {
 @Composable
 fun TagManagerScreen(onBack: () -> Unit) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val container = context.container
     val catalog by container.tags.catalog.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
@@ -298,7 +299,7 @@ fun TagManagerScreen(onBack: () -> Unit) {
     fun change(call: suspend (BackendClient) -> ApiResult<TagCatalog>) = scope.launch {
         val client = container.backend()
         if (client == null) {
-            error = context.getString(R.string.api_no_backend)
+            error = resources.getString(R.string.api_no_backend)
             return@launch
         }
         busy = true
@@ -310,9 +311,9 @@ fun TagManagerScreen(onBack: () -> Unit) {
             container.appScope.launch { container.recipeSync.sync() }
         }
         error = when {
-            r is ApiResult.Failed && r.error == ApiErrors.TAG_EXISTS -> context.getString(R.string.tag_exists)
-            isMissingRoute(r) -> context.getString(R.string.tags_unsupported)
-            r is ApiResult.Failed && r.code == 404 -> context.getString(R.string.tag_unknown)
+            r is ApiResult.Failed && r.error == ApiErrors.TAG_EXISTS -> resources.getString(R.string.tag_exists)
+            isMissingRoute(r) -> resources.getString(R.string.tags_unsupported)
+            r is ApiResult.Failed && r.code == 404 -> resources.getString(R.string.tag_unknown)
             else -> apiErrorText(context, r)
         }
         busy = false

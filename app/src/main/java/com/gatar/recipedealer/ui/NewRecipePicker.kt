@@ -5,6 +5,7 @@ import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.view.textclassifier.TextClassifier
 import android.content.Context
+import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -183,6 +184,8 @@ private fun UrlDialog(onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
  */
 private fun clipboardUrl(context: Context): String? = runCatching {
     val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return null
+    // below Android 12 the system does not classify clips, and reading one could show text that is no address
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return null
     val description = clipboard.primaryClipDescription ?: return null
     if (description.classificationStatus != ClipDescription.CLASSIFICATION_COMPLETE ||
         description.getConfidenceScore(TextClassifier.TYPE_URL) < 0.5f) return null

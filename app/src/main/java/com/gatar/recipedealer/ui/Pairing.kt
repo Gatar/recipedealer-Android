@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
@@ -65,6 +66,7 @@ private const val WHITE = 0xFFFFFFFF.toInt()
 @Composable
 fun PairingCodeDialog(code: PairingCode, householdName: String, onClose: () -> Unit) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val display = PairingCodes.display(code.code)
     val expires = code.expiresAt?.let(::formatInstant) ?: "?"
     val qr = remember(code.url, code.code) { qrCode(code.url ?: code.code) }
@@ -88,7 +90,7 @@ fun PairingCodeDialog(code: PairingCode, householdName: String, onClose: () -> U
         },
         confirmButton = {
             TextButton(onClick = {
-                share(context, context.getString(R.string.pair_share_text, householdName, display, code.url ?: "", expires))
+                share(context, resources.getString(R.string.pair_share_text, householdName, display, code.url ?: "", expires))
             }) { Text(stringResource(R.string.share)) }
         },
         dismissButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.close)) } },

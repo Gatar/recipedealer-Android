@@ -47,6 +47,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -98,6 +99,7 @@ fun SharesScreen(
     onNewRecipe: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val container = context.container
     val entries by container.store.entries.collectAsStateWithLifecycle()
     val inbox by container.inbox.items.collectAsStateWithLifecycle()
@@ -120,7 +122,7 @@ fun SharesScreen(
     fun run(key: String, action: suspend () -> ApiResult<*>) = scope.launch {
         busy = key
         val r = action()
-        error = if (isMissingRoute(r)) context.getString(R.string.server_too_old) else apiErrorText(context, r)
+        error = if (isMissingRoute(r)) resources.getString(R.string.server_too_old) else apiErrorText(context, r)
         busy = null
     }
     LaunchedEffect(Unit) { refresh() }
@@ -258,6 +260,7 @@ private fun ServerRow(
     onDiscard: () -> Unit,
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val v = w.view
     // a single undecided recipe like one already saved: decide here, or compare first (user, 2026-12-02)
     val candidate = Inbox.singleUndecided(v)
@@ -269,8 +272,8 @@ private fun ServerRow(
     }
     val title = v.title ?: w.local?.title ?: v.sourceUrl ?: stringResource(R.string.untitled)
     val meta = listOfNotNull(v.receivedAt?.let(::formatInstant), backendStatusLabel(context, v.status),
-        v.candidates.size.takeIf { it > 1 }?.let { context.getString(R.string.inbox_candidates, it) }).joinToString(" · ")
-    val note = match?.let { context.getString(R.string.shares_similar, it.title ?: context.getString(R.string.untitled)) }
+        v.candidates.size.takeIf { it > 1 }?.let { resources.getQuantityString(R.plurals.inbox_candidates, it, it) }).joinToString(" · ")
+    val note = match?.let { resources.getString(R.string.shares_similar, it.title ?: resources.getString(R.string.untitled)) }
         ?: backendReasonText(context, v.reason, v.noRecipeReason, v.message)
             ?.let { reason ->
                 listOfNotNull(reason, v.message.takeIf { replacesMessage(context, v.reason, v.noRecipeReason, v.message) == null })

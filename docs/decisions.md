@@ -19,6 +19,14 @@ a decision matters. Releases and what was verified when: `CHANGELOG.md`. Added h
   recipe editor afterwards). Dictation verified on stage (emulator): transcription ~4 s, structuring + tags ~15 s,
   editor after ~20–25 s.
 - 2026-12-08: the backend refuses captures over 10 pages, so the app counts PDF pages before starting.
+- 2026-12-12 (user): minSdk 34 → 30 for the Play Store (decided 2026-12-11: over 88 % of devices). Lint at
+  minSdk 30 found 10 `NewApi` errors (share trampoline, dictation, region decoder, theme, clipboard); fixed with
+  version checks. Capture service below Android 14: untyped FGS with its own 3-minute limit (Claude) rather than
+  `dataSync`, which needs a Play Console declaration with a video. Android 11 "Systemowy" theme = sage palette
+  (no wallpaper colors). The rest of lint cleaned at the same time (`LocalResources`, plurals, window size from
+  `LocalWindowInfo`); `googleid` stays 1.1.1 (1.2.x needs Kotlin 2.3+), platform ExifInterface kept (no network for
+  the androidx library in the sandbox, not needed from Android 11). Tested on emulators with Android 11, 12, 17 and
+  the tablet (Android 14).
 
 ## Inbox and LLM (`inbox-llm.md`)
 - 2026-10-27 (backend): a candidate that matches no recipe becomes a new recipe without asking (auto-NEW).
@@ -40,6 +48,8 @@ a decision matters. Releases and what was verified when: `CHANGELOG.md`. Added h
 - 2026-12-12 (user): "Dodaj domownika/urządzenie" in the phone's "⋮" menu.
 
 ## Accounts (`accounts.md`)
+- 2026-12-12: `androidx.biometric` excluded (pulled by androidx.credentials, used only by its credential-provider
+  classes): drops `USE_BIOMETRIC` / `USE_FINGERPRINT` from the manifest before the Play Store.
 - 2026-11-25 (user): the server is fixed per release. `https://api.recipedealer.com` since 1.1.1,
   `https://2.31.66.200` up to 1.1.0.
 - 2026-12-01 (user): production / stage environments in the app.

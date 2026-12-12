@@ -32,7 +32,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -83,7 +82,7 @@ fun TabletRecipeView(
     /** The comparison shares one scroll between both versions, so a switch keeps the place. */
     scroll: ScrollState = rememberScrollState(),
 ) {
-    val wide = LocalConfiguration.current.screenWidthDp >= 600
+    val wide = windowSizeDp().width >= 600.dp
     val colors = if (!themed) KitchenColors else MaterialTheme.colorScheme.let {
         CardColors(it.background, it.surfaceContainerHigh, it.onSurface, it.onSurfaceVariant, it.tertiaryContainer)
     }
@@ -127,7 +126,7 @@ fun TabletRecipeView(
 @Composable
 private fun TitleCard(cached: CachedRecipe, recipe: Recipe, large: Boolean, modifier: Modifier, marks: List<IntRange>) {
     Card(modifier) {
-        val wide = LocalConfiguration.current.screenWidthDp >= 600
+        val wide = windowSizeDp().width >= 600.dp
         val titleStyle = when {
             large && wide -> MaterialTheme.typography.headlineLarge
             large -> MaterialTheme.typography.headlineSmall

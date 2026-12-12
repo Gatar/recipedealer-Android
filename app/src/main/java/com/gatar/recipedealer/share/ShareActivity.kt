@@ -3,10 +3,12 @@ package com.gatar.recipedealer.share
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.provider.OpenableColumns
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.core.content.IntentCompat
 import androidx.lifecycle.lifecycleScope
 import com.gatar.recipedealer.MainActivity
 import com.gatar.recipedealer.R
@@ -47,16 +49,20 @@ class ShareActivity : ComponentActivity() {
                 is CaptureLauncher.Outcome.Refused -> Toast.makeText(this@ShareActivity, it.message, Toast.LENGTH_LONG).show()
             }
             finish()
-            overrideActivityTransition(Activity.OVERRIDE_TRANSITION_CLOSE, 0, 0)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                overrideActivityTransition(Activity.OVERRIDE_TRANSITION_CLOSE, 0, 0)
+            } else {
+                @Suppress("DEPRECATION") overridePendingTransition(0, 0)
+            }
         }
     }
 
     private fun readRequest(intent: Intent): ShareRequest {
         val uris = buildList {
             if (intent.action == Intent.ACTION_SEND_MULTIPLE) {
-                intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM, Uri::class.java)?.let(::addAll)
+                IntentCompat.getParcelableArrayListExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)?.let(::addAll)
             } else {
-                intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)?.let(::add)
+                IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)?.let(::add)
             }
             if (ShareRouter.clipDataIsContent(intent.type, hasExtraStream = isNotEmpty())) {
                 intent.clipData?.let { c -> for (i in 0 until c.itemCount) c.getItemAt(i).uri?.let(::add) }

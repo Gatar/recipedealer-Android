@@ -1,6 +1,7 @@
 package com.gatar.recipedealer.ui.theme
 
 import android.app.Activity
+import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.dynamicDarkColorScheme
@@ -18,7 +19,7 @@ import com.gatar.recipedealer.settings.ColorTheme
 
 /**
  * The app's colors from the color theme setting. SYSTEM (the original look): Material You colors from the wallpaper,
- * light or dark as the system says. The others are fixed palettes (`Color.kt`), whatever the system mode.
+ * light or dark as the system says (Android 11 has no wallpaper colors: the sage palette in the system's mode). The others are fixed palettes (`Color.kt`), whatever the system mode.
  */
 @Composable
 fun RecipeDealerTheme(content: @Composable () -> Unit) {
@@ -26,7 +27,11 @@ fun RecipeDealerTheme(content: @Composable () -> Unit) {
     val settings by context.container.settings.settings.collectAsStateWithLifecycle()
     val systemDark = isSystemInDarkTheme()
     val colorScheme = when (settings.colorTheme) {
-        ColorTheme.SYSTEM -> if (systemDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+        ColorTheme.SYSTEM -> when {
+            Build.VERSION.SDK_INT < Build.VERSION_CODES.S -> if (systemDark) SageDark else SageLight
+            systemDark -> dynamicDarkColorScheme(context)
+            else -> dynamicLightColorScheme(context)
+        }
         ColorTheme.LIGHT -> SageLight
         ColorTheme.DARK -> SageDark
         ColorTheme.KITCHEN -> Kitchen

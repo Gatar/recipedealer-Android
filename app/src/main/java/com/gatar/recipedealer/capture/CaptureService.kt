@@ -3,6 +3,7 @@ package com.gatar.recipedealer.capture
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.os.Build
 import android.util.Log
 import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.lifecycleScope
@@ -13,14 +14,17 @@ import com.gatar.recipedealer.share.ShareRequest
 import com.gatar.recipedealer.store.CaptureStatus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
  * `shortService` foreground service that runs the captures started by shares (several at once are fine). Stops
- * when the last one is done. Its WebViews are off-screen (no window), created on the main thread.
+ * when the last one is done. Android 11–13 have no `shortService` type and no system limit: there it runs untyped
+ * with its own limit of the same length ([LEGACY_LIMIT_MS], restarted by each new capture, as `startForeground` is). Its WebViews are off-screen (no window), created on the main thread.
  */
 class CaptureService : LifecycleService() {
     private val running = mutableMapOf<String, Job>()
+    private var legacyTimeout: Job? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
@@ -31,8 +35,14 @@ class CaptureService : LifecycleService() {
             if (running.isEmpty()) stopSelf()
             return START_NOT_STICKY
         }
-        startForeground(Notifications.PROGRESS_ID, Notifications.progress(this, running.size + 1),
-            ServiceInfo.FOREGROUND_SERVICE_TYPE_SHORT_SERVICE)
+        val notification = Notifications.progress(this, running.size + 1)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            startForeground(Notifications.PROGRESS_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SHORT_SERVICE)
+        } else {
+            startForeground(Notifications.PROGRESS_ID, notification)
+            legacyTimeout?.cancel()
+            legacyTimeout = lifecycleScope.launch { delay(LEGACY_LIMIT_MS); giveUp() }
+        }
         running[job.id] = lifecycleScope.launch {
             try {
                 val entry = processor.run(job)
@@ -65,6 +75,9 @@ class CaptureService : LifecycleService() {
 
     companion object {
         private const val EXTRA_ID = "captureId"
+
+        /** The `shortService` limit (about 3 minutes), applied by the service itself below Android 14. */
+        internal const val LEGACY_LIMIT_MS = 3 * 60_000L
 
         /** Saves the job and starts processing it. Call from a visible activity (foreground-service start rules). */
         fun start(context: Context, request: ShareRequest, route: Route) {

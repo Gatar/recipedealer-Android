@@ -1,5 +1,6 @@
 package com.gatar.recipedealer.capture
 
+import androidx.core.graphics.createBitmap
 import android.annotation.SuppressLint
 import android.graphics.Bitmap
 import android.graphics.Color
@@ -158,7 +159,7 @@ class PdfSourceExtractor(private val ocr: OcrEngine) : SourceExtractor {
     private fun render(page: PdfRenderer.Page): Bitmap {
         val w = Limits.PDF_RENDER_WIDTH
         val h = maxOf(1, (page.height.toLong() * w / page.width.coerceAtLeast(1)).toInt())
-        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val bmp = createBitmap(w, h)
         bmp.eraseColor(Color.WHITE)
         page.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
         return bmp

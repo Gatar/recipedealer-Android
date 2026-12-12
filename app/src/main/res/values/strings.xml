@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="pl">
     <string name="app_name">RecipeDealer</string>
     <string name="share_label">Zapisz przepis</string>
     <string name="share_toast">Zapisuję przepis…</string>
@@ -33,12 +33,10 @@
     <string name="settings">Ustawienia</string>
     <string name="manual_entry">Dodaj ręcznie</string>
     <string name="back">Wstecz</string>
-    <string name="retry">Ponów</string>
     <string name="send">Wyślij</string>
     <string name="delete">Usuń</string>
     <string name="reprocess">Przetwórz ponownie</string>
     <string name="open_page">Otwórz stronę</string>
-    <string name="details">Szczegóły</string>
     <string name="delete_confirm">Usunąć ten przepis z telefonu?</string>
     <string name="cancel">Anuluj</string>
 
@@ -91,7 +89,6 @@
 
     <string name="edit">Popraw</string>
     <string name="save_recipe">Zapisz przepis</string>
-    <string name="edit_locked">Wysłanego przepisu nie można już poprawić.</string>
     <string name="manual_hint">Podaj tytuł oraz składniki lub kroki.</string>
     <string name="field_title">Tytuł</string>
     <string name="field_servings">Porcje (np. 4 porcje)</string>
@@ -178,7 +175,12 @@
     <string name="notif_decision_text">Nowy przepis czy aktualizacja istniejącego? Dotknij, aby zdecydować.</string>
     <string name="notif_attention">Wymaga uwagi · %1$s</string>
     <string name="notif_attention_text">Serwer nie odczytał przepisu. Dotknij, aby zobaczyć szczegóły.</string>
-    <string name="inbox_candidates">%1$d przepisy</string>
+    <plurals name="inbox_candidates">
+        <item quantity="one">%1$d przepis</item>
+        <item quantity="few">%1$d przepisy</item>
+        <item quantity="many">%1$d przepisów</item>
+        <item quantity="other">%1$d przepisu</item>
+    </plurals>
     <string name="reread_running">Odczytuję ponownie przez AI… To może potrwać do minuty.</string>
     <string name="reread_failed">Ponowny odczyt AI się nie udał.</string>
     <string name="reread_no_change">Ponowny odczyt AI nie znalazł pełnego przepisu – przepis się nie zmienił.</string>
@@ -207,6 +209,7 @@
     <string name="list_layout_next">Zmień widok listy</string>
     <string name="settings_theme">Motyw kolorów</string>
     <string name="theme_system">Systemowy (kolory z tapety)</string>
+    <string name="theme_system_plain">Systemowy</string>
     <string name="theme_light">Jasny</string>
     <string name="theme_dark">Ciemny</string>
     <string name="theme_kitchen">Kuchnia (terakota i krem)</string>
@@ -242,7 +245,6 @@
     <string name="tags_clear">Wyczyść</string>
     <string name="tags_filter_empty">Żaden przepis nie ma wszystkich wybranych tagów.</string>
     <string name="tags_edit">Tagi przepisu</string>
-    <string name="tags_choose">Wybierz tagi</string>
     <string name="tags_none_defined">Nie ma jeszcze żadnych tagów. Dodaj je w menedżerze tagów.</string>
     <string name="tags_saved">Zapisano tagi</string>
     <string name="tag_manager">Menedżer tagów</string>
@@ -289,7 +291,7 @@
     <string name="household_ai_hint_total">Przepis AI to udostępnienie, z którego AI odczytało przepis (zdjęcie, PDF, film, strona bez gotowego przepisu). Usunięcie przepisu nie zwalnia miejsca. Odczyt, który nie znalazł przepisu, się nie liczy.</string>
     <string name="household_ai_hint_monthly">Przepis AI to udostępnienie, z którego AI odczytało przepis (zdjęcie, PDF, film, strona bez gotowego przepisu). Limit odnawia się 1. dnia miesiąca. Odczyt, który nie znalazł przepisu, się nie liczy.</string>
     <string name="household_ai_by_user">Przepisy AI według osób</string>
-    <string name="household_ai_user">%1$s: %2$d w tym miesiącu, %3$d łącznie</string>
+    <string name="household_ai_user" tools:ignore="PluralsCandidate">%1$s: %2$d w tym miesiącu, %3$d łącznie</string>
     <string name="household_members">Domownicy i urządzenia</string>
     <string name="household_self">(Ty)</string>
     <string name="household_this_device">(to urządzenie)</string>
@@ -434,7 +436,12 @@
     <string name="who_duplicate">%1$s już jest w domu. To Ty?</string>
     <string name="who_duplicate_yes">Tak, to ja</string>
     <string name="who_duplicate_no">Nie, nowa osoba</string>
-    <string name="who_replace">Dom ma %1$d urządzeń. Nowe urządzenie zastąpi „%2$s” (%3$s), ostatnio używane %4$s.</string>
+    <plurals name="who_replace">
+        <item quantity="one">Dom ma %1$d urządzenie. Nowe urządzenie zastąpi „%2$s” (%3$s), ostatnio używane %4$s.</item>
+        <item quantity="few">Dom ma %1$d urządzenia. Nowe urządzenie zastąpi „%2$s” (%3$s), ostatnio używane %4$s.</item>
+        <item quantity="many">Dom ma %1$d urządzeń. Nowe urządzenie zastąpi „%2$s” (%3$s), ostatnio używane %4$s.</item>
+        <item quantity="other">Dom ma %1$d urządzenia. Nowe urządzenie zastąpi „%2$s” (%3$s), ostatnio używane %4$s.</item>
+    </plurals>
     <string name="who_replace_question">Zastąpić to urządzenie? Przestanie działać.</string>
     <string name="who_replace_yes">Zastąp</string>
     <string name="email_label">Adres e-mail</string>

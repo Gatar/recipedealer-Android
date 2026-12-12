@@ -1,5 +1,6 @@
 package com.gatar.recipedealer.ui
 
+import androidx.core.net.toUri
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -44,6 +45,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -77,6 +79,7 @@ fun DecisionScreen(
     onCompare: ((Int, String) -> Unit)? = null,
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val container = context.container
     val entries by container.store.entries.collectAsStateWithLifecycle()
     val local = entries.firstOrNull { it.id == captureId }
@@ -109,10 +112,10 @@ fun DecisionScreen(
         val r = container.inbox.rereadAndWait(captureId) {
             Notifications.cancel(context, captureId)
             UploadQueue.scheduleStatus(context, captureId)
-            rereadNote = context.getString(R.string.reread_running)
+            rereadNote = resources.getString(R.string.reread_running)
             view = it
         }
-        error = if (isMissingRoute(r)) context.getString(R.string.reread_unsupported) else apiErrorText(context, r)
+        error = if (isMissingRoute(r)) resources.getString(R.string.reread_unsupported) else apiErrorText(context, r)
         if (r is ApiResult.Ok) {
             val v = r.value
             view = v
@@ -131,7 +134,7 @@ fun DecisionScreen(
             Notifications.cancel(context, captureId)
             onDiscarded()
         } else {
-            error = if (isMissingRoute(r)) context.getString(R.string.server_too_old) else apiErrorText(context, r)
+            error = if (isMissingRoute(r)) resources.getString(R.string.server_too_old) else apiErrorText(context, r)
         }
     }
     LaunchedEffect(captureId) { load() }
@@ -315,7 +318,7 @@ internal fun NoRecipeLink(link: String) {
         }) { Text(stringResource(R.string.no_recipe_read_link)) }
         OutlinedButton(onClick = {
             runCatching {
-                context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(link)))
+                context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, link.toUri()))
             }
         }) { Text(stringResource(R.string.no_recipe_open_link)) }
     }

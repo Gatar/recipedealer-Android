@@ -1,5 +1,6 @@
 package com.gatar.recipedealer.ui
 
+import android.os.Build
 import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -47,6 +48,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -128,6 +130,7 @@ private fun LoggedOut(rejected: Boolean, onLogin: () -> Unit) {
 @Composable
 private fun GeneralTab(onBack: () -> Unit, onTags: () -> Unit, onLogin: () -> Unit) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val repo = context.container.settings
     val initial = remember { repo.current }
     val account by repo.settings.collectAsStateWithLifecycle()
@@ -147,12 +150,12 @@ private fun GeneralTab(onBack: () -> Unit, onTags: () -> Unit, onLogin: () -> Un
     // fixed per release (user, 2026-11-25); its address is not shown (user, 2026-11-26)
     OutlinedButton(
         onClick = {
-            health = context.getString(R.string.health_testing)
+            health = resources.getString(R.string.health_testing)
             scope.launch {
                 health = when (val h = HttpCaptureSender(repo.current.baseUrl, repo.current.token).health()) {
-                    HttpCaptureSender.Health.Ok -> context.getString(R.string.health_ok)
-                    HttpCaptureSender.Health.Unauthorized -> context.getString(R.string.health_unauthorized)
-                    is HttpCaptureSender.Health.Failed -> context.getString(R.string.health_failed, h.reason)
+                    HttpCaptureSender.Health.Ok -> resources.getString(R.string.health_ok)
+                    HttpCaptureSender.Health.Unauthorized -> resources.getString(R.string.health_unauthorized)
+                    is HttpCaptureSender.Health.Failed -> resources.getString(R.string.health_failed, h.reason)
                 }
             }
         },
@@ -245,7 +248,8 @@ fun LabeledValue(label: String, value: String) {
 }
 
 private val ColorTheme.label get() = when (this) {
-    ColorTheme.SYSTEM -> R.string.theme_system
+    // Android 11 has no wallpaper colors (Theme.kt)
+    ColorTheme.SYSTEM -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) R.string.theme_system else R.string.theme_system_plain
     ColorTheme.LIGHT -> R.string.theme_light
     ColorTheme.DARK -> R.string.theme_dark
     ColorTheme.KITCHEN -> R.string.theme_kitchen

@@ -2,6 +2,7 @@ package com.gatar.recipedealer.settings
 
 import android.content.Context
 import android.content.Intent
+import androidx.core.content.edit
 import androidx.work.WorkManager
 import com.gatar.recipedealer.BuildConfig
 import java.io.File
@@ -33,7 +34,7 @@ class EnvironmentStore(private val context: Context) {
     /** The production server said this user may switch (`environmentSwitch`); remembered for the settings screen. */
     var switchAllowed: Boolean
         get() = current == AppEnvironment.STAGE || prefs.getBoolean(KEY_ALLOWED, false)
-        set(value) { prefs.edit().putBoolean(KEY_ALLOWED, value).apply() }
+        set(value) { prefs.edit { putBoolean(KEY_ALLOWED, value) } }
 
     /**
      * The environment whose server holds this phone's restore key (one key per app on a phone, accounts plan §6):
@@ -41,7 +42,7 @@ class EnvironmentStore(private val context: Context) {
      */
     var restoreKeyFor: AppEnvironment?
         get() = AppEnvironment.entries.firstOrNull { it.name == prefs.getString(KEY_RESTORE, null) }
-        set(value) { prefs.edit().putString(KEY_RESTORE, value?.name).apply() }
+        set(value) { prefs.edit { putString(KEY_RESTORE, value?.name) } }
 
     /**
      * Stores [target] and restarts the app, so every part (settings, captures, cache, workers) starts in the new
@@ -49,7 +50,7 @@ class EnvironmentStore(private val context: Context) {
      */
     fun switchTo(target: AppEnvironment) {
         if (target == current) return
-        prefs.edit().putString(KEY_ENV, target.name).commit()
+        prefs.edit(commit = true) { putString(KEY_ENV, target.name) } // written before the process exits below
         WorkManager.getInstance(context).cancelAllWorkByTag(UPLOAD_TAG)
         val launch = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return
         context.startActivity(Intent.makeRestartActivityTask(launch.component))

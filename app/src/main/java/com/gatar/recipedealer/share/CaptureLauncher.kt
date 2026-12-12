@@ -3,6 +3,7 @@ package com.gatar.recipedealer.share
 import android.content.Context
 import android.graphics.pdf.PdfRenderer
 import android.net.Uri
+import androidx.core.net.toUri
 import android.provider.OpenableColumns
 import com.gatar.recipedealer.MainActivity
 import com.gatar.recipedealer.R
@@ -60,7 +61,7 @@ object CaptureLauncher {
         val route = ShareRouter.route(request) ?: return Outcome.NOTHING
         if (route.type == SourceType.PDF) {
             // the server takes at most 10 pages per capture (one capture is one recipe): say so before any work
-            val pages = withContext(Dispatchers.IO) { route.files.sumOf { pdfPages(context, Uri.parse(it.uri)) } }
+            val pages = withContext(Dispatchers.IO) { route.files.sumOf { pdfPages(context, it.uri.toUri()) } }
             if (pages > Limits.MAX_PDF_PAGES) {
                 val text = context.resources.getQuantityString(
                     if (route.files.size == 1) R.plurals.pdf_too_many_pages else R.plurals.pdfs_too_many_pages,
@@ -100,7 +101,7 @@ object CaptureLauncher {
         val docs = r.files.filter(DocxText::isDocx)
         if (docs.isEmpty()) return r
         val texts = docs.mapNotNull { f ->
-            runCatching { context.contentResolver.openInputStream(Uri.parse(f.uri))!!.use(DocxText::read) }.getOrNull()
+            runCatching { context.contentResolver.openInputStream(f.uri.toUri())!!.use(DocxText::read) }.getOrNull()
                 ?.takeIf { it.isNotBlank() }
         }
         return r.copy(
@@ -127,7 +128,7 @@ object CaptureLauncher {
         return files.mapIndexedNotNull { i, f ->
             val target = File(dir, "%02d-%s".format(i, safeName(f.displayName ?: "file")))
             runCatching {
-                context.contentResolver.openInputStream(Uri.parse(f.uri))!!.use { input -> target.outputStream().use { input.copyTo(it) } }
+                context.contentResolver.openInputStream(f.uri.toUri())!!.use { input -> target.outputStream().use { input.copyTo(it) } }
                 f.copy(uri = target.absolutePath)
             }.getOrNull()
         }

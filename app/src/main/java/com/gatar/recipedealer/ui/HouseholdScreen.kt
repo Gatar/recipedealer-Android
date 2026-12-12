@@ -35,6 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
@@ -202,17 +203,18 @@ fun rememberAccountState(): AccountState {
 @Composable
 fun AccountTab(state: AccountState) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val settings = context.container.settings.current
     val self = state.me
     state.error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
     EditableValue(stringResource(R.string.account_person), self?.personName ?: settings.personName, enabled = self != null && !state.busy) {
         self ?: return@EditableValue
-        state.rename = Rename(context.getString(R.string.account_person_rename), context.getString(R.string.who_name),
+        state.rename = Rename(resources.getString(R.string.account_person_rename), resources.getString(R.string.who_name),
             self.personName, 50) { c, name -> c.renamePerson(self.personId, name) }
     }
     EditableValue(stringResource(R.string.account_device), self?.deviceName ?: settings.deviceName, enabled = self != null && !state.busy) {
         self ?: return@EditableValue
-        state.rename = Rename(context.getString(R.string.account_device_rename), context.getString(R.string.account_device),
+        state.rename = Rename(resources.getString(R.string.account_device_rename), resources.getString(R.string.account_device),
             self.deviceName, 100) { c, name -> c.updateDevice(DeviceChange(deviceName = name)) }
     }
     if (self != null) {
@@ -245,6 +247,7 @@ fun AccountTab(state: AccountState) {
 @Composable
 fun HouseholdTab(state: AccountState) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val container = context.container
     state.error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
     val self = state.me
@@ -283,7 +286,7 @@ fun HouseholdTab(state: AccountState) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(h.name, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
         IconButton(enabled = !state.busy, onClick = {
-            state.rename = Rename(context.getString(R.string.household_rename), context.getString(R.string.household_name), h.name, 100) { c, name ->
+            state.rename = Rename(resources.getString(R.string.household_rename), resources.getString(R.string.household_name), h.name, 100) { c, name ->
                 c.renameHousehold(name)
             }
         }) { Icon(Icons.Default.Edit, stringResource(R.string.household_rename)) }
@@ -315,8 +318,8 @@ fun HouseholdTab(state: AccountState) {
         OutlinedButton(
             enabled = !state.busy,
             onClick = {
-                state.confirm = Confirm(context.getString(R.string.household_delete_confirm, h.name),
-                    context.getString(R.string.household_delete),
+                state.confirm = Confirm(resources.getString(R.string.household_delete_confirm, h.name),
+                    resources.getString(R.string.household_delete),
                     { it.deleteHousehold() }, after = { container.afterHouseholdDeleted() })
             },
         ) { Text(stringResource(R.string.household_delete), color = MaterialTheme.colorScheme.error) }
@@ -370,6 +373,7 @@ private fun OwnerSection(state: AccountState, self: Me) {
 @Composable
 private fun PersonCard(state: AccountState, person: Person, self: Me, ownerMode: Boolean) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val container = context.container
     val isSelf = person.personId == self.personId
     Card(Modifier.fillMaxWidth()) {
@@ -385,16 +389,16 @@ private fun PersonCard(state: AccountState, person: Person, self: Me, ownerMode:
                 }
                 val items = buildList {
                     if (isSelf || ownerMode) add(R.string.person_rename to {
-                        state.rename = Rename(context.getString(R.string.person_rename), context.getString(R.string.who_name),
+                        state.rename = Rename(resources.getString(R.string.person_rename), resources.getString(R.string.who_name),
                             person.name, 50) { c, name -> c.renamePerson(person.personId, name) }
                     })
                     if (ownerMode && !person.owner) add(R.string.transfer_propose to {
-                        state.confirm = Confirm(context.getString(R.string.transfer_propose_confirm, person.name),
-                            context.getString(R.string.transfer_propose), { it.proposeTransfer(person.personId) })
+                        state.confirm = Confirm(resources.getString(R.string.transfer_propose_confirm, person.name),
+                            resources.getString(R.string.transfer_propose), { it.proposeTransfer(person.personId) })
                     })
                     if (ownerMode && !person.owner && !isSelf) add(R.string.household_remove to {
-                        state.confirm = Confirm(context.getString(R.string.household_remove_confirm, person.name),
-                            context.getString(R.string.household_remove), { it.removePerson(person.personId) })
+                        state.confirm = Confirm(resources.getString(R.string.household_remove_confirm, person.name),
+                            resources.getString(R.string.household_remove), { it.removePerson(person.personId) })
                     })
                 }
                 ActionsMenu(items, enabled = !state.busy)
@@ -423,14 +427,14 @@ private fun PersonCard(state: AccountState, person: Person, self: Me, ownerMode:
                     if (mine) {
                         ActionsMenu(listOf(
                             R.string.device_rename to {
-                                state.rename = Rename(context.getString(R.string.device_rename), context.getString(R.string.account_device),
+                                state.rename = Rename(resources.getString(R.string.device_rename), resources.getString(R.string.account_device),
                                     d.deviceName, 100) { c, name -> c.renameDevice(d.deviceId, name) }
                             },
                             R.string.household_revoke to {
                                 state.confirm = Confirm(
-                                    if (d.current) context.getString(R.string.account_disconnect_confirm)
-                                    else context.getString(R.string.household_revoke_confirm, d.deviceName),
-                                    context.getString(R.string.household_revoke),
+                                    if (d.current) resources.getString(R.string.account_disconnect_confirm)
+                                    else resources.getString(R.string.household_revoke_confirm, d.deviceName),
+                                    resources.getString(R.string.household_revoke),
                                     { it.revokeDevice(d.deviceId) },
                                     // this device's token is dead now: back to the welcome screen, the cache stays
                                     after = { if (d.current) container.signOut() },
@@ -542,9 +546,10 @@ fun AccountDialogs(state: AccountState) {
 @Composable
 private fun Limits(h: HouseholdView) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     fun limit(count: Int, max: Int?) =
-        if (max == null) context.getString(R.string.household_unlimited, count.toString())
-        else context.getString(R.string.household_count_of, count, max)
+        if (max == null) resources.getString(R.string.household_unlimited, count.toString())
+        else resources.getString(R.string.household_count_of, count, max)
     val limits = h.limits ?: return
     val usage = h.usage ?: return
     LabeledValue(stringResource(R.string.household_plan), when {
@@ -567,7 +572,7 @@ private fun Limits(h: HouseholdView) {
     LabeledValue(stringResource(R.string.household_devices), limit(usage.devices, limits.devices))
     if (usage.aiByPerson.isNotEmpty()) {
         LabeledValue(stringResource(R.string.household_ai_by_user), usage.aiByPerson.joinToString("\n") {
-            context.getString(R.string.household_ai_user, it.name, it.aiThisMonth, it.aiTotal)
+            resources.getString(R.string.household_ai_user, it.name, it.aiThisMonth, it.aiTotal)
         })
     }
 }
