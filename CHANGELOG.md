@@ -122,6 +122,13 @@ History moved out of `CLAUDE.md` (2026-11-30). New releases are added here (`rel
   had it (IG transcript, TikTok and YouTube subtitles as before); JVM tests and lint. Not verified: the switch
   turned off in a real app, Google login and restore keys without `androidx.biometric`. The release APK itself is
   not installed yet.
+- 2.4.0 (versionCode 18, 2026-12-12): 2.3.0 + default dish sketches: `thumbnailKind` (`generated` = the server's AI
+  sketch of a recipe without a photo) marked by a small semi-transparent "✦ AI" chip in the thumbnail's bottom-right
+  corner (cards, rows, detail photo; long press: "Ilustracja wygenerowana przez AI"); the 4 bundled sample recipes
+  show the same sketches in preview mode. Needs backend 2114fb0 for the sketches (an older backend = no sketches, no
+  chip). Verified: the debug build (cb30335) on the emulator against stage (chip position in list, grid and detail,
+  tooltip, no chip on photos); JVM tests. Not verified: preview mode on a device, the tablet layout. The release APK
+  itself is not installed yet.
 - M1 skeleton: done (share target + routing, capture model + schema + contract tests, local sender, capture list).
 - M2 web capture: done. Verified on the emulator: kwestiasmaku (timeout trigger, heuristic groups), recipetineats
   (WPRM groups + JSON-LD), allrecipes, aniagotuje (microdata), ChatGPT / Gemini / Claude share links, 6 shares at
