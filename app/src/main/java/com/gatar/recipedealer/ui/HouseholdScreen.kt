@@ -291,16 +291,17 @@ fun HouseholdTab(state: AccountState) {
 
     OwnerSection(state, self)
     HorizontalDivider()
-    Limits(h)
-
-    HorizontalDivider()
-    Text(stringResource(R.string.household_members), style = MaterialTheme.typography.titleMedium)
-    state.persons.forEach { p -> PersonCard(state, p, self, ownerMode) }
     Button(enabled = !state.busy, onClick = {
         state.run({ c -> c.createPairingCode().also { r -> if (r is ApiResult.Ok) state.pairing = r.value } })
     }) { Text(stringResource(R.string.pair_add)) }
     Text(stringResource(R.string.pair_add_desc), style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant)
+    HorizontalDivider()
+    Limits(h)
+
+    HorizontalDivider()
+    Text(stringResource(R.string.household_members), style = MaterialTheme.typography.titleMedium)
+    state.persons.forEach { p -> PersonCard(state, p, self, ownerMode) }
 
     if (!self.owner && h.ownerPersonId != null) {
         HorizontalDivider()

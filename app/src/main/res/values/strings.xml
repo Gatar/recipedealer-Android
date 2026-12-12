@@ -517,6 +517,7 @@
     <string name="household_devices">Urządzenia</string>
     <string name="household_ai_carried">(w tym %1$d z wcześniejszych domów)</string>
     <string name="pair_add">Dodaj urządzenie lub domownika</string>
+    <string name="menu_pair_add">Dodaj domownika/urządzenie</string>
     <string name="pair_add_desc">Kod QR do zeskanowania na nowym urządzeniu (Dołącz do domu). Działa raz, przez 48 godzin.</string>
     <string name="pair_title">Dołącz do domu</string>
     <string name="pair_qr">Kod QR dołączenia</string>

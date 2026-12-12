@@ -69,7 +69,8 @@ paths:
 - Main screen by screen width (user, 2026-12-02; `WIDE_SCREEN_DP` = 600 in `RecipeScreens.kt`, not the "tablet
   view" setting): wide = title, layout icon, sort button, tag-column toggle, "+" (new recipe), settings; phone = title
   (back since 2026-12-02 evening: it fits), layout icon, tag icon (badge = number of active tags) and a "⋮" menu (Nowy przepis, Sortowanie radio,
-  Ustawienia). On the phone the tags open `TagFilterPopup` (centered, 2/3 wide, nearly opaque panel, the list behind
+  Ustawienia, and signed in "Dodaj domownika/urządzenie" (user, 2026-12-12): a new pairing code at once, the same
+  `PairingCodeDialog` as "Mój dom"; an error shows in the list's error line)). On the phone the tags open `TagFilterPopup` (centered, 2/3 wide, nearly opaque panel, the list behind
   not dimmed so it visibly changes); the user asked for 50 % opacity, chose this after the readability argument. The
   selection filters until cleared (no column there to hide).
 - Recipe list: tag column on the right (tablet only) (1/4 width) with only the tags some cached recipe carries, as centered pills

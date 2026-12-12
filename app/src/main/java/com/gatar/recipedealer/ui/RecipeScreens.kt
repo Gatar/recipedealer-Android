@@ -46,6 +46,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.DropdownMenu
@@ -95,6 +96,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.gatar.recipedealer.R
 import com.gatar.recipedealer.api.ApiErrors
 import com.gatar.recipedealer.api.ApiResult
+import com.gatar.recipedealer.api.PairingCode
 import com.gatar.recipedealer.container
 import com.gatar.recipedealer.api.SearchHit
 import com.gatar.recipedealer.recipes.CachedRecipe
@@ -138,6 +140,21 @@ fun RecipeListScreen(
     var sort by rememberSaveable { mutableStateOf(RecipeSort.ADDED) }
     var refreshing by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    // "Dodaj domownika/urządzenie" from the phone's menu: the same pairing code dialog as in "Mój dom"
+    var pairing by remember { mutableStateOf<PairingCode?>(null) }
+    var pairingBusy by remember { mutableStateOf(false) }
+    fun addDevice() {
+        val client = container.backend() ?: return
+        if (pairingBusy) return
+        pairingBusy = true
+        scope.launch {
+            when (val r = client.createPairingCode()) {
+                is ApiResult.Ok -> { error = null; pairing = r.value }
+                else -> error = apiErrorText(context, r)
+            }
+            pairingBusy = false
+        }
+    }
     fun refresh() = scope.launch {
         refreshing = true
         error = container.recipeSync.sync().takeIf { container.settings.current.signedIn }?.let { apiErrorText(context, it) }
@@ -195,6 +212,7 @@ fun RecipeListScreen(
     }
     val shown = if (activeTags.isEmpty()) unfiltered
         else unfiltered.filter { TagFilter.matches(byId[it.recipeId]?.tags.orEmpty(), activeTags) }
+    pairing?.let { code -> PairingCodeDialog(code, account.householdName, onClose = { pairing = null }) }
     Scaffold(
         topBar = {
             TopAppBar(
@@ -239,7 +257,8 @@ fun RecipeListScreen(
                         IconButton(onClick = onNewRecipe) { Icon(Icons.Default.Add, stringResource(R.string.new_recipe)) }
                         IconButton(onClick = onSettings) { Icon(Icons.Default.Settings, stringResource(R.string.settings)) }
                     } else {
-                        PhoneMenu(sort, onSort = { sort = it }, onNewRecipe = onNewRecipe, onSettings = onSettings)
+                        PhoneMenu(sort, onSort = { sort = it }, onNewRecipe = onNewRecipe, onSettings = onSettings,
+                            onAddDevice = if (account.needsLogin) null else ::addDevice)
                     }
                 },
             )
@@ -340,9 +359,18 @@ fun RecipeListScreen(
     }
 }
 
-/** The phone's "⋮" menu: new recipe, the sort order (the current one checked), settings. */
+/**
+ * The phone's "⋮" menu: new recipe, the sort order (the current one checked), settings and, signed in, "Dodaj
+ * domownika/urządzenie" ([onAddDevice], null hides it).
+ */
 @Composable
-private fun PhoneMenu(sort: RecipeSort, onSort: (RecipeSort) -> Unit, onNewRecipe: () -> Unit, onSettings: () -> Unit) {
+private fun PhoneMenu(
+    sort: RecipeSort,
+    onSort: (RecipeSort) -> Unit,
+    onNewRecipe: () -> Unit,
+    onSettings: () -> Unit,
+    onAddDevice: (() -> Unit)?,
+) {
     var open by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { open = true }) { Icon(Icons.Default.MoreVert, stringResource(R.string.menu_more)) }
@@ -368,6 +396,13 @@ private fun PhoneMenu(sort: RecipeSort, onSort: (RecipeSort) -> Unit, onNewRecip
                 leadingIcon = { Icon(Icons.Default.Settings, null) },
                 onClick = { open = false; onSettings() },
             )
+            onAddDevice?.let { add ->
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.menu_pair_add)) },
+                    leadingIcon = { Icon(Icons.Default.PersonAdd, null) },
+                    onClick = { open = false; add() },
+                )
+            }
         }
     }
 }
