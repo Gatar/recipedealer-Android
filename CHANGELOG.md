@@ -146,6 +146,15 @@ History moved out of `CLAUDE.md` (2026-11-30). New releases are added here (`rel
   and Android 11 (list, details, search, settings, languages, stage text and PDF shares), no crash; the signed 2.6.0
   APK installed as an update over a 2.5.0-signed build on an emulator, starts, list renders. Not verified under R8:
   Google login, camera, dictation. The release APK itself is not installed on the household's devices yet.
+- 2.7.0 (versionCode 21, 2026-12-14): household data export: Settings → "Moje konto" → "Eksportuj dane domu" (any
+  person) saves a ZIP of the whole household into a file chosen in the system save dialog (`POST
+  /v1/household/export`, backend 7f7b0ab in production since 2026-12-14); once per 30 days per household, the limit
+  error (next date, privacy@recipedealer.com) under the button; texts in all languages. Mapping:
+  `../apk/RecipeDealer-2.7.0-mapping.txt`. Verified: JVM tests (211), lint; debug build on the emulator against stage
+  (export saved, export.json checked, second export refused with the date); the R8 build (re-signed with the debug
+  key) on the emulator: list, detail, all settings tabs, export section on production (not tapped), on stage a web
+  share and the export limit error under the button, no crash. The release APK itself is not installed on the
+  household's devices yet.
 - M1 skeleton: done (share target + routing, capture model + schema + contract tests, local sender, capture list).
 - M2 web capture: done. Verified on the emulator: kwestiasmaku (timeout trigger, heuristic groups), recipetineats
   (WPRM groups + JSON-LD), allrecipes, aniagotuje (microdata), ChatGPT / Gemini / Claude share links, 6 shares at
