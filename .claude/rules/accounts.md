@@ -56,7 +56,7 @@ Dated history, stage notes and rejected options: `docs/decisions.md` ("Accounts"
   error object (not part of equality) for `replaceCandidate()`. Polish texts in `ApiTexts.accountErrorText`;
   `email_domain_invalid` names the domain (`accountErrorFor`).
 - Settings tabs (`SettingsScreen`): "Ogólne", "Moje konto" (person name and device name with ✎, household, "Odłącz
-  to urządzenie", "Usuń mnie z domu" except for the owner; at the bottom, also logged out, links to the privacy policy
+  to urządzenie", "Usuń mnie z domu" except for the owner; "Eksport danych domu" for everyone, see below; at the bottom, also logged out, links to the privacy policy
   and the terms on recipedealer.com, which Google Play wants inside the app) and "Mój dom" (`ui/HouseholdScreen.kt`). Logged out both
   account tabs only offer the welcome screen.
 - "Mój dom" (`AccountState` loads `GET /v1/me` + `GET /v1/household/persons`, every time the tab opens): banners for
@@ -72,6 +72,15 @@ Dated history, stage notes and rejected options: `docs/decisions.md` ("Accounts"
   handover, deletion) always ask (the server uses the confirmation up); the new login's ticket is taken first and
   stays valid while the owner confirms. Owner mode = the owner, or another person who chose "Jestem właścicielem
   (…) i działam z tego urządzenia" (one action per confirmation there).
+
+## Household data export (terms section 7, backend `POST /v1/household/export`)
+- "Moje konto" → "Eksportuj dane domu" (`ExportSection` in `ui/HouseholdScreen.kt`), any person, no owner
+  confirmation: the system save dialog (`CreateDocument("application/zip")`, no storage permission) →
+  `BackendClient.exportHousehold(out)` streams the ZIP into the chosen file (`slowClient`). The same ZIP for everyone:
+  the whole household. A failure deletes the half-written file (`DocumentsContract.deleteDocument`).
+- Once per 30 days per household (all devices share it): 429 `export_limit_reached` → the date from `nextExportAt`
+  (`longDate`) and privacy@recipedealer.com for an earlier one; 409 `export_running`; missing route → "Serwer nie
+  obsługuje jeszcze eksportu". The server does not count a cut-off export, so retrying is safe.
 
 ## Preview mode (plan §3)
 - No token: the welcome screen opens by itself until "Pomiń" (`welcomeSkipped`, per environment; a dead token always

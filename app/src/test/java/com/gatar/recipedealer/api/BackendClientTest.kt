@@ -41,6 +41,37 @@ class BackendClientTest {
         "ingredientGroups":[{"items":["mąka","mleko"]}],"stepGroups":[{"name":"Ciasto","items":["Wymieszaj."]}],
         "notes":[],"images":["https://x/g.jpg"],"author":"Ania"}"""
 
+    // --- household data export ---
+
+    @Test fun exportHouseholdStreamsTheZipIntoTheFile() = runTest {
+        val zip = byteArrayOf(0x50, 0x4b, 0x03, 0x04, 1, 2, 3)
+        server.enqueue(MockResponse().setResponseCode(200).setHeader("Content-Type", "application/zip")
+            .setBody(okio.Buffer().write(zip)))
+        val out = java.io.ByteArrayOutputStream()
+        assertTrue(client().exportHousehold(out) is ApiResult.Ok)
+        server.takeRequest().apply {
+            assertCall("POST", "/api/v1/household/export")
+            assertTrue(getHeader("Accept")!!.contains("application/zip"))
+        }
+        assertTrue(zip.contentEquals(out.toByteArray()))
+    }
+
+    @Test fun exportHouseholdErrors() = runTest {
+        respond(429, """{"error":"export_limit_reached","details":["…"],"nextExportAt":"2027-01-13T10:00:00Z"}""")
+        val limited = client().exportHousehold(java.io.ByteArrayOutputStream())
+        assertTrue(limited is ApiResult.Failed && limited.error == ApiErrors.EXPORT_LIMIT_REACHED)
+        assertEquals("2027-01-13T10:00:00Z", limited.nextExportAt())
+
+        respond(409, """{"error":"export_running","details":["…"]}""")
+        val running = client().exportHousehold(java.io.ByteArrayOutputStream())
+        assertTrue(running is ApiResult.Failed && running.error == ApiErrors.EXPORT_RUNNING)
+        assertNull(running.nextExportAt())
+
+        respond(404, "")
+        val old = client().exportHousehold(java.io.ByteArrayOutputStream())
+        assertTrue(old is ApiResult.Failed && old.code == 404 && old.error != ApiErrors.NOT_FOUND)
+    }
+
     // --- photos ---
 
     @Test fun uploadPhotoSendsTheImagePartAndReturnsTheRef() = runTest {

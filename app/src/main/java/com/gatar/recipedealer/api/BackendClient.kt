@@ -21,6 +21,7 @@ import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import java.io.IOException
+import java.io.OutputStream
 import java.util.concurrent.TimeUnit
 
 /** Outcome of one backend call. */
@@ -53,6 +54,11 @@ fun <T> ApiResult<T>.valueOrNull(): T? = (this as? ApiResult.Ok)?.value
 fun ApiResult<*>.replaceCandidate(): ReplaceCandidate? =
     (this as? ApiResult.Failed)?.takeIf { it.error == ApiErrors.DEVICE_LIMIT_REACHED }?.body?.get("replaceCandidate")
         ?.let { runCatching { ApiJson.decodeFromJsonElement(ReplaceCandidate.serializer(), it) }.getOrNull() }
+
+/** `nextExportAt` (ISO time) of a 429 `export_limit_reached`. */
+fun ApiResult<*>.nextExportAt(): String? =
+    ((this as? ApiResult.Failed)?.takeIf { it.error == ApiErrors.EXPORT_LIMIT_REACHED }?.body?.get("nextExportAt") as? JsonPrimitive)
+        ?.contentOrNull
 
 /** `reason` of a 401 `device_revoked`. */
 object RevokeReasons {
@@ -135,6 +141,9 @@ object ApiErrors {
     const val LAST_PERSON = "last_person"
     const val ALREADY_PRIMARY = "already_primary"
     const val PRIMARY_LOGIN_REQUIRED = "primary_login_required"
+    // household data export (backend 2026-12-14)
+    const val EXPORT_LIMIT_REACHED = "export_limit_reached"
+    const val EXPORT_RUNNING = "export_running"
 }
 
 /**
@@ -232,6 +241,15 @@ class BackendClient(
     /** One's own freely, another person's with the owner confirmation; 204 also when already revoked. */
     suspend fun revokeDevice(deviceId: String): ApiResult<Unit> =
         execute(request(url("/v1/household/devices/$deviceId")).delete()) { }
+
+    /**
+     * The household data export (a ZIP of the whole household), streamed into [out]; any device, once per 30 days per
+     * household. 429 `export_limit_reached` with [nextExportAt], 409 `export_running`; an older backend: missing route.
+     * A connection lost while copying is [ApiResult.Retry] (the server does not count a cut-off export).
+     */
+    suspend fun exportHousehold(out: OutputStream): ApiResult<Unit> =
+        execute(request(url("/v1/household/export")).header("Accept", "application/zip, application/json").post(EMPTY),
+            slowClient) { r -> r.body!!.byteStream().use { it.copyTo(out) }; out.flush() }
 
     /** A pairing code of the caller's person (48 h; voids its previous one). */
     // --- restore keys (a new phone without logging in, accounts plan §6) ---

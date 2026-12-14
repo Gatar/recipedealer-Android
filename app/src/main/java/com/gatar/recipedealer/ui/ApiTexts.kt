@@ -6,6 +6,7 @@ import com.gatar.recipedealer.api.ApiErrors
 import com.gatar.recipedealer.api.ApiResult
 import com.gatar.recipedealer.api.CaptureStates
 import com.gatar.recipedealer.api.CaptureView
+import com.gatar.recipedealer.api.nextExportAt
 import com.gatar.recipedealer.inbox.Inbox
 
 /**
@@ -79,6 +80,9 @@ fun replacesMessage(context: Context, reason: String?, noRecipeReason: String?, 
 /** Logins, sessions, households: the Polish text says it all, without the server's English details. */
 private fun accountErrorText(context: Context, r: ApiResult.Failed): String? = when (r.error) {
     ApiErrors.HOUSEHOLD_LIMIT_REACHED -> context.getString(R.string.auth_household_limit_reached)
+    ApiErrors.EXPORT_LIMIT_REACHED -> r.nextExportAt()?.let { context.getString(R.string.export_limit, longDate(it)) }
+        ?: context.getString(R.string.export_limit_no_date)
+    ApiErrors.EXPORT_RUNNING -> context.getString(R.string.export_running)
     ApiErrors.DEFAULT_HOUSEHOLD -> context.getString(R.string.api_default_household)
     ApiErrors.TOO_MANY_REQUESTS -> context.getString(R.string.auth_too_many_requests)
     ApiErrors.GOOGLE_DISABLED -> context.getString(R.string.auth_google_disabled)

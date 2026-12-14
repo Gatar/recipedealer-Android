@@ -1,6 +1,10 @@
 package com.gatar.recipedealer.ui
 
 import android.content.Context
+import android.net.Uri
+import android.provider.DocumentsContract
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -58,6 +62,7 @@ import com.gatar.recipedealer.inbox.Inbox
 import com.gatar.recipedealer.settings.AppSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 import java.time.Duration
 import java.time.Instant
 
@@ -180,6 +185,36 @@ class AccountState(private val context: Context, private val container: AppConta
             onTicket = { t -> identity = null; run({ c -> action(c, t) }) })
     }
 
+    /** Result line of the last export ("saved"); errors go to [error]. */
+    var exportDone by mutableStateOf<String?>(null)
+
+    /**
+     * Downloads the household data export into the file the user chose ([uri], system save dialog). A failed export
+     * deletes the half-written file; the server counts only a completed one against its limit.
+     */
+    fun export(uri: Uri) {
+        val client = container.backend() ?: return
+        busy = true
+        error = null
+        exportDone = null
+        scope.launch {
+            val r = runCatching {
+                context.contentResolver.openOutputStream(uri, "wt")?.use { client.exportHousehold(it) }
+            }.getOrNull()
+            busy = false
+            if (r is ApiResult.Ok) {
+                exportDone = context.getString(R.string.export_done)
+                return@launch
+            }
+            runCatching { DocumentsContract.deleteDocument(context.contentResolver, uri) }
+            error = when {
+                r == null -> context.getString(R.string.export_file_failed)
+                isMissingRoute(r) -> context.getString(R.string.export_not_supported)
+                else -> apiErrorText(context, r)
+            }
+        }
+    }
+
     fun disconnect() {
         confirm = Confirm(context.getString(R.string.account_disconnect_confirm), context.getString(R.string.account_disconnect),
             { it.disconnectDevice() }, after = { container.signOut() })
@@ -224,6 +259,8 @@ fun AccountTab(state: AccountState) {
         Text(stringResource(R.string.loading), style = MaterialTheme.typography.bodySmall)
     }
     HorizontalDivider()
+    ExportSection(state, enabled = self != null && !state.busy)
+    HorizontalDivider()
     OutlinedButton(enabled = self != null && !state.busy, onClick = state::disconnect) { Text(stringResource(R.string.account_disconnect)) }
     Text(stringResource(R.string.account_disconnect_desc), style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -237,6 +274,24 @@ fun AccountTab(state: AccountState) {
             }
         }
     }
+}
+
+/**
+ * "Eksport danych domu" (terms section 7): any person, the whole household as a ZIP into a file chosen in the system
+ * save dialog; once per 30 days per household, another one by e-mail (the 429 text says when and where).
+ */
+@Composable
+private fun ExportSection(state: AccountState, enabled: Boolean) {
+    val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
+        uri?.let(state::export)
+    }
+    Text(stringResource(R.string.export_title), style = MaterialTheme.typography.titleMedium)
+    Text(stringResource(R.string.export_desc), style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant)
+    OutlinedButton(enabled = enabled, onClick = { save.launch("recipedealer-export-${LocalDate.now()}.zip") }) {
+        Text(stringResource(R.string.export_action))
+    }
+    state.exportDone?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
 }
 
 /**

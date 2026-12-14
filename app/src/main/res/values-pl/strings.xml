@@ -490,6 +490,15 @@
     <string name="account_owner_cannot_leave">Jesteś właścicielem: żeby opuścić dom, najpierw przekaż go komuś (Mój dom) albo usuń.</string>
     <string name="legal_privacy">Polityka prywatności</string>
     <string name="legal_terms">Regulamin</string>
+    <string name="export_title">Eksport danych domu</string>
+    <string name="export_desc">Jeden plik ZIP ze wszystkimi danymi domu: przepisy z historią zmian, zdjęcia, osoby i urządzenia. Raz na 30 dni dla domu; kolejny eksport na prośbę wysłaną na privacy@recipedealer.com.</string>
+    <string name="export_action">Eksportuj dane domu</string>
+    <string name="export_done">Eksport zapisany.</string>
+    <string name="export_limit">Dom był eksportowany mniej niż 30 dni temu. Następny eksport z aplikacji będzie możliwy %1$s; wcześniej napisz na privacy@recipedealer.com.</string>
+    <string name="export_limit_no_date">Dom był eksportowany mniej niż 30 dni temu. Przed upływem 30 dni napisz na privacy@recipedealer.com.</string>
+    <string name="export_running">Trwa inny eksport tego domu. Spróbuj ponownie za chwilę.</string>
+    <string name="export_file_failed">Nie udało się zapisać pliku. Wybierz inne miejsce i spróbuj ponownie.</string>
+    <string name="export_not_supported">Serwer nie obsługuje jeszcze eksportu.</string>
     <string name="owner_title">Właściciel</string>
     <string name="owner_none">Dom nie ma jeszcze właściciela.</string>
     <string name="owner_person">Osoba</string>
