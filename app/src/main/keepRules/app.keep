@@ -1,0 +1,15 @@
+# R8 keep rules of the app (release build). Libraries bring their own (kotlinx.serialization, OkHttp, WorkManager,
+# ML Kit, Credential Manager); AGP's defaults keep manifest components, @JavascriptInterface methods and enum
+# values() / valueOf(). Add a rule here only for code reached by reflection or by name.
+
+# Readable stack traces in logcat and ANR traces: keep file names and line numbers (retrace maps the rest).
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
+
+# R8 full mode (AGP 9's default) keeps no constructor for a `-keep class X` rule without members, and two library
+# rules are written that way for classes created by reflection:
+# - room-runtime 2.6.1 (through WorkManager): WorkDatabase_Impl is created with getDeclaredConstructor()
+#   (without this the release crashed at start in WorkManagerInitializer, 2026-12-14);
+# - firebase-components: ML Kit's component registrars are created by name from the manifest's meta-data.
+-keep class * extends androidx.room.RoomDatabase { <init>(); }
+-keep class * implements com.google.firebase.components.ComponentRegistrar { <init>(); }

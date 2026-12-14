@@ -68,10 +68,13 @@ android {
             if (gradle.startParameter.taskNames.none { it.contains("bundle", ignoreCase = true) }) {
                 ndk { abiFilters += "arm64-v8a" }
             }
-            // No R8: optimizing only androidx / kotlin(x) made kotlin.text classes inaccessible to the app's own code
-            // (IllegalAccessError at start, 2026-10-27). The release runs the same code as the tested debug build.
+            // R8 over the whole app (code and resources). Never limit it with `packageScope`: optimizing only
+            // androidx / kotlin(x) made kotlin.text classes inaccessible to the app's code (IllegalAccessError at
+            // start, 2026-10-27). The release is not the debug build's code: test the release APK itself.
+            // Stack traces: retrace with the mapping file kept next to the APK (`release-apk` skill).
+            // App rules: src/main/keepRules/ (AGP's keep rules source folder).
             optimization {
-                enable = false
+                enable = true
             }
         }
     }

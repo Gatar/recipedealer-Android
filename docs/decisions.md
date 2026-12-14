@@ -74,3 +74,23 @@ a decision matters. Releases and what was verified when: `CHANGELOG.md`. Added h
   on 11–12 instead of AppCompat (the app has no AppCompat activities and would need its theme).
 - 2026-12-13 (user): links to the privacy policy and the terms at the bottom of "Moje konto" (Google Play wants the
   policy inside the app); `terms.html` does not exist yet.
+
+## Build and APK size (`CLAUDE.md` "Release APK")
+- 2026-10-27: release without R8. AGP's `optimization { packageScope = androidx / kotlin / kotlinx }` (optimizing
+  the libraries only) made `kotlin.text` classes inaccessible to the app's own code (IllegalAccessError at start).
+- 2026-12-14 (user: "the app must be smaller"): APK 2.5.0 was 99.6 MB: ~56 MB of dex without R8, ~25 MB of it
+  `material-icons-extended` (11,400 icon classes for 42 icons used), and the ML Kit OCR library for 4 ABIs (~41 MB).
+  1. Icons: `material-icons-core` + the 29 missing icons copied from the extended sources jar into
+     `ui/icons/AppIcons.kt` (same names). 2. The release APK carries only arm64-v8a (the household's phones and tablet
+     SM-X200 and every emulator are arm64; Android 11+ phones are 64-bit apart from rare Android Go devices); a
+     `bundle*` task keeps every ABI, since Play delivers per ABI. Together: 47.5 MB.
+  3. R8 over the whole app (no `packageScope`), resource shrinking, obfuscation on with the mapping kept next to
+     the APK; app keep rules in `app/src/main/keepRules/app.keep` (AGP 9's keep-rules source folder: files must end
+     in `.keep`; `keepRules.files` is deprecated). The app's own code needs no rules (serializers are referenced
+     explicitly, `X.serializer()`; the JS bridge is kept by AGP's default `@JavascriptInterface` rule), but R8 full
+     mode (AGP 9's default) keeps no constructor for a library's class-only `-keep class X` rule: the first R8
+     build crashed at start (`NoSuchMethodException: WorkDatabase_Impl.<init>`, room-runtime 2.6.1 through
+     WorkManager). Rules with `<init>()` added for `RoomDatabase` subclasses and Firebase `ComponentRegistrar`s (ML
+     Kit). Check `configuration.txt` for such rules after adding a library. 20.1 MB.
+  Not done: OCR through Google Play services (unbundled model, another ~11 MB): needs a model download before the
+  first OCR and Play services; left for a decision.

@@ -105,6 +105,13 @@ in "Czeka na Ciebie"). An unusable one stays on the phone as failed. Instrumente
   Losing the key = no updates (uninstall + new login). The user keeps a backup. Never commit or print the password.
 - Build: `./gradlew :app:assembleRelease` (in the sandbox add `-x lintVitalAnalyzeRelease -x lintVitalReportRelease
   -x lintVitalRelease`: lint downloads its deps). Copy to `../apk/RecipeDealer-<versionName>.apk`.
+- The release runs R8 (code + resources, obfuscated; rules in `app/src/main/keepRules/*.keep`) and carries only
+  arm64-v8a (`bundle*` tasks keep every ABI): debug and release run different code, so test the release APK itself
+  for anything reached by reflection or by name. R8 runs in full mode: a library's `-keep class X` without members
+  keeps no constructor (WorkManager's Room database crashed the first R8 build at start); after adding a library,
+  look for such rules in `app/build/outputs/mapping/release/configuration.txt`. To keep a debug install's login, re-sign the release APK with the
+  debug key (`apksigner sign --ks ~/.android/debug.keystore --ks-pass pass:android`) and `install -r` it. Crash
+  traces are obfuscated: the mapping file sits next to the APK (`../apk/RecipeDealer-<v>-mapping.txt`).
 - Raise `versionCode` / `versionName` for every APK handed out; record the release in `CHANGELOG.md`. Debug builds
   are named `<versionName>-debug` (`versionNameSuffix`): test builds keep the last release's number.
 - A device with the debug build (debug key) has to uninstall once before the release installs (unsent captures are
