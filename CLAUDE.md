@@ -15,6 +15,9 @@ The full task description is `final-app.md` (sections referenced below as §N). 
   justified ignores live in `app/lint.xml`. Test API-sensitive changes on the Android 11 / 12 emulators too.
 - `androidx.biometric` is excluded from every configuration (`app/build.gradle.kts`): only the credential-provider
   side of androidx.credentials uses it, and its permissions must stay out of the manifest (Play Store).
+- Icons: only `material-icons-core` is a dependency (`material-icons-extended` added ~25 MB to the APK). An icon
+  that core lacks is copied from the extended sources jar into `ui/icons/AppIcons.kt` (same name, so
+  `Icons.Default.X` works; import `com.gatar.recipedealer.ui.icons.X`).
 - Where knowledge goes: rules and pitfalls here; notes for one area in `.claude/rules/` (loaded when matching files
   are read or edited), written as the current state; dated history, reasons and dropped options in
   `docs/decisions.md`; releases and what was verified when in `CHANGELOG.md`. Keep this file short.

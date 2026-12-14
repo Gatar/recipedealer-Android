@@ -62,6 +62,12 @@ android {
         }
         release {
             signingConfigs.findByName("release")?.let { signingConfig = it }
+            // The APK handed out as a file carries only arm64 (phones, tablet SM-X200, the emulators): the OCR
+            // library is ~11 MB per architecture. An App Bundle (`bundleRelease`) keeps every architecture: Play
+            // sends each phone only its own, including 32-bit armeabi-v7a phones.
+            if (gradle.startParameter.taskNames.none { it.contains("bundle", ignoreCase = true) }) {
+                ndk { abiFilters += "arm64-v8a" }
+            }
             // No R8: optimizing only androidx / kotlin(x) made kotlin.text classes inaccessible to the app's own code
             // (IllegalAccessError at start, 2026-10-27). The release runs the same code as the tested debug build.
             optimization {
@@ -101,7 +107,7 @@ dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)
-    implementation(libs.androidx.compose.material.icons.extended)
+    implementation(libs.androidx.compose.material.icons.core)
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)

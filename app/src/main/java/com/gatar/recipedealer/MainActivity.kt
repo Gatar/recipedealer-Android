@@ -14,11 +14,11 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.History
+import com.gatar.recipedealer.ui.icons.History
 import androidx.compose.material3.IconButton
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
-import androidx.compose.material.icons.filled.Restaurant
+import com.gatar.recipedealer.ui.icons.Restaurant
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox

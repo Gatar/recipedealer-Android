@@ -19,4 +19,9 @@
     <issue id="Typos">
         <ignore path="src/main/res/values-nb/strings.xml" />
     </issue>
+    <!-- Only the release APK handed out as a file is arm64-only (household devices); the App Bundle for Play keeps every
+         ABI, x86_64 for ChromeOS included (app/build.gradle.kts). -->
+    <issue id="ChromeOsAbiSupport">
+        <ignore path="build.gradle.kts" />
+    </issue>
 </lint>
