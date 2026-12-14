@@ -155,7 +155,7 @@ private fun StatusBlock(entry: CaptureEntry) {
             c.source.url?.let { SelectionContainer { Text(it, style = MaterialTheme.typography.bodySmall) } }
             val cc = c.completeness
             Text(
-                "Kompletność ${(cc.score * 100).toInt()}% · najlepszy etap: ${cc.bestStage}" +
+                stringResource(R.string.detail_completeness, (cc.score * 100).toInt(), cc.bestStage.toString()) +
                     (c.provenance.takeIf { it.isNotEmpty() }?.entries?.joinToString(prefix = "\n", separator = ", ") { "${it.key}: ${it.value}" } ?: ""),
                 style = MaterialTheme.typography.bodySmall,
             )
@@ -172,11 +172,11 @@ fun RecipeView(c: Capture, filesDir: File? = null) {
     val r = c.recipe
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         RecipeContent(r)
-        c.raw.text?.takeIf { !r.hasIngredients && !r.hasSteps }?.let { Section("Tekst") { Text(it) } }
-        c.raw.ocr?.text?.takeIf { it.isNotBlank() }?.let { Section("Tekst z OCR") { Text(it, style = MaterialTheme.typography.bodySmall) } }
-        c.raw.pdfText?.takeIf { it.isNotBlank() }?.let { Section("Tekst z PDF") { Text(it, style = MaterialTheme.typography.bodySmall) } }
+        c.raw.text?.takeIf { !r.hasIngredients && !r.hasSteps }?.let { Section(stringResource(R.string.detail_text)) { Text(it) } }
+        c.raw.ocr?.text?.takeIf { it.isNotBlank() }?.let { Section(stringResource(R.string.detail_ocr_text)) { Text(it, style = MaterialTheme.typography.bodySmall) } }
+        c.raw.pdfText?.takeIf { it.isNotBlank() }?.let { Section(stringResource(R.string.detail_pdf_text)) { Text(it, style = MaterialTheme.typography.bodySmall) } }
         if (c.attachments.isNotEmpty()) {
-            Section("Załączniki") {
+            Section(stringResource(R.string.detail_attachments)) {
                 c.attachments.forEach { a ->
                     Text("${a.name} · ${a.role} · ${a.width ?: "?"}×${a.height ?: "?"} · ${(a.bytes ?: 0) / 1024} KB",
                         style = MaterialTheme.typography.bodySmall)
@@ -193,16 +193,16 @@ fun RecipeContent(r: Recipe, showTitle: Boolean = true) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (showTitle) r.title?.let { Text(it, style = MaterialTheme.typography.headlineSmall) }
         val meta = listOfNotNull(
-            r.servings?.text?.let { "Porcje: $it" },
-            r.times.prepMinutes?.let { "Przygotowanie: $it min" },
-            r.times.cookMinutes?.let { "Gotowanie: $it min" },
-            r.times.totalMinutes?.let { "Razem: $it min" },
-            r.language?.let { "Język: $it" },
+            r.servings?.text?.let { stringResource(R.string.meta_servings, it) },
+            r.times.prepMinutes?.let { stringResource(R.string.meta_prep, it) },
+            r.times.cookMinutes?.let { stringResource(R.string.meta_cook, it) },
+            r.times.totalMinutes?.let { stringResource(R.string.meta_total, it) },
+            r.language?.let { stringResource(R.string.meta_language, it) },
         )
         if (meta.isNotEmpty()) Text(meta.joinToString(" · "), style = MaterialTheme.typography.bodySmall)
-        if (r.ingredientGroups.isNotEmpty()) Section("Składniki") { Groups(r.ingredientGroups, numbered = false) }
-        if (r.stepGroups.isNotEmpty()) Section("Przygotowanie") { Groups(r.stepGroups, numbered = true) }
-        if (r.notes.isNotEmpty()) Section("Wskazówki") { r.notes.forEach { Text("• $it") } }
+        if (r.ingredientGroups.isNotEmpty()) Section(stringResource(R.string.section_ingredients)) { Groups(r.ingredientGroups, numbered = false) }
+        if (r.stepGroups.isNotEmpty()) Section(stringResource(R.string.section_steps)) { Groups(r.stepGroups, numbered = true) }
+        if (r.notes.isNotEmpty()) Section(stringResource(R.string.notes_title)) { r.notes.forEach { Text("• $it") } }
     }
 }
 

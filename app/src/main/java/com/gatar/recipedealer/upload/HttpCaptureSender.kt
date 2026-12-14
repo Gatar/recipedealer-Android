@@ -117,8 +117,8 @@ class HttpCaptureSender(
     companion object {
         private val JSON = "application/json; charset=utf-8".toMediaType()
         const val TRANSLATE_TO = "Translate-To"
-        /** [SendResult.Retry] reason, shown as "Ponowię: …". */
-        const val TOO_MANY_CAPTURES = "dom wysłał w ciągu doby tyle udostępnień, ile pozwala plan"
+        /** [SendResult.Retry] reason; the runner stores it as a text (`upload_too_many_captures`). */
+        const val TOO_MANY_CAPTURES = "too_many_captures"
 
         val defaultClient: OkHttpClient by lazy {
             OkHttpClient.Builder()

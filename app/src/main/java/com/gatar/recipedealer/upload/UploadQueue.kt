@@ -1,5 +1,6 @@
 package com.gatar.recipedealer.upload
 
+import com.gatar.recipedealer.R
 import android.content.Context
 import androidx.work.BackoffPolicy
 import androidx.work.Constraints
@@ -109,7 +110,7 @@ class UploadWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         val c = applicationContext.container
         val entry = c.store.get(id) ?: return Result.failure()
         if (entry.state.status == CaptureStatus.SENT) return Result.success()
-        return when (val r = CaptureUploadRunner(c.store).upload(id, UploadQueue.senderFor(c.settings.current))) {
+        return when (val r = CaptureUploadRunner(c.store, Texts.of(applicationContext)).upload(id, UploadQueue.senderFor(c.settings.current))) {
             is SendResult.Accepted -> {
                 if (r.destination != LocalCaptureSender.DESTINATION) {
                     // the server stores a decision sent before processing ends: the usual single recipe needs nothing more
@@ -120,7 +121,8 @@ class UploadWorker(context: Context, params: WorkerParameters) : CoroutineWorker
             }
             is SendResult.Retry -> if (runAttemptCount + 1 >= UploadQueue.MAX_ATTEMPTS) {
                 c.store.updateState(id) {
-                    it.copy(status = CaptureStatus.FAILED, error = "Nie udało się wysłać po ${UploadQueue.MAX_ATTEMPTS} próbach: ${r.reason}")
+                    it.copy(status = CaptureStatus.FAILED, error = applicationContext.getString(R.string.upload_failed_attempts, UploadQueue.MAX_ATTEMPTS,
+                        CaptureUploadRunner.retryReason(r.reason, Texts.of(applicationContext))))
                 }
                 Result.failure()
             } else Result.retry()

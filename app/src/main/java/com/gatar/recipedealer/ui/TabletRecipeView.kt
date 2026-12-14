@@ -114,7 +114,7 @@ fun TabletRecipeView(
         }
         if (recipe.notes.isNotEmpty()) {
             Card(Modifier.fillMaxWidth()) {
-                CardTitle("Wskazówki")
+                CardTitle(stringResource(R.string.notes_title))
                 recipe.notes.forEachIndexed { i, note -> MarkedText("•  ", note, marks?.notes?.getOrNull(i).orEmpty()) }
             }
         }

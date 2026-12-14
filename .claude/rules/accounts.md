@@ -56,7 +56,8 @@ Dated history, stage notes and rejected options: `docs/decisions.md` ("Accounts"
   error object (not part of equality) for `replaceCandidate()`. Polish texts in `ApiTexts.accountErrorText`;
   `email_domain_invalid` names the domain (`accountErrorFor`).
 - Settings tabs (`SettingsScreen`): "Ogólne", "Moje konto" (person name and device name with ✎, household, "Odłącz
-  to urządzenie", "Usuń mnie z domu" except for the owner) and "Mój dom" (`ui/HouseholdScreen.kt`). Logged out both
+  to urządzenie", "Usuń mnie z domu" except for the owner; at the bottom, also logged out, links to the privacy policy
+  and the terms on recipedealer.com, which Google Play wants inside the app) and "Mój dom" (`ui/HouseholdScreen.kt`). Logged out both
   account tabs only offer the welcome screen.
 - "Mój dom" (`AccountState` loads `GET /v1/me` + `GET /v1/household/persons`, every time the tab opens): banners for
   "Zostań właścicielem domu" (`canClaimOwner`, migrated household) and a handover (to me: "Przyjmij dom" with my own
@@ -110,7 +111,7 @@ Dated history, stage notes and rejected options: `docs/decisions.md` ("Accounts"
 - A household the owner deleted can be restored for 30 days; its devices are **paused**: 403 `household_deleted` with
   `restorableUntil` → `ApiResult.Unauthorized(403, RevokeReasons.PAUSED, until)` (not from the server: our own
   reason) → `pauseForAuth` stores `revokedReason` + `restorableUntil`; the token stays. The welcome screen says
-  "Dom „…” został usunięty. Właściciel może go przywrócić do {data}" (`polishDate`); on opening it checks
+  "Dom „…” został usunięty. Właściciel może go przywrócić do {data}" (`longDate`); on opening it checks
   `GET /v1/me` once and goes on when the household came back (`AppContainer.resumeAfterRestore`).
 - Any new Session while paused (pairing code elsewhere, a new household) first sends `POST /v1/devices/disconnect`
   with the old token (`signIn`), so the device does not come back with the old household.

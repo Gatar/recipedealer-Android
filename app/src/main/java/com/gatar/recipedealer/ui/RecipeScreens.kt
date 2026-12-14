@@ -162,7 +162,7 @@ fun RecipeListScreen(
         container.inbox.refresh()
         refreshing = false
     }
-    val collator = remember { Collator.getInstance(Locale.forLanguageTag("pl")) }
+    val collator = remember { Collator.getInstance(Locale.getDefault()) }
     val sorted = remember(recipes, sort) {
         when (sort) {
             RecipeSort.TITLE -> recipes.sortedWith(compareBy(collator) { it.title.orEmpty() })

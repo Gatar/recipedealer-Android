@@ -6,6 +6,13 @@ plugins {
 
 android {
     namespace = "com.gatar.recipedealer"
+    // The in-app language picker needs every language on the phone: an App Bundle must not split by language
+    // (Play would install only the device's languages).
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
     compileSdk {
         version = release(37)
     }

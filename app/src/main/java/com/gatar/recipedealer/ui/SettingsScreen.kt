@@ -1,5 +1,6 @@
 package com.gatar.recipedealer.ui
 
+import com.gatar.recipedealer.settings.AppLanguage
 import android.os.Build
 import android.widget.Toast
 import androidx.compose.foundation.clickable
@@ -49,6 +50,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -114,10 +116,26 @@ fun SettingsScreen(onBack: () -> Unit, onTags: () -> Unit, onLogin: () -> Unit) 
                     tab == 1 -> AccountTab(state)
                     else -> HouseholdTab(state)
                 }
+                // Google Play wants the privacy policy reachable in the app, also without an account (preview mode)
+                if (tab == 1) LegalLinks()
             }
         }
     }
 }
+
+/** The privacy policy and the terms of service on the website, at the bottom of "Moje konto". */
+@Composable
+private fun LegalLinks() {
+    val uri = LocalUriHandler.current
+    HorizontalDivider()
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        TextButton(onClick = { uri.openUri(PRIVACY_URL) }) { Text(stringResource(R.string.legal_privacy)) }
+        TextButton(onClick = { uri.openUri(TERMS_URL) }) { Text(stringResource(R.string.legal_terms)) }
+    }
+}
+
+private const val PRIVACY_URL = "https://recipedealer.com/privacy.html"
+private const val TERMS_URL = "https://recipedealer.com/terms.html"
 
 @Composable
 private fun LoggedOut(rejected: Boolean, onLogin: () -> Unit) {
@@ -166,6 +184,7 @@ private fun GeneralTab(onBack: () -> Unit, onTags: () -> Unit, onLogin: () -> Un
     // "Wygląd": applied at once (not with "Zapisz"), so the choice can be seen right away
     Text(stringResource(R.string.settings_look), style = MaterialTheme.typography.titleMedium)
     ColorThemeSelect(account.colorTheme) { theme -> repo.update { it.copy(colorTheme = theme) } }
+    LanguageSelect()
     SwitchRow(stringResource(R.string.detail_themed), stringResource(R.string.detail_themed_desc), account.detailThemed) { on ->
         repo.update { it.copy(detailThemed = on) }
     }
@@ -277,6 +296,44 @@ private fun ColorThemeSelect(current: ColorTheme, onSelect: (ColorTheme) -> Unit
             }
         }
     }
+}
+
+/** The app's language: the device's, or one of [AppLanguage.TAGS] in its own name (for users and for tests). */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun LanguageSelect() {
+    val context = LocalContext.current
+    val activity = context.findActivity()
+    val selected = remember { AppLanguage.selected(context) }
+    val names = remember { AppLanguage.TAGS.associateWith(AppLanguage::displayName) }
+    var expanded by remember { mutableStateOf(false) }
+    ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
+        OutlinedTextField(
+            value = selected?.let { names[it] ?: AppLanguage.displayName(it) } ?: stringResource(R.string.language_system),
+            onValueChange = {},
+            readOnly = true,
+            label = { Text(stringResource(R.string.settings_language)) },
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
+            modifier = Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
+        )
+        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            (listOf<String?>(null) + names.entries.sortedBy { it.value.lowercase() }.map { it.key }).forEach { tag ->
+                DropdownMenuItem(
+                    text = { Text(tag?.let { names.getValue(it) } ?: stringResource(R.string.language_system)) },
+                    onClick = {
+                        expanded = false
+                        if (tag != selected && activity != null) AppLanguage.select(activity, tag)
+                    },
+                )
+            }
+        }
+    }
+}
+
+private tailrec fun android.content.Context.findActivity(): android.app.Activity? = when (this) {
+    is android.app.Activity -> this
+    is android.content.ContextWrapper -> baseContext.findActivity()
+    else -> null
 }
 
 @Composable

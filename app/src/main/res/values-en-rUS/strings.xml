@@ -1,0 +1,14 @@
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <!-- American English: only the texts that differ from the British default in values/. -->
+    <string name="detail_themed">Recipe details follow the color theme</string>
+    <string name="detail_themed_desc">Recipe cards in the theme\'s colors instead of a white page with light cards (readable from a distance, also in the dark theme).</string>
+    <string name="section_steps">Directions</string>
+    <string name="missing_steps">directions</string>
+    <string name="no_recipe_incomplete">This isn\'t a full recipe – only the products are listed, without amounts or directions. Posts like this usually just advertise the dish.</string>
+    <string name="settings_theme">Color theme</string>
+    <string name="theme_system">System (colors from the wallpaper)</string>
+    <string name="dictation_step_transcribing">Recognizing speech</string>
+    <string name="restore_household_fresh">Start over</string>
+    <string name="upload_unauthorized">Not authorized (%1$d) – the device isn\'t signed in</string>
+    <string name="auth_too_many_requests">Too many failed attempts. Try again in 15 minutes or so.</string>
+</resources>

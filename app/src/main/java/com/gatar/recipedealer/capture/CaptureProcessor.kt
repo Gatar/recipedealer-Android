@@ -1,5 +1,6 @@
 package com.gatar.recipedealer.capture
 
+import com.gatar.recipedealer.R
 import android.content.Context
 import android.os.Build
 import com.gatar.recipedealer.model.CaptureJson
@@ -57,7 +58,7 @@ class CaptureProcessor(
     /** Captures left in EXTRACTING by a killed process (call before any job runs). */
     fun markInterrupted() {
         store.entries.value.filter { it.state.status == CaptureStatus.EXTRACTING }.forEach { e ->
-            store.updateState(e.id) { it.copy(status = CaptureStatus.FAILED, error = "Przetwarzanie przerwane") }
+            store.updateState(e.id) { it.copy(status = CaptureStatus.FAILED, error = context.getString(R.string.capture_interrupted)) }
         }
     }
 

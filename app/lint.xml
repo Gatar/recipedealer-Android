@@ -10,4 +10,13 @@
     <issue id="ExifInterface">
         <ignore path="src/main/java/com/gatar/recipedealer/ocr/ImageFiles.kt" />
     </issue>
+    <!-- values-en-rUS holds only the texts whose American spelling differs; every other text falls back to the
+         British default in values/. Every real language folder must stay complete. -->
+    <issue id="MissingTranslation">
+        <ignore regexp="in &quot;en&quot; \(English\)" />
+    </issue>
+    <!-- Norwegian "bli med med koden" (join with the code) is correct, not a repeated word. -->
+    <issue id="Typos">
+        <ignore path="src/main/res/values-nb/strings.xml" />
+    </issue>
 </lint>

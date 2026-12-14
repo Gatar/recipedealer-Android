@@ -64,3 +64,13 @@ a decision matters. Releases and what was verified when: `CHANGELOG.md`. Added h
   update to 2.0.0 (the app only fetches `GET /v1/me`); 1.x itself cannot talk to the new backend.
 - 2026-12-11: stage 6 preview mode; stage 7 restore keys, chosen over Block Store because Play requires sign-in
   restoration from 2027-04; stage 8 deleted household ("Usuń dom" stopped signing out).
+
+## Languages (`i18n.md`)
+- 2026-12-13 (user): the UI in British English (default and fallback), American English, Polish and 44 more
+  languages (the `translator` agent's list); the device language unless one is chosen in Settings → General.
+  Polish and English change with every text; the other languages are filled by the `translator` agent before each
+  release, not during debug work. Moldovan uses the Romanian texts (same written language); Portuguese uses
+  Brazilian wording; Serbian Cyrillic. Per-app language through `LocaleManager` (13+) and our own context wrapping
+  on 11–12 instead of AppCompat (the app has no AppCompat activities and would need its theme).
+- 2026-12-13 (user): links to the privacy policy and the terms at the bottom of "Moje konto" (Google Play wants the
+  policy inside the app); `terms.html` does not exist yet.

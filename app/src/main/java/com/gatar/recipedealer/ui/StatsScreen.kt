@@ -73,24 +73,24 @@ fun ExtractionStatsScreen(recipeId: String, onBack: () -> Unit) {
             item {
                 val t = s.totals
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("Razem", style = MaterialTheme.typography.titleMedium)
-                    Text("Przebiegi: ${t.runs} (AI: ${t.llmRuns})")
+                    Text(stringResource(R.string.stats_total), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.stats_runs, t.runs, t.llmRuns))
                     Text(tokens(t.inputTokens, t.cacheCreationInputTokens, t.cacheReadInputTokens, t.outputTokens))
-                    Text("Koszt: ${usd(t.costUsd ?: 0.0)}", style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.stats_cost, usd(t.costUsd ?: 0.0)), style = MaterialTheme.typography.titleSmall)
                 }
             }
             if (s.models.isNotEmpty()) {
-                item { Text("Modele", style = MaterialTheme.typography.titleMedium) }
+                item { Text(stringResource(R.string.stats_models), style = MaterialTheme.typography.titleMedium) }
                 items(s.models, key = { it.model }) { m ->
                     Column {
-                        Text("${m.model} · ${m.runs}× · ${m.costUsd?.let(::usd) ?: "brak ceny"}", style = MaterialTheme.typography.titleSmall)
+                        Text("${m.model} · ${m.runs}× · ${m.costUsd?.let(::usd) ?: stringResource(R.string.stats_no_price)}", style = MaterialTheme.typography.titleSmall)
                         Text(tokens(m.inputTokens, m.cacheCreationInputTokens, m.cacheReadInputTokens, m.outputTokens),
                             style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }
-            item { Text("Przebiegi (od najstarszego)", style = MaterialTheme.typography.titleMedium) }
-            if (s.runs.isEmpty()) item { Text("Brak przebiegów.") }
+            item { Text(stringResource(R.string.stats_runs_title), style = MaterialTheme.typography.titleMedium) }
+            if (s.runs.isEmpty()) item { Text(stringResource(R.string.stats_no_runs)) }
             items(s.runs, key = { it.runId }) { RunCard(it) }
         }
     }
@@ -104,9 +104,9 @@ private fun RunCard(run: ExtractionRun) {
                 Text(listOfNotNull(stepLabel(run.step), purposeLabel(run.purpose)).joinToString(" · "),
                     style = MaterialTheme.typography.titleSmall)
                 val applied = when (run.step) {
-                    "tagging" -> "tagi przypisane"
-                    "translation" -> "przetłumaczono"
-                    else -> "użyty w przepisie"
+                    "tagging" -> stringResource(R.string.stats_applied_tagging)
+                    "translation" -> stringResource(R.string.stats_applied_translation)
+                    else -> stringResource(R.string.stats_applied_recipe)
                 }
                 val status = listOfNotNull(statusLabel(run.status), applied.takeIf { run.applied })
                 Text(status.joinToString(" · "), style = MaterialTheme.typography.bodyMedium,
@@ -114,8 +114,8 @@ private fun RunCard(run: ExtractionRun) {
                         else MaterialTheme.colorScheme.primary)
                 val small = MaterialTheme.typography.bodySmall
                 run.startedAt?.let { Text(formatInstant(it), style = small) }
-                if (run.validationErrors.isNotEmpty()) Text("Walidacja: ${run.validationErrors.joinToString(", ")}", style = small)
-                run.errorType?.let { Text("Błąd: $it", style = small) }
+                if (run.validationErrors.isNotEmpty()) Text(stringResource(R.string.stats_validation, run.validationErrors.joinToString(", ")), style = small)
+                run.errorType?.let { Text(stringResource(R.string.stats_error, it), style = small) }
                 run.stopReason?.let { Text("stop_reason: $it", style = small) }
                 // heuristic runs: no model, zero usage
                 run.model?.let { Text(it, style = small) }
@@ -131,39 +131,44 @@ private fun RunCard(run: ExtractionRun) {
     }
 }
 
+@Composable
 private fun tokens(input: Long, cacheWrite: Long, cacheRead: Long, output: Long): String {
-    val cache = listOfNotNull("zapis do cache ${n(cacheWrite)}".takeIf { cacheWrite > 0 }, "z cache ${n(cacheRead)}".takeIf { cacheRead > 0 })
-    return "Tokeny: wejście ${n(input)}" + (cache.takeIf { it.isNotEmpty() }?.joinToString(prefix = " (", postfix = ")") ?: "") +
-        ", wyjście ${n(output)}"
+    val cache = listOfNotNull(stringResource(R.string.stats_cache_write, n(cacheWrite)).takeIf { cacheWrite > 0 },
+        stringResource(R.string.stats_cache_read, n(cacheRead)).takeIf { cacheRead > 0 })
+    return stringResource(R.string.stats_tokens, n(input),
+        cache.takeIf { it.isNotEmpty() }?.joinToString(prefix = " (", postfix = ")") ?: "", n(output))
 }
 
-private fun n(v: Long) = String.format(Locale.forLanguageTag("pl"), "%,d", v)
+private fun n(v: Long) = String.format(Locale.getDefault(), "%,d", v)
 
 /** Cents are too coarse: one Haiku run costs a fraction of a cent. */
 internal fun usd(v: Double) = String.format(Locale.ROOT, "$%.4f", v)
 
+@Composable
 private fun stepLabel(step: String?) = when (step) {
-    "heuristic" -> "Telefon (heurystyka)"
+    "heuristic" -> stringResource(R.string.stats_step_heuristic)
     "haiku" -> "Claude Haiku"
     "sonnet" -> "Claude Sonnet"
-    "tagging" -> "Tagowanie (Claude Haiku)"
-    "translation" -> "Tłumaczenie (Claude Haiku)"
+    "tagging" -> stringResource(R.string.stats_step_tagging)
+    "translation" -> stringResource(R.string.stats_step_translation)
     else -> step
 }
 
+@Composable
 private fun purposeLabel(purpose: String?) = when (purpose) {
     "pipeline" -> null
-    "forced" -> "ponowny odczyt"
-    "comparison" -> "porównanie modeli"
+    "forced" -> stringResource(R.string.stats_purpose_forced)
+    "comparison" -> stringResource(R.string.stats_purpose_comparison)
     else -> purpose
 }
 
+@Composable
 private fun statusLabel(status: String?) = when (status) {
-    "succeeded" -> "udany"
-    "rejected" -> "niekompletny (walidacja)"
-    "awaiting_extraction" -> "nic nie odczytano"
-    "failed" -> "błąd wywołania"
-    "running" -> "w toku"
-    "skipped" -> "pominięte"
+    "succeeded" -> stringResource(R.string.stats_status_succeeded)
+    "rejected" -> stringResource(R.string.stats_status_rejected)
+    "awaiting_extraction" -> stringResource(R.string.stats_status_awaiting)
+    "failed" -> stringResource(R.string.stats_status_failed)
+    "running" -> stringResource(R.string.stats_status_running)
+    "skipped" -> stringResource(R.string.stats_status_skipped)
     else -> status
 }

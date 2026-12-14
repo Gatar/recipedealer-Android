@@ -1,5 +1,6 @@
 package com.gatar.recipedealer.capture
 
+import com.gatar.recipedealer.R
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
@@ -67,7 +68,7 @@ class CaptureService : LifecycleService() {
 
     private fun giveUp() {
         running.keys.toList().forEach { id ->
-            container.store.updateState(id) { it.copy(status = CaptureStatus.FAILED, error = "Przekroczony czas przetwarzania") }
+            container.store.updateState(id) { it.copy(status = CaptureStatus.FAILED, error = getString(R.string.capture_timeout)) }
         }
         running.values.forEach { it.cancel() }
         stopSelf()

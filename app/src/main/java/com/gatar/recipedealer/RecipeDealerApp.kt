@@ -1,5 +1,6 @@
 package com.gatar.recipedealer
 
+import com.gatar.recipedealer.settings.AppLanguage
 import kotlinx.coroutines.launch
 import com.gatar.recipedealer.account.RestoreKeys
 import android.app.Application
@@ -43,6 +44,9 @@ import java.io.File
 class RecipeDealerApp : Application() {
     lateinit var container: AppContainer
         private set
+
+    // Android 11–12: notifications and background texts in the language chosen in Settings
+    override fun attachBaseContext(base: Context) = super.attachBaseContext(AppLanguage.wrap(base))
 
     override fun onCreate() {
         super.onCreate()

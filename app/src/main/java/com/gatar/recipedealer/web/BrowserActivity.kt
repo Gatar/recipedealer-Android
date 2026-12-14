@@ -1,5 +1,6 @@
 package com.gatar.recipedealer.web
 
+import com.gatar.recipedealer.settings.AppLanguage
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -50,6 +51,9 @@ import kotlinx.coroutines.launch
  */
 @OptIn(ExperimentalMaterial3Api::class)
 class BrowserActivity : ComponentActivity() {
+    // Android 11–12: the language chosen in Settings (13+: the system's per-app language)
+    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(AppLanguage.wrap(newBase))
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()

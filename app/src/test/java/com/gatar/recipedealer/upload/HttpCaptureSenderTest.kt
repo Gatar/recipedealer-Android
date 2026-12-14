@@ -111,11 +111,11 @@ class HttpCaptureSenderTest {
         assertTrue(HttpCaptureSender(url, "secret").send(capture(), emptyMap()) is SendResult.Retry)
     }
 
-    @Test fun tooManyPagesIsRefusedWithAPolishText() = runTest {
+    @Test fun tooManyPagesIsRefusedWithAReadableText() = runTest {
         respond(400, """{"error":"too_many_pages","details":["the capture has 34 pages (PDF pages and photos together); at most 10 per capture"]}""")
         val r = sender().send(capture(), emptyMap()) as SendResult.Invalid
         assertEquals("too_many_pages", r.error)
-        assertEquals("Za dużo stron (34), najwyżej 10 w jednym udostępnieniu.", CaptureUploadRunner.invalidText(r))
+        assertEquals("${com.gatar.recipedealer.R.string.upload_too_many_pages}:34,10", CaptureUploadRunner.invalidText(r, FAKE_TEXTS))
     }
 
     @Test fun tooManyCapturesWaitsWithTheBackoff() = runTest {
@@ -148,7 +148,7 @@ class HttpCaptureSenderTest {
     @Test fun runnerStateTransitions() = runTest {
         val store = CaptureStore(tmp.newFolder("captures"))
         store.saveCapture(capture(), CaptureStatus.QUEUED)
-        val runner = CaptureUploadRunner(store)
+        val runner = CaptureUploadRunner(store, FAKE_TEXTS)
         respond(503, ""); respond(401, ""); respond(201)
 
         runner.upload(id, sender())
@@ -169,3 +169,6 @@ class HttpCaptureSenderTest {
 
     @Suppress("unused") private fun keep(f: File) = f
 }
+
+/** Resource id and arguments instead of the text (no Android resources in JVM tests). */
+internal val FAKE_TEXTS = Texts { id, args -> "$id:" + args.joinToString(",") }

@@ -1,5 +1,6 @@
 package com.gatar.recipedealer
 
+import com.gatar.recipedealer.settings.AppLanguage
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -78,6 +79,9 @@ import androidx.compose.foundation.background
 import com.gatar.recipedealer.settings.AppEnvironment
 
 class MainActivity : ComponentActivity() {
+    // Android 11–12: the language chosen in Settings (13+: the system's per-app language)
+    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(AppLanguage.wrap(newBase))
+
     /** Route to open (from a notification or a foreground share); consumed by the nav host. */
     private var pendingRoute by mutableStateOf<String?>(null)
 

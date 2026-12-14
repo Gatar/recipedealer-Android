@@ -46,7 +46,7 @@ class CaptureStoreTest {
     @Test fun localSenderMarksSent() = runTest {
         val store = CaptureStore(tmp.newFolder("captures"))
         store.saveCapture(capture("a", "2026-10-01T10:00:00Z", listOf(Attachment("image-1.jpg", "image", "image/jpeg"))), CaptureStatus.DRAFT)
-        val runner = CaptureUploadRunner(store)
+        val runner = CaptureUploadRunner(store, com.gatar.recipedealer.upload.FAKE_TEXTS)
         // attachment file missing → invalid
         assertTrue(runner.upload("a", LocalCaptureSender()) is SendResult.Invalid)
         assertEquals(CaptureStatus.FAILED, store.get("a")!!.state.status)

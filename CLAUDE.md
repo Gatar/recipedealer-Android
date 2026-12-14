@@ -19,15 +19,28 @@ The full task description is `final-app.md` (sections referenced below as §N). 
   are read or edited), written as the current state; dated history, reasons and dropped options in
   `docs/decisions.md`; releases and what was verified when in `CHANGELOG.md`. Keep this file short.
 
+## Languages
+- Texts live only in resources: `values/` = **British English** (default and fallback), `values-pl/` Polish,
+  `values-en-rUS/` only the texts whose American spelling or word differs, `values-en-rGB/` the same keys again in
+  British (else Android gives en-GB the en-US folder), `values-<lang>/` the other languages.
+  No user-visible text in Kotlin; background texts stored with a capture go through `upload/Texts`.
+- **Every new or changed text: `values/`, `values-pl/` and, when the spelling differs, `values-en-rUS/` (+ the
+  British text in `values-en-rGB/`) in the same change.** The other languages are filled by the `translator` agent (`../.claude/agents/translator.md`),
+  mandatory before every release (`release-apk` skill); debug builds may lag behind them.
+- `scripts/check-translations.py [qualifier …]` checks keys, placeholders, plural quantities and escaping; lint's
+  `MissingTranslation` fails the build for an incomplete language folder.
+- Details (picker, Android 11–12, dates): `.claude/rules/i18n.md`.
+
 ## Area notes (`.claude/rules/`, read the file when working on the area)
 - `capture.md`: web capture pipeline, text / image / PDF extraction, preview and manual entry, WebView gotchas.
 - `inbox-llm.md`: decision flow (`needs_decision` / `needs_attention`), forced LLM re-read, stats, translation.
 - `recipes.md`: recipe cache, sync, search, editing with locks, tags, photos from the phone, themes, tablet view.
+- `i18n.md`: languages, the picker, per-app language on Android 11–12 vs 13+, dates and numbers.
 - `accounts.md`: welcome screen, Google / e-mail code logins, pairing codes and QR, "Kim jesteś?", tokens and
   revoked states, "Mój dom" (persons, owner, confirmation, handover), server URL and environments, error texts.
 
 ## Decisions (§3, agreed with the user 2026-10-11)
-D1 Kotlin + Compose · D2 Polish UI · D3 bearer token in settings (pluggable; since 2026-10-27 from login; since 2026-12 from a Session) · D4 one multipart PUT per capture ·
+D1 Kotlin + Compose · D2 Polish UI (since 2026-12-13 many languages, below) · D3 bearer token in settings (pluggable; since 2026-10-27 from login; since 2026-12 from a Session) · D4 one multipart PUT per capture ·
 D5 manual entry form → `MANUAL` capture.
 
 Deviation from §6.5 / §7.2 (told the user): a `screenshot` attachment (long screenshot: page URL shared along, or

@@ -154,8 +154,8 @@ fun noRecipeText(context: Context, reason: String?, noRecipeReason: String?): St
     }
 }
 
-/** "11 stycznia 2027" in the household's time zone; the ISO text itself when it does not parse. */
-fun polishDate(iso: String): String = runCatching {
-    java.time.Instant.parse(iso).atZone(java.time.ZoneId.of("Europe/Warsaw"))
-        .format(java.time.format.DateTimeFormatter.ofPattern("d MMMM yyyy", java.util.Locale.forLanguageTag("pl")))
+/** "11 stycznia 2027" / "11 January 2027" in the app's language; the ISO text itself when it does not parse. */
+fun longDate(iso: String): String = runCatching {
+    java.time.Instant.parse(iso).atZone(java.time.ZoneId.systemDefault())
+        .format(java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.LONG).withLocale(java.util.Locale.getDefault()))
 }.getOrDefault(iso)

@@ -1,5 +1,7 @@
 package com.gatar.recipedealer.share
 
+import android.content.Context
+import com.gatar.recipedealer.settings.AppLanguage
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
@@ -32,6 +34,9 @@ import java.util.UUID
  * in the source app. With background mode off, the capture screen opens in the app instead.
  */
 class ShareActivity : ComponentActivity() {
+    // Android 11–12: the language chosen in Settings (13+: the system's per-app language)
+    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(AppLanguage.wrap(newBase))
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (savedInstanceState != null) return

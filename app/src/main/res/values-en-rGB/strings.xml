@@ -1,0 +1,16 @@
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <!-- British English again for the texts values-en-rUS overrides: without it Android gives en-GB (and en-AU, en-IN …,
+         whose parent is en-001) the closest English folder, en-US, instead of the default. Same keys as values-en-rUS,
+         same texts as values/; scripts/check-translations.py compares them. -->
+    <string name="detail_themed">Recipe details follow the colour theme</string>
+    <string name="detail_themed_desc">Recipe cards in the theme\'s colours instead of a white page with light cards (readable from a distance, also in the dark theme).</string>
+    <string name="section_steps">Method</string>
+    <string name="missing_steps">method steps</string>
+    <string name="no_recipe_incomplete">This isn\'t a full recipe – only the products are listed, without amounts or method. Posts like this usually just advertise the dish.</string>
+    <string name="settings_theme">Colour theme</string>
+    <string name="theme_system">System (colours from the wallpaper)</string>
+    <string name="dictation_step_transcribing">Recognising speech</string>
+    <string name="restore_household_fresh">Start afresh</string>
+    <string name="upload_unauthorized">Not authorised (%1$d) – the device isn\'t signed in</string>
+    <string name="auth_too_many_requests">Too many failed attempts. Try again in a quarter of an hour.</string>
+</resources>

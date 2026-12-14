@@ -231,7 +231,7 @@ private fun StartStep(gate: String?, onJoin: () -> Unit, onLogin: () -> Unit, on
     val paused = settings.authRejected && settings.revokedReason == RevokeReasons.PAUSED
     val notice = when {
         !settings.authRejected -> null
-        paused -> stringResource(R.string.welcome_household_paused, name, polishDate(settings.restorableUntil).ifBlank { "?" }) +
+        paused -> stringResource(R.string.welcome_household_paused, name, longDate(settings.restorableUntil).ifBlank { "?" }) +
             "\n" + stringResource(R.string.welcome_paused_owner)
         settings.revokedReason == RevokeReasons.PERSON -> stringResource(R.string.welcome_person_removed, name)
         settings.revokedReason == RevokeReasons.HOUSEHOLD -> stringResource(R.string.welcome_household_deleted, name)
@@ -594,7 +594,7 @@ private fun RestoreHouseholdStep(ticket: Ticket, onRestored: (String?, com.gatar
     }
 
     Text(stringResource(R.string.restore_household_title, deleted.name), style = MaterialTheme.typography.titleLarge)
-    Text(stringResource(R.string.restore_household_desc, polishDate(deleted.restorableUntil), deleted.recipes),
+    Text(stringResource(R.string.restore_household_desc, longDate(deleted.restorableUntil), deleted.recipes),
         style = MaterialTheme.typography.bodyMedium)
     Button(onClick = { restore(fresh = false) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.restore_household_button))
