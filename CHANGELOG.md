@@ -129,6 +129,14 @@ History moved out of `CLAUDE.md` (2026-11-30). New releases are added here (`rel
   chip). Verified: the debug build (cb30335) on the emulator against stage (chip position in list, grid and detail,
   tooltip, no chip on photos); JVM tests. Not verified: preview mode on a device, the tablet layout. The release APK
   itself is not installed yet.
+- 2.5.0 (versionCode 19, 2026-12-14): 2.4.0 + UI in British English by default (also the fallback) plus Polish,
+  American English and 44 more languages (all 47 pass `scripts/check-translations.py`), "App language" picker in
+  Settings → General, privacy policy and terms links at the bottom of Settings → My account. No API change. Verified:
+  JVM tests (209); the signed release APK on an emulator (fresh install, preview mode with the 4 sample recipes and
+  sketches, recipe detail, language switched to German, Polish and back to the device language, legal links present,
+  no crash). One transient ANR ("no focused window") right after a language change, recovered with "Wait", not
+  reproduced. APK 99.6 MB (size reduction comes in the next release). The release APK itself is not installed on the
+  household's devices yet.
 - M1 skeleton: done (share target + routing, capture model + schema + contract tests, local sender, capture list).
 - M2 web capture: done. Verified on the emulator: kwestiasmaku (timeout trigger, heuristic groups), recipetineats
   (WPRM groups + JSON-LD), allrecipes, aniagotuje (microdata), ChatGPT / Gemini / Claude share links, 6 shares at
