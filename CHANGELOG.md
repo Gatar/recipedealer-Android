@@ -137,6 +137,15 @@ History moved out of `CLAUDE.md` (2026-11-30). New releases are added here (`rel
   no crash). One transient ANR ("no focused window") right after a language change, recovered with "Wait", not
   reproduced. APK 99.6 MB (size reduction comes in the next release). The release APK itself is not installed on the
   household's devices yet.
+- 2.6.0 (versionCode 20, 2026-12-14): 2.5.0 with a smaller APK, 99.6 MB → 20.1 MB; no functional change. Icons
+  from `material-icons-core` + 29 own copies instead of `material-icons-extended`; native libs for arm64-v8a only
+  (APK file; an App Bundle keeps every ABI); R8 code and resource shrinking with obfuscation (mapping file:
+  `../apk/RecipeDealer-2.6.0-mapping.txt`). Verified: JVM tests (209), lint; the R8 build (same code, re-signed
+  with the debug key) on emulators: Android 37 (production read-only; on stage web share through the WebView JS
+  bridge, text share, image share with OCR, manual entry, edit, history, tags, pairing QR, languages, upload worker)
+  and Android 11 (list, details, search, settings, languages, stage text and PDF shares), no crash; the signed 2.6.0
+  APK installed as an update over a 2.5.0-signed build on an emulator, starts, list renders. Not verified under R8:
+  Google login, camera, dictation. The release APK itself is not installed on the household's devices yet.
 - M1 skeleton: done (share target + routing, capture model + schema + contract tests, local sender, capture list).
 - M2 web capture: done. Verified on the emulator: kwestiasmaku (timeout trigger, heuristic groups), recipetineats
   (WPRM groups + JSON-LD), allrecipes, aniagotuje (microdata), ChatGPT / Gemini / Claude share links, 6 shares at
