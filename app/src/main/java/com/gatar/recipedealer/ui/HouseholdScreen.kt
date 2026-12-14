@@ -185,8 +185,9 @@ class AccountState(private val context: Context, private val container: AppConta
             onTicket = { t -> identity = null; run({ c -> action(c, t) }) })
     }
 
-    /** Result line of the last export ("saved"); errors go to [error]. */
+    /** Result line of the last export ("saved"), and its error; both under the export button. */
     var exportDone by mutableStateOf<String?>(null)
+    var exportError by mutableStateOf<String?>(null)
 
     /**
      * Downloads the household data export into the file the user chose ([uri], system save dialog). A failed export
@@ -195,7 +196,7 @@ class AccountState(private val context: Context, private val container: AppConta
     fun export(uri: Uri) {
         val client = container.backend() ?: return
         busy = true
-        error = null
+        exportError = null
         exportDone = null
         scope.launch {
             val r = runCatching {
@@ -207,7 +208,7 @@ class AccountState(private val context: Context, private val container: AppConta
                 return@launch
             }
             runCatching { DocumentsContract.deleteDocument(context.contentResolver, uri) }
-            error = when {
+            exportError = when {
                 r == null -> context.getString(R.string.export_file_failed)
                 isMissingRoute(r) -> context.getString(R.string.export_not_supported)
                 else -> apiErrorText(context, r)
@@ -292,6 +293,7 @@ private fun ExportSection(state: AccountState, enabled: Boolean) {
         Text(stringResource(R.string.export_action))
     }
     state.exportDone?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+    state.exportError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
 }
 
 /**
