@@ -481,6 +481,15 @@
     <string name="account_owner_cannot_leave">Eres el propietario: para abandonar el hogar, primero cédeselo a alguien (Mi hogar) o elimínalo.</string>
     <string name="legal_privacy">Política de privacidad</string>
     <string name="legal_terms">Condiciones del servicio</string>
+    <string name="export_title">Exportación de los datos del hogar</string>
+    <string name="export_desc">Un único archivo ZIP con todos los datos del hogar: recetas con su historial, fotos, personas y dispositivos. Una vez cada 30 días por hogar; otra exportación, a petición en privacy@recipedealer.com.</string>
+    <string name="export_action">Exportar datos del hogar</string>
+    <string name="export_done">Exportación guardada.</string>
+    <string name="export_limit">El hogar se exportó hace menos de 30 días. La próxima exportación desde la app será posible el %1$s; antes, escribe a privacy@recipedealer.com.</string>
+    <string name="export_limit_no_date">El hogar se exportó hace menos de 30 días. Antes de que pasen los 30 días, escribe a privacy@recipedealer.com.</string>
+    <string name="export_running">Ya hay otra exportación de este hogar en curso. Inténtalo de nuevo en un momento.</string>
+    <string name="export_file_failed">No se pudo guardar el archivo. Elige otra ubicación e inténtalo de nuevo.</string>
+    <string name="export_not_supported">El servidor aún no admite la exportación.</string>
     <string name="owner_title">Propietario</string>
     <string name="owner_none">El hogar todavía no tiene propietario.</string>
     <string name="owner_person">Persona</string>

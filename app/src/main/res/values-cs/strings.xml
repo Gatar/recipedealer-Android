@@ -487,6 +487,15 @@
     <string name="account_owner_cannot_leave">Jsi vlastník: abys mohl(a) domácnost opustit, nejdřív ji někomu předej (Moje domácnost) nebo smaž.</string>
     <string name="legal_privacy">Zásady ochrany osobních údajů</string>
     <string name="legal_terms">Podmínky služby</string>
+    <string name="export_title">Export dat domácnosti</string>
+    <string name="export_desc">Jeden soubor ZIP se všemi daty domácnosti: recepty s jejich historií, fotky, osoby a zařízení. Jednou za 30 dní na domácnost; další export na vyžádání na privacy@recipedealer.com.</string>
+    <string name="export_action">Exportovat data domácnosti</string>
+    <string name="export_done">Export uložen.</string>
+    <string name="export_limit">Domácnost byla exportována před méně než 30 dny. Další export z aplikace bude možný %1$s; do té doby napiš na privacy@recipedealer.com.</string>
+    <string name="export_limit_no_date">Domácnost byla exportována před méně než 30 dny. Než uplyne 30 dní, napiš na privacy@recipedealer.com.</string>
+    <string name="export_running">Probíhá jiný export této domácnosti. Zkus to znovu za chvíli.</string>
+    <string name="export_file_failed">Soubor se nepodařilo uložit. Vyber jiné umístění a zkus to znovu.</string>
+    <string name="export_not_supported">Server zatím export nepodporuje.</string>
     <string name="owner_title">Vlastník</string>
     <string name="owner_none">Domácnost zatím nemá vlastníka.</string>
     <string name="owner_person">Osoba</string>

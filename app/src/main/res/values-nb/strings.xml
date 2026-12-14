@@ -475,6 +475,15 @@
     <string name="account_owner_cannot_leave">Du er eieren: for å forlate husholdningen må du først overdra den til noen andre (Min husholdning) eller slette den.</string>
     <string name="legal_privacy">Personvernerklæring</string>
     <string name="legal_terms">Vilkår for bruk</string>
+    <string name="export_title">Eksport av husholdningens data</string>
+    <string name="export_desc">Én ZIP-fil med alle dataene i husholdningen: oppskrifter med historikk, bilder, personer og enheter. Én gang per 30 dager per husholdning; en ekstra eksport på forespørsel til privacy@recipedealer.com.</string>
+    <string name="export_action">Eksporter husholdningens data</string>
+    <string name="export_done">Eksporten er lagret.</string>
+    <string name="export_limit">Husholdningen ble eksportert for under 30 dager siden. Neste eksport fra appen er mulig %1$s; skriv til privacy@recipedealer.com før det.</string>
+    <string name="export_limit_no_date">Husholdningen ble eksportert for under 30 dager siden. Skriv til privacy@recipedealer.com før de 30 dagene er gått.</string>
+    <string name="export_running">En annen eksport av denne husholdningen pågår. Prøv igjen om litt.</string>
+    <string name="export_file_failed">Filen kunne ikke lagres. Velg et annet sted og prøv igjen.</string>
+    <string name="export_not_supported">Serveren støtter ikke eksport ennå.</string>
     <string name="owner_title">Eier</string>
     <string name="owner_none">Husholdningen har ingen eier ennå.</string>
     <string name="owner_person">Person</string>

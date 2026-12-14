@@ -481,6 +481,15 @@
     <string name="account_owner_cannot_leave">Tu esi īpašnieks: lai atstātu mājsaimniecību, vispirms nodod to kādam citam (Mana mājsaimniecība) vai izdzēs.</string>
     <string name="legal_privacy">Privātuma politika</string>
     <string name="legal_terms">Lietošanas noteikumi</string>
+    <string name="export_title">Mājsaimniecības datu eksports</string>
+    <string name="export_desc">Viens ZIP fails ar visiem mājsaimniecības datiem: receptes ar to vēsturi, foto, personas un ierīces. Reizi 30 dienās katrai mājsaimniecībai; papildu eksports pēc pieprasījuma uz privacy@recipedealer.com.</string>
+    <string name="export_action">Eksportēt mājsaimniecības datus</string>
+    <string name="export_done">Eksports saglabāts.</string>
+    <string name="export_limit">Mājsaimniecība tika eksportēta pirms mazāk nekā 30 dienām. Nākamais eksports no lietotnes būs iespējams: %1$s; pirms tam raksti uz privacy@recipedealer.com.</string>
+    <string name="export_limit_no_date">Mājsaimniecība tika eksportēta pirms mazāk nekā 30 dienām. Pirms pagājušas 30 dienas, raksti uz privacy@recipedealer.com.</string>
+    <string name="export_running">Šīs mājsaimniecības cits eksports ir procesā. Pamēģini vēlreiz pēc brīža.</string>
+    <string name="export_file_failed">Failu neizdevās saglabāt. Izvēlies citu atrašanās vietu un mēģini vēlreiz.</string>
+    <string name="export_not_supported">Serveris eksportu vēl neatbalsta.</string>
     <string name="owner_title">Īpašnieks</string>
     <string name="owner_none">Mājsaimniecībai vēl nav īpašnieka.</string>
     <string name="owner_person">Persona</string>

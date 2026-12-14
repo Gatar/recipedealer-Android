@@ -499,6 +499,15 @@
     <string name="account_owner_cannot_leave">Chi yw’r perchennog: i adael yr aelwyd, yn gyntaf trosglwyddwch hi i rywun (Fy aelwyd) neu dilëwch hi.</string>
     <string name="legal_privacy">Polisi preifatrwydd</string>
     <string name="legal_terms">Telerau gwasanaeth</string>
+    <string name="export_title">Allforio data’r aelwyd</string>
+    <string name="export_desc">Un ffeil ZIP gyda holl ddata’r aelwyd: rysetiau a’u hanes, lluniau, pobl a dyfeisiau. Unwaith bob 30 diwrnod i bob aelwyd; allforio arall ar gais i privacy@recipedealer.com.</string>
+    <string name="export_action">Allforio data’r aelwyd</string>
+    <string name="export_done">Allforio wedi’i gadw.</string>
+    <string name="export_limit">Cafodd yr aelwyd ei hallforio lai na 30 diwrnod yn ôl. Bydd yr allforio nesaf o’r ap yn bosibl ar %1$s; cyn hynny, ysgrifennwch at privacy@recipedealer.com.</string>
+    <string name="export_limit_no_date">Cafodd yr aelwyd ei hallforio lai na 30 diwrnod yn ôl. Cyn i’r 30 diwrnod fynd heibio, ysgrifennwch at privacy@recipedealer.com.</string>
+    <string name="export_running">Mae allforio arall o’r aelwyd hon ar y gweill. Rhowch gynnig arall arni mewn munud.</string>
+    <string name="export_file_failed">Doedd dim modd cadw’r ffeil. Dewiswch leoliad arall a rhowch gynnig arall arni.</string>
+    <string name="export_not_supported">Dyw’r gweinydd ddim yn cefnogi allforio eto.</string>
     <string name="owner_title">Perchennog</string>
     <string name="owner_none">Nid oes perchennog gan yr aelwyd eto.</string>
     <string name="owner_person">Person</string>

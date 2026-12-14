@@ -475,6 +475,15 @@
     <string name="account_owner_cannot_leave">Je bent de eigenaar: om het huishouden te verlaten, draag je het eerst over aan iemand (Mijn huishouden) of verwijder je het.</string>
     <string name="legal_privacy">Privacybeleid</string>
     <string name="legal_terms">Gebruiksvoorwaarden</string>
+    <string name="export_title">Export van huishoudgegevens</string>
+    <string name="export_desc">Eén ZIP-bestand met alle gegevens van het huishouden: recepten met hun geschiedenis, foto’s, personen en apparaten. Eén keer per 30 dagen per huishouden; een extra export op verzoek via privacy@recipedealer.com.</string>
+    <string name="export_action">Huishoudgegevens exporteren</string>
+    <string name="export_done">Export opgeslagen.</string>
+    <string name="export_limit">Het huishouden is minder dan 30 dagen geleden geëxporteerd. De volgende export vanuit de app kan op %1$s; mail daarvoor naar privacy@recipedealer.com.</string>
+    <string name="export_limit_no_date">Het huishouden is minder dan 30 dagen geleden geëxporteerd. Mail vóór het verstrijken van de 30 dagen naar privacy@recipedealer.com.</string>
+    <string name="export_running">Er loopt al een andere export van dit huishouden. Probeer het zo meteen opnieuw.</string>
+    <string name="export_file_failed">Het bestand kon niet worden opgeslagen. Kies een andere locatie en probeer het opnieuw.</string>
+    <string name="export_not_supported">De server ondersteunt de export nog niet.</string>
     <string name="owner_title">Eigenaar</string>
     <string name="owner_none">Het huishouden heeft nog geen eigenaar.</string>
     <string name="owner_person">Persoon</string>

@@ -481,6 +481,15 @@
     <string name="account_owner_cannot_leave">Sei il proprietario: per lasciare la famiglia, prima passala a qualcuno (La mia famiglia) o eliminala.</string>
     <string name="legal_privacy">Informativa sulla privacy</string>
     <string name="legal_terms">Termini di servizio</string>
+    <string name="export_title">Esportazione dei dati della famiglia</string>
+    <string name="export_desc">Un unico file ZIP con tutti i dati della famiglia: ricette con la cronologia, foto, persone e dispositivi. Una volta ogni 30 giorni per famiglia; un’altra esportazione su richiesta a privacy@recipedealer.com.</string>
+    <string name="export_action">Esporta i dati della famiglia</string>
+    <string name="export_done">Esportazione salvata.</string>
+    <string name="export_limit">La famiglia è stata esportata meno di 30 giorni fa. La prossima esportazione dall’app sarà possibile il %1$s; prima, scrivi a privacy@recipedealer.com.</string>
+    <string name="export_limit_no_date">La famiglia è stata esportata meno di 30 giorni fa. Prima che passino i 30 giorni, scrivi a privacy@recipedealer.com.</string>
+    <string name="export_running">È già in corso un’altra esportazione di questa famiglia. Riprova tra un attimo.</string>
+    <string name="export_file_failed">Impossibile salvare il file. Scegli un’altra posizione e riprova.</string>
+    <string name="export_not_supported">Il server non supporta ancora l’esportazione.</string>
     <string name="owner_title">Proprietario</string>
     <string name="owner_none">La famiglia non ha ancora un proprietario.</string>
     <string name="owner_person">Persona</string>

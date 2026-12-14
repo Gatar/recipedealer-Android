@@ -475,6 +475,15 @@
     <string name="account_owner_cannot_leave">Шумо соҳиб ҳастед: барои тарк кардани оила аввал онро ба касе супоред (Оилаи ман) ё нест кунед.</string>
     <string name="legal_privacy">Сиёсати махфият</string>
     <string name="legal_terms">Шартҳои хизматрасонӣ</string>
+    <string name="export_title">Содироти маълумоти оила</string>
+    <string name="export_desc">Як файли ZIP бо тамоми маълумоти оила: дастурҳо бо таърихашон, аксҳо, шахсон ва дастгоҳҳо. Барои ҳар оила дар 30 рӯз як бор; содироти иловагӣ бо дархост ба privacy@recipedealer.com.</string>
+    <string name="export_action">Содир кардани маълумоти оила</string>
+    <string name="export_done">Содирот захира шуд.</string>
+    <string name="export_limit">Оила камтар аз 30 рӯз пеш содир карда шуда буд. Содироти навбатӣ аз барнома дар %1$s имконпазир мешавад; то он вақт ба privacy@recipedealer.com нависед.</string>
+    <string name="export_limit_no_date">Оила камтар аз 30 рӯз пеш содир карда шуда буд. То гузаштани 30 рӯз ба privacy@recipedealer.com нависед.</string>
+    <string name="export_running">Содироти дигари ин оила идома дорад. Баъди як лаҳза бори дигар кӯшиш кунед.</string>
+    <string name="export_file_failed">Файлро захира кардан муяссар нашуд. Ҷои дигарро интихоб карда, бори дигар кӯшиш кунед.</string>
+    <string name="export_not_supported">Сервер ҳанӯз содиротро дастгирӣ намекунад.</string>
     <string name="owner_title">Соҳиб</string>
     <string name="owner_none">Оила ҳоло соҳиб надорад.</string>
     <string name="owner_person">Шахс</string>

@@ -469,6 +469,15 @@
     <string name="account_owner_cannot_leave">소유자예요. 가구를 떠나려면 먼저 다른 사람에게 넘기거나(내 가구) 가구를 삭제하세요.</string>
     <string name="legal_privacy">개인정보 처리방침</string>
     <string name="legal_terms">이용약관</string>
+    <string name="export_title">가구 데이터 내보내기</string>
+    <string name="export_desc">가구의 모든 데이터를 담은 ZIP 파일 하나예요: 기록이 포함된 레시피, 사진, 구성원, 기기. 가구당 30일에 한 번 가능하고, 추가 내보내기는 privacy@recipedealer.com로 요청해 주세요.</string>
+    <string name="export_action">가구 데이터 내보내기</string>
+    <string name="export_done">내보내기를 저장했어요.</string>
+    <string name="export_limit">이 가구는 30일 이내에 내보낸 적이 있어요. 앱에서 다음 내보내기는 %1$s부터 가능해요. 그 전에는 privacy@recipedealer.com로 문의해 주세요.</string>
+    <string name="export_limit_no_date">이 가구는 30일 이내에 내보낸 적이 있어요. 30일이 지나기 전에는 privacy@recipedealer.com로 문의해 주세요.</string>
+    <string name="export_running">이 가구의 다른 내보내기가 진행 중이에요. 잠시 후 다시 시도해 주세요.</string>
+    <string name="export_file_failed">파일을 저장하지 못했어요. 다른 위치를 선택하고 다시 시도해 주세요.</string>
+    <string name="export_not_supported">서버가 아직 내보내기를 지원하지 않아요.</string>
     <string name="owner_title">소유자</string>
     <string name="owner_none">가구에 아직 소유자가 없어요.</string>
     <string name="owner_person">사람</string>

@@ -475,6 +475,15 @@
     <string name="account_owner_cannot_leave">Olet omistaja: poistuaksesi taloudesta luovuta se ensin jollekulle (Oma talous) tai poista se.</string>
     <string name="legal_privacy">Tietosuojakäytäntö</string>
     <string name="legal_terms">Käyttöehdot</string>
+    <string name="export_title">Talouden tietojen vienti</string>
+    <string name="export_desc">Yksi ZIP-tiedosto, jossa on kaikki talouden tiedot: reseptit muutoshistorioineen, kuvat, henkilöt ja laitteet. Kerran 30 päivässä taloutta kohden; lisävienti pyynnöstä osoitteeseen privacy@recipedealer.com.</string>
+    <string name="export_action">Vie talouden tiedot</string>
+    <string name="export_done">Vienti tallennettu.</string>
+    <string name="export_limit">Talous on viety alle 30 päivää sitten. Seuraava vienti sovelluksesta onnistuu %1$s; kirjoita sitä ennen osoitteeseen privacy@recipedealer.com.</string>
+    <string name="export_limit_no_date">Talous on viety alle 30 päivää sitten. Kirjoita osoitteeseen privacy@recipedealer.com ennen kuin 30 päivää on kulunut.</string>
+    <string name="export_running">Tämän talouden toinen vienti on käynnissä. Yritä hetken kuluttua uudelleen.</string>
+    <string name="export_file_failed">Tiedostoa ei voitu tallentaa. Valitse toinen sijainti ja yritä uudelleen.</string>
+    <string name="export_not_supported">Palvelin ei vielä tue vientiä.</string>
     <string name="owner_title">Omistaja</string>
     <string name="owner_none">Taloudella ei ole vielä omistajaa.</string>
     <string name="owner_person">Henkilö</string>

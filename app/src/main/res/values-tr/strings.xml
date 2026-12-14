@@ -468,6 +468,15 @@
     <string name="account_owner_cannot_leave">Sahipsin: haneden ayrılmak için önce onu birine devret (Hanem) veya sil.</string>
     <string name="legal_privacy">Gizlilik politikası</string>
     <string name="legal_terms">Hizmet şartları</string>
+    <string name="export_title">Hane verilerini dışa aktarma</string>
+    <string name="export_desc">Hanenin tüm verilerini içeren tek bir ZIP dosyası: geçmişiyle birlikte tarifler, fotoğraflar, kişiler ve cihazlar. Hane başına 30 günde bir; ek dışa aktarma için privacy@recipedealer.com adresine yazabilirsin.</string>
+    <string name="export_action">Hane verilerini dışa aktar</string>
+    <string name="export_done">Dışa aktarma kaydedildi.</string>
+    <string name="export_limit">Hane 30 günden kısa süre önce dışa aktarıldı. Uygulamadan bir sonraki dışa aktarma şu tarihte mümkün olacak: %1$s; bundan önce privacy@recipedealer.com adresine yaz.</string>
+    <string name="export_limit_no_date">Hane 30 günden kısa süre önce dışa aktarıldı. 30 gün dolmadan önce privacy@recipedealer.com adresine yaz.</string>
+    <string name="export_running">Bu hanenin başka bir dışa aktarımı sürüyor. Birazdan tekrar dene.</string>
+    <string name="export_file_failed">Dosya kaydedilemedi. Başka bir konum seç ve tekrar dene.</string>
+    <string name="export_not_supported">Sunucu henüz dışa aktarmayı desteklemiyor.</string>
     <string name="owner_title">Sahip</string>
     <string name="owner_none">Hanenin henüz sahibi yok.</string>
     <string name="owner_person">Kişi</string>

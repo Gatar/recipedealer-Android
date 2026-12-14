@@ -499,6 +499,15 @@
     <string name="account_owner_cannot_leave">أنت المالك: لمغادرة المنزل، سلّمه أولًا لشخص آخر (منزلي) أو احذفه.</string>
     <string name="legal_privacy">سياسة الخصوصية</string>
     <string name="legal_terms">شروط الخدمة</string>
+    <string name="export_title">تصدير بيانات المنزل</string>
+    <string name="export_desc">ملف ZIP واحد يضم جميع بيانات المنزل: الوصفات مع سجلّها، والصور، والأشخاص، والأجهزة. مرة واحدة كل 30 يومًا لكل منزل؛ ولتصدير آخر راسلنا على privacy@recipedealer.com.</string>
+    <string name="export_action">تصدير بيانات المنزل</string>
+    <string name="export_done">تم حفظ التصدير.</string>
+    <string name="export_limit">جرى تصدير المنزل قبل أقل من 30 يومًا. سيكون التصدير التالي من التطبيق متاحًا في %1$s؛ وقبل ذلك راسلنا على privacy@recipedealer.com.</string>
+    <string name="export_limit_no_date">جرى تصدير المنزل قبل أقل من 30 يومًا. وقبل انقضاء الثلاثين يومًا راسلنا على privacy@recipedealer.com.</string>
+    <string name="export_running">هناك تصدير آخر لهذا المنزل قيد التنفيذ. حاول مجددًا بعد قليل.</string>
+    <string name="export_file_failed">تعذّر حفظ الملف. اختر موقعًا آخر وحاول مجددًا.</string>
+    <string name="export_not_supported">الخادم لا يدعم التصدير بعد.</string>
     <string name="owner_title">المالك</string>
     <string name="owner_none">ليس للمنزل مالك بعد.</string>
     <string name="owner_person">الشخص</string>

@@ -475,6 +475,15 @@
     <string name="account_owner_cannot_leave">Oled omanik: leibkonnast lahkumiseks anna see esmalt kellelegi üle (Minu leibkond) või kustuta.</string>
     <string name="legal_privacy">Privaatsuspoliitika</string>
     <string name="legal_terms">Kasutustingimused</string>
+    <string name="export_title">Leibkonna andmete eksport</string>
+    <string name="export_desc">Üks ZIP-fail kõigi leibkonna andmetega: retseptid koos ajalooga, fotod, inimesed ja seadmed. Üks kord 30 päeva jooksul leibkonna kohta; täiendav eksport soovi korral aadressil privacy@recipedealer.com.</string>
+    <string name="export_action">Ekspordi leibkonna andmed</string>
+    <string name="export_done">Eksport salvestatud.</string>
+    <string name="export_limit">Leibkonda eksporditi vähem kui 30 päeva tagasi. Järgmine eksport rakendusest on võimalik: %1$s; kirjuta enne seda aadressile privacy@recipedealer.com.</string>
+    <string name="export_limit_no_date">Leibkonda eksporditi vähem kui 30 päeva tagasi. Kirjuta enne 30 päeva möödumist aadressile privacy@recipedealer.com.</string>
+    <string name="export_running">Selle leibkonna teine eksport on pooleli. Proovi hetke pärast uuesti.</string>
+    <string name="export_file_failed">Faili ei õnnestunud salvestada. Vali mõni teine asukoht ja proovi uuesti.</string>
+    <string name="export_not_supported">Server ei toeta eksporti veel.</string>
     <string name="owner_title">Omanik</string>
     <string name="owner_none">Leibkonnal pole veel omanikku.</string>
     <string name="owner_person">Inimene</string>

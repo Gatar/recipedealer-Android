@@ -481,6 +481,15 @@
     <string name="account_owner_cannot_leave">Ești proprietarul: ca să părăsești gospodăria, mai întâi o predai cuiva (Gospodăria mea) sau o ștergi.</string>
     <string name="legal_privacy">Politica de confidențialitate</string>
     <string name="legal_terms">Termenii și condițiile</string>
+    <string name="export_title">Exportul datelor gospodăriei</string>
+    <string name="export_desc">Un singur fișier ZIP cu toate datele gospodăriei: rețete cu istoricul lor, fotografii, persoane și dispozitive. O dată la 30 de zile pentru fiecare gospodărie; un alt export la cerere, la privacy@recipedealer.com.</string>
+    <string name="export_action">Exportă datele gospodăriei</string>
+    <string name="export_done">Export salvat.</string>
+    <string name="export_limit">Gospodăria a fost exportată acum mai puțin de 30 de zile. Următorul export din aplicație va fi posibil pe %1$s; până atunci, scrie la privacy@recipedealer.com.</string>
+    <string name="export_limit_no_date">Gospodăria a fost exportată acum mai puțin de 30 de zile. Înainte să treacă cele 30 de zile, scrie la privacy@recipedealer.com.</string>
+    <string name="export_running">Un alt export al acestei gospodării este în desfășurare. Încearcă din nou într-un moment.</string>
+    <string name="export_file_failed">Fișierul nu a putut fi salvat. Alege altă locație și încearcă din nou.</string>
+    <string name="export_not_supported">Serverul nu acceptă încă exportul.</string>
     <string name="owner_title">Proprietar</string>
     <string name="owner_none">Gospodăria nu are încă proprietar.</string>
     <string name="owner_person">Persoană</string>

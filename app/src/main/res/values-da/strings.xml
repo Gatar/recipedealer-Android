@@ -475,6 +475,15 @@
     <string name="account_owner_cannot_leave">Du er ejeren: for at forlade husstanden skal du først overdrage den til en anden (Min husstand) eller slette den.</string>
     <string name="legal_privacy">Privatlivspolitik</string>
     <string name="legal_terms">Servicevilkår</string>
+    <string name="export_title">Eksport af husstandens data</string>
+    <string name="export_desc">Én ZIP-fil med alle husstandens data: opskrifter med deres historik, fotos, personer og enheder. Én gang hver 30. dag pr. husstand; en ekstra eksport efter anmodning til privacy@recipedealer.com.</string>
+    <string name="export_action">Eksportér husstandens data</string>
+    <string name="export_done">Eksporten er gemt.</string>
+    <string name="export_limit">Husstanden blev eksporteret for mindre end 30 dage siden. Den næste eksport fra appen er mulig den %1$s; skriv til privacy@recipedealer.com inden da.</string>
+    <string name="export_limit_no_date">Husstanden blev eksporteret for mindre end 30 dage siden. Skriv til privacy@recipedealer.com, før de 30 dage er gået.</string>
+    <string name="export_running">En anden eksport af denne husstand er i gang. Prøv igen om lidt.</string>
+    <string name="export_file_failed">Filen kunne ikke gemmes. Vælg en anden placering, og prøv igen.</string>
+    <string name="export_not_supported">Serveren understøtter ikke eksport endnu.</string>
     <string name="owner_title">Ejer</string>
     <string name="owner_none">Husstanden har endnu ingen ejer.</string>
     <string name="owner_person">Person</string>

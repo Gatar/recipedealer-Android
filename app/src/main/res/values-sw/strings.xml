@@ -468,6 +468,15 @@
     <string name="account_owner_cannot_leave">Wewe ni mmiliki: ili kuondoka kwenye kaya, kwanza mkabidhi mtu mwingine (Kaya yangu) au ifute.</string>
     <string name="legal_privacy">Sera ya faragha</string>
     <string name="legal_terms">Masharti ya huduma</string>
+    <string name="export_title">Kusafirisha data ya kaya</string>
+    <string name="export_desc">Faili moja la ZIP lenye data yote ya kaya: mapishi pamoja na historia yake, picha, watu na vifaa. Mara moja kila siku 30 kwa kila kaya; usafirishaji mwingine kwa ombi kupitia privacy@recipedealer.com.</string>
+    <string name="export_action">Safirisha data ya kaya</string>
+    <string name="export_done">Usafirishaji umehifadhiwa.</string>
+    <string name="export_limit">Kaya ilisafirishwa chini ya siku 30 zilizopita. Usafirishaji unaofuata kutoka kwenye programu utawezekana tarehe %1$s; kabla ya hapo, andika kwa privacy@recipedealer.com.</string>
+    <string name="export_limit_no_date">Kaya ilisafirishwa chini ya siku 30 zilizopita. Kabla ya siku 30 kuisha, andika kwa privacy@recipedealer.com.</string>
+    <string name="export_running">Usafirishaji mwingine wa kaya hii unaendelea. Jaribu tena baada ya muda mfupi.</string>
+    <string name="export_file_failed">Faili halikuweza kuhifadhiwa. Chagua eneo lingine kisha ujaribu tena.</string>
+    <string name="export_not_supported">Seva bado haiungi mkono usafirishaji.</string>
     <string name="owner_title">Mmiliki</string>
     <string name="owner_none">Kaya bado haina mmiliki.</string>
     <string name="owner_person">Mtu</string>

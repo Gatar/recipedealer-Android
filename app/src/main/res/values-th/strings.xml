@@ -469,6 +469,15 @@
     <string name="account_owner_cannot_leave">คุณเป็นเจ้าของ ถ้าจะออกจากครัวเรือน ให้ส่งต่อให้คนอื่น (ครัวเรือนของฉัน) หรือลบครัวเรือนก่อน</string>
     <string name="legal_privacy">นโยบายความเป็นส่วนตัว</string>
     <string name="legal_terms">ข้อกำหนดการให้บริการ</string>
+    <string name="export_title">ส่งออกข้อมูลครัวเรือน</string>
+    <string name="export_desc">ไฟล์ ZIP เดียวที่รวมข้อมูลทั้งหมดของครัวเรือน: สูตรพร้อมประวัติ รูปภาพ สมาชิก และอุปกรณ์ ส่งออกได้ทุก 30 วันต่อหนึ่งครัวเรือน หากต้องการส่งออกเพิ่ม โปรดแจ้งที่ privacy@recipedealer.com</string>
+    <string name="export_action">ส่งออกข้อมูลครัวเรือน</string>
+    <string name="export_done">บันทึกการส่งออกแล้ว</string>
+    <string name="export_limit">ครัวเรือนนี้เพิ่งส่งออกไปเมื่อไม่ถึง 30 วันที่แล้ว การส่งออกครั้งถัดไปจากแอปทำได้ในวันที่ %1$s หากต้องการก่อนหน้านั้น โปรดเขียนมาที่ privacy@recipedealer.com</string>
+    <string name="export_limit_no_date">ครัวเรือนนี้เพิ่งส่งออกไปเมื่อไม่ถึง 30 วันที่แล้ว หากต้องการก่อนครบ 30 วัน โปรดเขียนมาที่ privacy@recipedealer.com</string>
+    <string name="export_running">กำลังส่งออกข้อมูลอื่นของครัวเรือนนี้อยู่ โปรดลองอีกครั้งในอีกสักครู่</string>
+    <string name="export_file_failed">บันทึกไฟล์ไม่ได้ โปรดเลือกตำแหน่งอื่นแล้วลองอีกครั้ง</string>
+    <string name="export_not_supported">เซิร์ฟเวอร์ยังไม่รองรับการส่งออก</string>
     <string name="owner_title">เจ้าของ</string>
     <string name="owner_none">ครัวเรือนนี้ยังไม่มีเจ้าของ</string>
     <string name="owner_person">บุคคล</string>

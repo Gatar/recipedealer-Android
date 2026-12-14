@@ -468,6 +468,15 @@
     <string name="account_owner_cannot_leave">Ikaw ang may-ari: para umalis sa sambahayan, ipasa muna ito sa iba (Aking sambahayan) o burahin ito.</string>
     <string name="legal_privacy">Patakaran sa privacy</string>
     <string name="legal_terms">Mga tuntunin ng serbisyo</string>
+    <string name="export_title">Pag-export ng data ng sambahayan</string>
+    <string name="export_desc">Isang ZIP file na may lahat ng data ng sambahayan: mga recipe kasama ang kanilang history, mga larawan, mga tao at mga device. Isang beses kada 30 araw bawat sambahayan; para sa karagdagang export, humiling sa privacy@recipedealer.com.</string>
+    <string name="export_action">I-export ang data ng sambahayan</string>
+    <string name="export_done">Na-save ang export.</string>
+    <string name="export_limit">Na-export ang sambahayan wala pang 30 araw ang nakalipas. Posible ang susunod na export mula sa app sa %1$s; bago nito, sumulat sa privacy@recipedealer.com.</string>
+    <string name="export_limit_no_date">Na-export ang sambahayan wala pang 30 araw ang nakalipas. Bago matapos ang 30 araw, sumulat sa privacy@recipedealer.com.</string>
+    <string name="export_running">May isa pang export ng sambahayang ito na isinasagawa. Subukan ulit sa ilang sandali.</string>
+    <string name="export_file_failed">Hindi ma-save ang file. Pumili ng ibang lokasyon at subukan ulit.</string>
+    <string name="export_not_supported">Hindi pa sinusuportahan ng server ang export.</string>
     <string name="owner_title">May-ari</string>
     <string name="owner_none">Wala pang may-ari ang sambahayan.</string>
     <string name="owner_person">Tao</string>

@@ -487,6 +487,15 @@
     <string name="account_owner_cannot_leave">Вы ўладальнік: каб пакінуць сям’ю, спачатку перадайце яе камусьці (Мая сям’я) або выдаліце.</string>
     <string name="legal_privacy">Палітыка прыватнасці</string>
     <string name="legal_terms">Умовы выкарыстання</string>
+    <string name="export_title">Экспарт даных сям’і</string>
+    <string name="export_desc">Адзін ZIP-файл з усімі данымі сям’і: рэцэпты з гісторыяй, фота, людзі і прылады. Раз на 30 дзён для сям’і; яшчэ адзін экспарт — па запыце на privacy@recipedealer.com.</string>
+    <string name="export_action">Экспартаваць даныя сям’і</string>
+    <string name="export_done">Экспарт захаваны.</string>
+    <string name="export_limit">Сям’ю экспартавалі менш чым 30 дзён таму. Наступны экспарт з праграмы будзе магчымы %1$s; да гэтага напішыце на privacy@recipedealer.com.</string>
+    <string name="export_limit_no_date">Сям’ю экспартавалі менш чым 30 дзён таму. Перш чым мінуць 30 дзён, напішыце на privacy@recipedealer.com.</string>
+    <string name="export_running">Ідзе іншы экспарт гэтай сям’і. Паспрабуйце яшчэ раз праз хвіліну.</string>
+    <string name="export_file_failed">Не ўдалося захаваць файл. Выберыце іншае месца і паспрабуйце яшчэ раз.</string>
+    <string name="export_not_supported">Сервер пакуль не падтрымлівае экспарт.</string>
     <string name="owner_title">Уладальнік</string>
     <string name="owner_none">У сям’і яшчэ няма ўладальніка.</string>
     <string name="owner_person">Чалавек</string>

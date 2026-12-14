@@ -475,6 +475,15 @@
     <string name="account_owner_cannot_leave">Ти си собственикът: за да напуснеш домакинството, първо го предай на някого (Моето домакинство) или го изтрий.</string>
     <string name="legal_privacy">Политика за поверителност</string>
     <string name="legal_terms">Условия за ползване</string>
+    <string name="export_title">Експорт на данните на домакинството</string>
+    <string name="export_desc">Един ZIP файл с всички данни на домакинството: рецепти с историята им, снимки, хора и устройства. Веднъж на 30 дни за домакинство; допълнителен експорт при заявка на privacy@recipedealer.com.</string>
+    <string name="export_action">Експортирай данните на домакинството</string>
+    <string name="export_done">Експортът е запазен.</string>
+    <string name="export_limit">Домакинството е експортирано преди по-малко от 30 дни. Следващият експорт от приложението ще е възможен на %1$s; дотогава пиши на privacy@recipedealer.com.</string>
+    <string name="export_limit_no_date">Домакинството е експортирано преди по-малко от 30 дни. Преди да минат 30-те дни, пиши на privacy@recipedealer.com.</string>
+    <string name="export_running">Тече друг експорт на това домакинство. Опитай отново след малко.</string>
+    <string name="export_file_failed">Файлът не можа да бъде запазен. Избери друго място и опитай отново.</string>
+    <string name="export_not_supported">Сървърът още не поддържа експорт.</string>
     <string name="owner_title">Собственик</string>
     <string name="owner_none">Домакинството още няма собственик.</string>
     <string name="owner_person">Човек</string>

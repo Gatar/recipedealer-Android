@@ -468,6 +468,15 @@
     <string name="account_owner_cannot_leave">Ianao no tompony: raha te-hiala amin\'ny tokantrano dia atolory olon-kafa aloha (Ny tokantranoko) na fafao.</string>
     <string name="legal_privacy">Politikam-pitsinjovana</string>
     <string name="legal_terms">Fepetra amin\'ny serivisy</string>
+    <string name="export_title">Fakana ny angona momba ny tokantrano</string>
+    <string name="export_desc">Rakitra ZIP iray misy ny angona rehetra momba ny tokantrano: fomba fanaovana sy ny tantarany, sary, olona ary fitaovana. Indray mandeha isaky ny 30 andro isaky ny tokantrano; mangataha fakana hafa amin’ny privacy@recipedealer.com.</string>
+    <string name="export_action">Alaivo ny angon-drakitra momba ny tokantrano</string>
+    <string name="export_done">Voatahiry ny fakana.</string>
+    <string name="export_limit">Nalaina tsy mbola 30 andro izay ny tokantrano. Ho azo atao ao amin’ny rindranasa ny fakana manaraka amin’ny %1$s; alohan’izay, soraty ao amin’ny privacy@recipedealer.com.</string>
+    <string name="export_limit_no_date">Nalaina tsy mbola 30 andro izay ny tokantrano. Alohan’ny hahatapitrisan’ny 30 andro, soraty ao amin’ny privacy@recipedealer.com.</string>
+    <string name="export_running">Misy fakana hafa an’ity tokantrano ity mbola mandeha. Andramo indray afaka kelikely.</string>
+    <string name="export_file_failed">Tsy voatahiry ny rakitra. Misafidiya toerana hafa ary andramo indray.</string>
+    <string name="export_not_supported">Mbola tsy ampiasain’ny mpizara ny fakana.</string>
     <string name="owner_title">Tompony</string>
     <string name="owner_none">Mbola tsy manana tompony ny tokantrano.</string>
     <string name="owner_person">Olona</string>

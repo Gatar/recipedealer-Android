@@ -480,6 +480,15 @@
     <string name="account_owner_cannot_leave">Ти власник: щоб залишити родину, спершу передай її комусь (Моя родина) або видали.</string>
     <string name="legal_privacy">Політика конфіденційності</string>
     <string name="legal_terms">Умови використання</string>
+    <string name="export_title">Експорт даних родини</string>
+    <string name="export_desc">Один ZIP-файл з усіма даними родини: рецепти з історією змін, фото, люди та пристрої. Раз на 30 днів для родини; ще один експорт — на запит на privacy@recipedealer.com.</string>
+    <string name="export_action">Експортувати дані родини</string>
+    <string name="export_done">Експорт збережено.</string>
+    <string name="export_limit">Родину експортували менш ніж 30 днів тому. Наступний експорт із застосунку буде можливий %1$s; до того напиши на privacy@recipedealer.com.</string>
+    <string name="export_limit_no_date">Родину експортували менш ніж 30 днів тому. Перш ніж мине 30 днів, напиши на privacy@recipedealer.com.</string>
+    <string name="export_running">Триває інший експорт цієї родини. Спробуй ще раз за хвилину.</string>
+    <string name="export_file_failed">Не вдалося зберегти файл. Обери інше місце й спробуй ще раз.</string>
+    <string name="export_not_supported">Сервер ще не підтримує експорт.</string>
     <string name="owner_title">Власник</string>
     <string name="owner_none">У родини ще немає власника.</string>
     <string name="owner_person">Людина</string>

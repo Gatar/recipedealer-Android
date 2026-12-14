@@ -481,6 +481,15 @@
     <string name="account_owner_cannot_leave">Ти си власник: да би напустио домаћинство, прво га предај некоме (Моје домаћинство) или обриши.</string>
     <string name="legal_privacy">Политика приватности</string>
     <string name="legal_terms">Услови коришћења</string>
+    <string name="export_title">Извоз података домаћинства</string>
+    <string name="export_desc">Једна ZIP датотека са свим подацима домаћинства: рецепти са историјом, фотографије, особе и уређаји. Једном у 30 дана по домаћинству; додатни извоз на захтев на privacy@recipedealer.com.</string>
+    <string name="export_action">Извези податке домаћинства</string>
+    <string name="export_done">Извоз је сачуван.</string>
+    <string name="export_limit">Домаћинство је извезено пре мање од 30 дана. Следећи извоз из апликације биће могућ %1$s; до тада пиши на privacy@recipedealer.com.</string>
+    <string name="export_limit_no_date">Домаћинство је извезено пре мање од 30 дана. Пре него што прође 30 дана, пиши на privacy@recipedealer.com.</string>
+    <string name="export_running">Други извоз овог домаћинства је у току. Покушај поново за тренутак.</string>
+    <string name="export_file_failed">Датотеку није могуће сачувати. Изабери другу локацију и покушај поново.</string>
+    <string name="export_not_supported">Сервер још не подржава извоз.</string>
     <string name="owner_title">Власник</string>
     <string name="owner_none">Домаћинство још нема власника.</string>
     <string name="owner_person">Особа</string>

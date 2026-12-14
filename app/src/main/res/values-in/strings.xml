@@ -462,6 +462,15 @@
     <string name="account_owner_cannot_leave">Anda adalah pemilik: untuk keluar dari rumah tangga, serahkan dulu kepada orang lain (Rumah tangga saya) atau hapus.</string>
     <string name="legal_privacy">Kebijakan privasi</string>
     <string name="legal_terms">Ketentuan layanan</string>
+    <string name="export_title">Ekspor data rumah tangga</string>
+    <string name="export_desc">Satu file ZIP berisi semua data rumah tangga: resep beserta riwayatnya, foto, orang, dan perangkat. Sekali setiap 30 hari per rumah tangga; ekspor tambahan atas permintaan ke privacy@recipedealer.com.</string>
+    <string name="export_action">Ekspor data rumah tangga</string>
+    <string name="export_done">Ekspor tersimpan.</string>
+    <string name="export_limit">Rumah tangga ini diekspor kurang dari 30 hari lalu. Ekspor berikutnya dari aplikasi bisa dilakukan pada %1$s; sebelum itu, tulis ke privacy@recipedealer.com.</string>
+    <string name="export_limit_no_date">Rumah tangga ini diekspor kurang dari 30 hari lalu. Sebelum 30 hari berlalu, tulis ke privacy@recipedealer.com.</string>
+    <string name="export_running">Ekspor lain untuk rumah tangga ini sedang berjalan. Coba lagi sebentar lagi.</string>
+    <string name="export_file_failed">File tidak bisa disimpan. Pilih lokasi lain lalu coba lagi.</string>
+    <string name="export_not_supported">Server belum mendukung ekspor.</string>
     <string name="owner_title">Pemilik</string>
     <string name="owner_none">Rumah tangga belum memiliki pemilik.</string>
     <string name="owner_person">Orang</string>

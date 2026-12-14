@@ -468,6 +468,15 @@
     <string name="account_owner_cannot_leave">Je pronari: për ta lënë familjen, së pari ia kalo dikujt (Familja ime) ose fshije.</string>
     <string name="legal_privacy">Politika e privatësisë</string>
     <string name="legal_terms">Kushtet e shërbimit</string>
+    <string name="export_title">Eksportimi i të dhënave të familjes</string>
+    <string name="export_desc">Një skedar ZIP me të gjitha të dhënat e familjes: receta me historikun e tyre, foto, persona dhe pajisje. Një herë në 30 ditë për familje; një eksport tjetër me kërkesë te privacy@recipedealer.com.</string>
+    <string name="export_action">Eksporto të dhënat e familjes</string>
+    <string name="export_done">Eksporti u ruajt.</string>
+    <string name="export_limit">Familja është eksportuar më pak se 30 ditë më parë. Eksporti i radhës nga aplikacioni do të jetë i mundur më %1$s; deri atëherë shkruaj te privacy@recipedealer.com.</string>
+    <string name="export_limit_no_date">Familja është eksportuar më pak se 30 ditë më parë. Para se të kalojnë 30 ditët, shkruaj te privacy@recipedealer.com.</string>
+    <string name="export_running">Një eksport tjetër i kësaj familjeje është në ecuri. Provo përsëri pas pak.</string>
+    <string name="export_file_failed">Skedari nuk u ruajt dot. Zgjidh një vend tjetër dhe provo përsëri.</string>
+    <string name="export_not_supported">Serveri nuk e mbështet ende eksportin.</string>
     <string name="owner_title">Pronari</string>
     <string name="owner_none">Familja nuk ka ende pronar.</string>
     <string name="owner_person">Personi</string>

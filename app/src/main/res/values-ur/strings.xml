@@ -468,6 +468,15 @@
     <string name="account_owner_cannot_leave">آپ مالک ہیں: گھرانہ چھوڑنے کے لیے پہلے اسے کسی کو سونپیں (میرا گھرانہ) یا حذف کریں۔</string>
     <string name="legal_privacy">رازداری کی پالیسی</string>
     <string name="legal_terms">سروس کی شرائط</string>
+    <string name="export_title">گھرانے کے ڈیٹا کی برآمد</string>
+    <string name="export_desc">ایک ZIP فائل جس میں گھرانے کا تمام ڈیٹا ہے: تاریخچے کے ساتھ ترکیبیں، تصاویر، افراد اور ڈیوائسز۔ ہر گھرانے کے لیے 30 دن میں ایک بار؛ مزید برآمد کے لیے درخواست privacy@recipedealer.com پر بھیجیں۔</string>
+    <string name="export_action">گھرانے کا ڈیٹا برآمد کریں</string>
+    <string name="export_done">برآمد محفوظ ہو گئی۔</string>
+    <string name="export_limit">گھرانے کو 30 دن سے کم عرصہ پہلے برآمد کیا گیا تھا۔ ایپ سے اگلی برآمد %1$s کو ممکن ہوگی؛ اس سے پہلے privacy@recipedealer.com پر لکھیں۔</string>
+    <string name="export_limit_no_date">گھرانے کو 30 دن سے کم عرصہ پہلے برآمد کیا گیا تھا۔ 30 دن گزرنے سے پہلے privacy@recipedealer.com پر لکھیں۔</string>
+    <string name="export_running">اس گھرانے کی ایک اور برآمد جاری ہے۔ کچھ دیر بعد دوبارہ کوشش کریں۔</string>
+    <string name="export_file_failed">فائل محفوظ نہیں ہو سکی۔ کوئی اور مقام منتخب کریں اور دوبارہ کوشش کریں۔</string>
+    <string name="export_not_supported">سرور ابھی برآمد کی سہولت فراہم نہیں کرتا۔</string>
     <string name="owner_title">مالک</string>
     <string name="owner_none">گھرانے کا ابھی کوئی مالک نہیں۔</string>
     <string name="owner_person">فرد</string>

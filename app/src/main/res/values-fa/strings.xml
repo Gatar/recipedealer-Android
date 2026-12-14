@@ -475,6 +475,15 @@
     <string name="account_owner_cannot_leave">شما مالک هستید: برای ترک خانه، ابتدا آن را به کسی واگذار کنید (خانه من) یا حذف کنید.</string>
     <string name="legal_privacy">سیاست حریم خصوصی</string>
     <string name="legal_terms">شرایط خدمات</string>
+    <string name="export_title">برون‌بری داده‌های خانه</string>
+    <string name="export_desc">یک فایل ZIP با همه داده‌های خانه: دستورهای پخت همراه با تاریخچه، عکس‌ها، افراد و دستگاه‌ها. هر ۳۰ روز یک بار برای هر خانه؛ برای برون‌بری دیگر به privacy@recipedealer.com پیام بدهید.</string>
+    <string name="export_action">برون‌بری داده‌های خانه</string>
+    <string name="export_done">برون‌بری ذخیره شد.</string>
+    <string name="export_limit">خانه کمتر از ۳۰ روز پیش برون‌بری شده است. برون‌بری بعدی از داخل برنامه در %1$s ممکن می‌شود؛ پیش از آن به privacy@recipedealer.com پیام بدهید.</string>
+    <string name="export_limit_no_date">خانه کمتر از ۳۰ روز پیش برون‌بری شده است. پیش از گذشتن ۳۰ روز به privacy@recipedealer.com پیام بدهید.</string>
+    <string name="export_running">برون‌بری دیگری از این خانه در حال انجام است. کمی بعد دوباره تلاش کنید.</string>
+    <string name="export_file_failed">ذخیره فایل ممکن نشد. محل دیگری انتخاب کنید و دوباره تلاش کنید.</string>
+    <string name="export_not_supported">سرور هنوز از برون‌بری پشتیبانی نمی‌کند.</string>
     <string name="owner_title">مالک</string>
     <string name="owner_none">خانه هنوز مالکی ندارد.</string>
     <string name="owner_person">فرد</string>

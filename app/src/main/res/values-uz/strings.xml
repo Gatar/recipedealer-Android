@@ -475,6 +475,15 @@
     <string name="account_owner_cannot_leave">Siz egasiz: oiladan chiqish uchun avval uni kimgadir topshiring (Oilam) yoki o‘chiring.</string>
     <string name="legal_privacy">Maxfiylik siyosati</string>
     <string name="legal_terms">Foydalanish shartlari</string>
+    <string name="export_title">Oila ma’lumotlarini eksport qilish</string>
+    <string name="export_desc">Oilaning barcha ma’lumotlari bilan bitta ZIP fayl: tarixi bilan retseptlar, rasmlar, odamlar va qurilmalar. Har bir oila uchun 30 kunda bir marta; qo‘shimcha eksport so‘rov bo‘yicha privacy@recipedealer.com manziliga.</string>
+    <string name="export_action">Oila ma’lumotlarini eksport qilish</string>
+    <string name="export_done">Eksport saqlandi.</string>
+    <string name="export_limit">Oila 30 kundan kamroq vaqt oldin eksport qilingan. Ilovadan keyingi eksport %1$s kuni mumkin bo‘ladi; undan oldin privacy@recipedealer.com manziliga yozing.</string>
+    <string name="export_limit_no_date">Oila 30 kundan kamroq vaqt oldin eksport qilingan. 30 kun o‘tmasdan oldin privacy@recipedealer.com manziliga yozing.</string>
+    <string name="export_running">Bu oilaning boshqa eksporti davom etmoqda. Birozdan keyin qayta urinib ko‘ring.</string>
+    <string name="export_file_failed">Faylni saqlab bo‘lmadi. Boshqa joyni tanlab, qayta urinib ko‘ring.</string>
+    <string name="export_not_supported">Server eksportni hali qo‘llab-quvvatlamaydi.</string>
     <string name="owner_title">Ega</string>
     <string name="owner_none">Oilada hali ega yo‘q.</string>
     <string name="owner_person">Shaxs</string>

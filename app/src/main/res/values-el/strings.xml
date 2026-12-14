@@ -468,6 +468,15 @@
     <string name="account_owner_cannot_leave">Είσαι ο κάτοχος: για να φύγεις από το νοικοκυριό, πρώτα παράδωσέ το σε κάποιον (Το νοικοκυριό μου) ή διέγραψέ το.</string>
     <string name="legal_privacy">Πολιτική απορρήτου</string>
     <string name="legal_terms">Όροι χρήσης</string>
+    <string name="export_title">Εξαγωγή δεδομένων νοικοκυριού</string>
+    <string name="export_desc">Ένα αρχείο ZIP με όλα τα δεδομένα του νοικοκυριού: συνταγές με το ιστορικό τους, φωτογραφίες, άτομα και συσκευές. Μία φορά ανά 30 ημέρες για κάθε νοικοκυριό· νέα εξαγωγή κατόπιν αιτήματος στο privacy@recipedealer.com.</string>
+    <string name="export_action">Εξαγωγή δεδομένων νοικοκυριού</string>
+    <string name="export_done">Η εξαγωγή αποθηκεύτηκε.</string>
+    <string name="export_limit">Το νοικοκυριό εξήχθη πριν από λιγότερο από 30 ημέρες. Η επόμενη εξαγωγή από την εφαρμογή θα είναι δυνατή στις %1$s· μέχρι τότε, γράψε στο privacy@recipedealer.com.</string>
+    <string name="export_limit_no_date">Το νοικοκυριό εξήχθη πριν από λιγότερο από 30 ημέρες. Πριν περάσουν οι 30 ημέρες, γράψε στο privacy@recipedealer.com.</string>
+    <string name="export_running">Μια άλλη εξαγωγή αυτού του νοικοκυριού βρίσκεται σε εξέλιξη. Δοκίμασε ξανά σε λίγο.</string>
+    <string name="export_file_failed">Δεν ήταν δυνατή η αποθήκευση του αρχείου. Επίλεξε άλλη τοποθεσία και δοκίμασε ξανά.</string>
+    <string name="export_not_supported">Ο διακομιστής δεν υποστηρίζει ακόμη την εξαγωγή.</string>
     <string name="owner_title">Κάτοχος</string>
     <string name="owner_none">Το νοικοκυριό δεν έχει ακόμη κάτοχο.</string>
     <string name="owner_person">Άτομο</string>

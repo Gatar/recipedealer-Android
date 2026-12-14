@@ -475,6 +475,15 @@
     <string name="account_owner_cannot_leave">Te vagy a tulajdonos: a háztartás elhagyásához előbb add át valakinek (Háztartásom), vagy töröld.</string>
     <string name="legal_privacy">Adatvédelmi irányelvek</string>
     <string name="legal_terms">Szolgáltatási feltételek</string>
+    <string name="export_title">Háztartás adatainak exportálása</string>
+    <string name="export_desc">Egyetlen ZIP-fájl a háztartás összes adatával: receptek az előzményeikkel, fotók, személyek és eszközök. Háztartásonként 30 naponta egyszer; további exportálás kérésre a(z) privacy@recipedealer.com címen.</string>
+    <string name="export_action">Háztartás adatainak exportálása</string>
+    <string name="export_done">Az export elmentve.</string>
+    <string name="export_limit">A háztartást kevesebb mint 30 napja exportálták. A következő exportálás az alkalmazásból ekkor lehetséges: %1$s; addig írj a(z) privacy@recipedealer.com címre.</string>
+    <string name="export_limit_no_date">A háztartást kevesebb mint 30 napja exportálták. Mielőtt letelik a 30 nap, írj a(z) privacy@recipedealer.com címre.</string>
+    <string name="export_running">A háztartás egy másik exportálása már folyamatban van. Próbáld újra egy pillanat múlva.</string>
+    <string name="export_file_failed">A fájlt nem sikerült elmenteni. Válassz másik helyet, és próbáld újra.</string>
+    <string name="export_not_supported">A szerver még nem támogatja az exportálást.</string>
     <string name="owner_title">Tulajdonos</string>
     <string name="owner_none">A háztartásnak még nincs tulajdonosa.</string>
     <string name="owner_person">Személy</string>

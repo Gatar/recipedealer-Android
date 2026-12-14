@@ -475,6 +475,15 @@
     <string name="account_owner_cannot_leave">Сіз иесісіз: отбасынан шығу үшін алдымен оны біреуге беріңіз (Менің отбасым) немесе жойыңыз.</string>
     <string name="legal_privacy">Құпиялылық саясаты</string>
     <string name="legal_terms">Қызмет көрсету шарттары</string>
+    <string name="export_title">Отбасы деректерін экспорттау</string>
+    <string name="export_desc">Отбасының барлық деректері бар бір ZIP файл: тарихымен бірге рецепттер, фотолар, адамдар мен құрылғылар. Отбасына 30 күнде бір рет; қосымша экспорт сұрау бойынша privacy@recipedealer.com мекенжайы арқылы.</string>
+    <string name="export_action">Отбасы деректерін экспорттау</string>
+    <string name="export_done">Экспорт сақталды.</string>
+    <string name="export_limit">Отбасы 30 күннен аз уақыт бұрын экспортталған. Қолданбадан келесі экспорт %1$s күні мүмкін болады; оған дейін privacy@recipedealer.com мекенжайына жазыңыз.</string>
+    <string name="export_limit_no_date">Отбасы 30 күннен аз уақыт бұрын экспортталған. 30 күн өтпей тұрып, privacy@recipedealer.com мекенжайына жазыңыз.</string>
+    <string name="export_running">Бұл отбасының басқа экспорты орындалып жатыр. Біраздан кейін қайталап көріңіз.</string>
+    <string name="export_file_failed">Файлды сақтау мүмкін болмады. Басқа орынды таңдап, қайталап көріңіз.</string>
+    <string name="export_not_supported">Сервер экспортты әлі қолдамайды.</string>
     <string name="owner_title">Иесі</string>
     <string name="owner_none">Отбасының иесі әлі жоқ.</string>
     <string name="owner_person">Адам</string>

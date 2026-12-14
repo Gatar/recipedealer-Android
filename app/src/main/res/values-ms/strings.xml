@@ -469,6 +469,15 @@
     <string name="account_owner_cannot_leave">Anda pemilik: untuk meninggalkan isi rumah, serahkan dahulu kepada orang lain (Isi rumah saya) atau padamkannya.</string>
     <string name="legal_privacy">Dasar privasi</string>
     <string name="legal_terms">Terma perkhidmatan</string>
+    <string name="export_title">Eksport data isi rumah</string>
+    <string name="export_desc">Satu fail ZIP dengan semua data isi rumah: resipi beserta sejarahnya, foto, orang dan peranti. Sekali setiap 30 hari bagi setiap isi rumah; eksport tambahan atas permintaan ke privacy@recipedealer.com.</string>
+    <string name="export_action">Eksport data isi rumah</string>
+    <string name="export_done">Eksport disimpan.</string>
+    <string name="export_limit">Isi rumah ini telah dieksport kurang daripada 30 hari lalu. Eksport seterusnya daripada apl boleh dibuat pada %1$s; sebelum itu, tulis kepada privacy@recipedealer.com.</string>
+    <string name="export_limit_no_date">Isi rumah ini telah dieksport kurang daripada 30 hari lalu. Sebelum 30 hari berlalu, tulis kepada privacy@recipedealer.com.</string>
+    <string name="export_running">Eksport lain bagi isi rumah ini sedang berjalan. Cuba lagi sebentar nanti.</string>
+    <string name="export_file_failed">Fail tidak dapat disimpan. Pilih lokasi lain dan cuba lagi.</string>
+    <string name="export_not_supported">Pelayan belum menyokong eksport.</string>
     <string name="owner_title">Pemilik</string>
     <string name="owner_none">Isi rumah belum mempunyai pemilik.</string>
     <string name="owner_person">Orang</string>

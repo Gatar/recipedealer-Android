@@ -481,6 +481,15 @@
     <string name="account_owner_cannot_leave">Tu es le propriétaire : pour quitter le foyer, transmets-le d’abord à quelqu’un (Mon foyer) ou supprime-le.</string>
     <string name="legal_privacy">Politique de confidentialité</string>
     <string name="legal_terms">Conditions d’utilisation</string>
+    <string name="export_title">Export des données du foyer</string>
+    <string name="export_desc">Un seul fichier ZIP avec toutes les données du foyer : recettes avec leur historique, photos, personnes et appareils. Une fois tous les 30 jours par foyer ; un autre export sur demande à privacy@recipedealer.com.</string>
+    <string name="export_action">Exporter les données du foyer</string>
+    <string name="export_done">Export enregistré.</string>
+    <string name="export_limit">Le foyer a été exporté il y a moins de 30 jours. Le prochain export depuis l’application sera possible le %1$s ; d’ici là, écris à privacy@recipedealer.com.</string>
+    <string name="export_limit_no_date">Le foyer a été exporté il y a moins de 30 jours. Avant la fin des 30 jours, écris à privacy@recipedealer.com.</string>
+    <string name="export_running">Un autre export de ce foyer est en cours. Réessaie dans un instant.</string>
+    <string name="export_file_failed">Impossible d’enregistrer le fichier. Choisis un autre emplacement et réessaie.</string>
+    <string name="export_not_supported">Le serveur ne prend pas encore en charge l’export.</string>
     <string name="owner_title">Propriétaire</string>
     <string name="owner_none">Le foyer n’a pas encore de propriétaire.</string>
     <string name="owner_person">Personne</string>

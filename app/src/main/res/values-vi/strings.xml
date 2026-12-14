@@ -469,6 +469,15 @@
     <string name="account_owner_cannot_leave">Bạn là chủ sở hữu: để rời hộ gia đình, trước tiên hãy chuyển giao cho người khác (Gia đình tôi) hoặc xóa nó.</string>
     <string name="legal_privacy">Chính sách quyền riêng tư</string>
     <string name="legal_terms">Điều khoản dịch vụ</string>
+    <string name="export_title">Xuất dữ liệu hộ gia đình</string>
+    <string name="export_desc">Một tệp ZIP chứa toàn bộ dữ liệu của hộ gia đình: công thức kèm lịch sử, ảnh, thành viên và thiết bị. Mỗi hộ gia đình xuất được 30 ngày một lần; muốn xuất thêm, hãy gửi yêu cầu tới privacy@recipedealer.com.</string>
+    <string name="export_action">Xuất dữ liệu hộ gia đình</string>
+    <string name="export_done">Đã lưu bản xuất.</string>
+    <string name="export_limit">Hộ gia đình này đã được xuất cách đây chưa đến 30 ngày. Lần xuất tiếp theo từ ứng dụng có thể thực hiện vào %1$s; trước đó, hãy viết thư tới privacy@recipedealer.com.</string>
+    <string name="export_limit_no_date">Hộ gia đình này đã được xuất cách đây chưa đến 30 ngày. Trước khi đủ 30 ngày, hãy viết thư tới privacy@recipedealer.com.</string>
+    <string name="export_running">Một lần xuất khác của hộ gia đình này đang chạy. Hãy thử lại sau giây lát.</string>
+    <string name="export_file_failed">Không thể lưu tệp. Hãy chọn vị trí khác và thử lại.</string>
+    <string name="export_not_supported">Máy chủ chưa hỗ trợ xuất dữ liệu.</string>
     <string name="owner_title">Chủ sở hữu</string>
     <string name="owner_none">Hộ gia đình chưa có chủ sở hữu.</string>
     <string name="owner_person">Người</string>

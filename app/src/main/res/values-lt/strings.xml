@@ -487,6 +487,15 @@
     <string name="account_owner_cannot_leave">Esi savininkas: norėdamas palikti namų ūkį, pirmiausia perduok jį kam nors (Mano namų ūkis) arba ištrink.</string>
     <string name="legal_privacy">Privatumo politika</string>
     <string name="legal_terms">Paslaugų teikimo sąlygos</string>
+    <string name="export_title">Namų ūkio duomenų eksportas</string>
+    <string name="export_desc">Vienas ZIP failas su visais namų ūkio duomenimis: receptai su jų istorija, nuotraukos, asmenys ir įrenginiai. Kartą per 30 dienų vienam namų ūkiui; papildomas eksportas pagal prašymą adresu privacy@recipedealer.com.</string>
+    <string name="export_action">Eksportuoti namų ūkio duomenis</string>
+    <string name="export_done">Eksportas išsaugotas.</string>
+    <string name="export_limit">Namų ūkis eksportuotas mažiau nei prieš 30 dienų. Kitas eksportas iš programėlės bus galimas %1$s; anksčiau rašyk adresu privacy@recipedealer.com.</string>
+    <string name="export_limit_no_date">Namų ūkis eksportuotas mažiau nei prieš 30 dienų. Prieš praeinant 30 dienų rašyk adresu privacy@recipedealer.com.</string>
+    <string name="export_running">Šio namų ūkio kitas eksportas vyksta. Pabandyk dar kartą po akimirkos.</string>
+    <string name="export_file_failed">Nepavyko išsaugoti failo. Pasirink kitą vietą ir bandyk dar kartą.</string>
+    <string name="export_not_supported">Serveris dar nepalaiko eksporto.</string>
     <string name="owner_title">Savininkas</string>
     <string name="owner_none">Namų ūkis dar neturi savininko.</string>
     <string name="owner_person">Asmuo</string>

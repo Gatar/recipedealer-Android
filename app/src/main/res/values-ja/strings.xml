@@ -462,6 +462,15 @@
     <string name="account_owner_cannot_leave">あなたはオーナーです：世帯を退出するには、先に誰かに譲渡するか（世帯）、世帯を削除してください。</string>
     <string name="legal_privacy">プライバシーポリシー</string>
     <string name="legal_terms">利用規約</string>
+    <string name="export_title">世帯データのエクスポート</string>
+    <string name="export_desc">世帯のすべてのデータをまとめた ZIP ファイルです：履歴付きのレシピ、写真、メンバー、端末。世帯ごとに 30 日に 1 回までです。追加のエクスポートは privacy@recipedealer.com へご依頼ください。</string>
+    <string name="export_action">世帯データをエクスポート</string>
+    <string name="export_done">エクスポートを保存しました。</string>
+    <string name="export_limit">この世帯は 30 日以内にエクスポート済みです。アプリからの次のエクスポートは %1$s 以降に可能です。それより前に必要な場合は privacy@recipedealer.com までご連絡ください。</string>
+    <string name="export_limit_no_date">この世帯は 30 日以内にエクスポート済みです。30 日が経過する前に必要な場合は privacy@recipedealer.com までご連絡ください。</string>
+    <string name="export_running">この世帯の別のエクスポートを実行中です。しばらくしてからもう一度お試しください。</string>
+    <string name="export_file_failed">ファイルを保存できませんでした。別の保存先を選んで、もう一度お試しください。</string>
+    <string name="export_not_supported">サーバーはまだエクスポートに対応していません。</string>
     <string name="owner_title">オーナー</string>
     <string name="owner_none">世帯にはまだオーナーがいません。</string>
     <string name="owner_person">メンバー</string>

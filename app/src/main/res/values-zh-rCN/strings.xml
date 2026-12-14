@@ -462,6 +462,15 @@
     <string name="account_owner_cannot_leave">您是所有者：要离开家庭，请先把家庭移交给他人（我的家庭）或将其删除。</string>
     <string name="legal_privacy">隐私政策</string>
     <string name="legal_terms">服务条款</string>
+    <string name="export_title">导出家庭数据</string>
+    <string name="export_desc">一个包含家庭全部数据的 ZIP 文件：食谱及其历史记录、照片、成员和设备。每个家庭每 30 天可导出一次；如需再次导出，请发送申请至 privacy@recipedealer.com。</string>
+    <string name="export_action">导出家庭数据</string>
+    <string name="export_done">导出已保存。</string>
+    <string name="export_limit">该家庭在 30 天内已导出过。下次可在应用中导出的日期为 %1$s；在此之前，请写信至 privacy@recipedealer.com。</string>
+    <string name="export_limit_no_date">该家庭在 30 天内已导出过。30 天期满前，请写信至 privacy@recipedealer.com。</string>
+    <string name="export_running">此家庭的另一次导出正在进行。请稍后再试。</string>
+    <string name="export_file_failed">无法保存文件。请选择其他位置后重试。</string>
+    <string name="export_not_supported">服务器暂不支持导出。</string>
     <string name="owner_title">所有者</string>
     <string name="owner_none">家庭还没有所有者。</string>
     <string name="owner_person">成员</string>

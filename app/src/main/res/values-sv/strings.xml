@@ -475,6 +475,15 @@
     <string name="account_owner_cannot_leave">Du är ägaren: för att lämna hushållet måste du först överlåta det till någon annan (Mitt hushåll) eller ta bort det.</string>
     <string name="legal_privacy">Integritetspolicy</string>
     <string name="legal_terms">Användarvillkor</string>
+    <string name="export_title">Export av hushållets data</string>
+    <string name="export_desc">En ZIP-fil med all data i hushållet: recept med historik, bilder, personer och enheter. En gång per 30 dagar och hushåll; ytterligare en export på begäran till privacy@recipedealer.com.</string>
+    <string name="export_action">Exportera hushållets data</string>
+    <string name="export_done">Exporten är sparad.</string>
+    <string name="export_limit">Hushållet exporterades för mindre än 30 dagar sedan. Nästa export från appen går att göra den %1$s; skriv till privacy@recipedealer.com före det.</string>
+    <string name="export_limit_no_date">Hushållet exporterades för mindre än 30 dagar sedan. Skriv till privacy@recipedealer.com innan de 30 dagarna har gått.</string>
+    <string name="export_running">En annan export av det här hushållet pågår. Försök igen om en stund.</string>
+    <string name="export_file_failed">Filen kunde inte sparas. Välj en annan plats och försök igen.</string>
+    <string name="export_not_supported">Servern stöder inte export ännu.</string>
     <string name="owner_title">Ägare</string>
     <string name="owner_none">Hushållet har ingen ägare än.</string>
     <string name="owner_person">Person</string>
