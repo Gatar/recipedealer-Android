@@ -92,5 +92,8 @@ a decision matters. Releases and what was verified when: `CHANGELOG.md`. Added h
      build crashed at start (`NoSuchMethodException: WorkDatabase_Impl.<init>`, room-runtime 2.6.1 through
      WorkManager). Rules with `<init>()` added for `RoomDatabase` subclasses and Firebase `ComponentRegistrar`s (ML
      Kit). Check `configuration.txt` for such rules after adding a library. 20.1 MB.
-  Not done: OCR through Google Play services (unbundled model, another ~11 MB): needs a model download before the
-  first OCR and Play services; left for a decision.
+- 2026-12-14 (user): OCR stays bundled, not through Google Play services. The library + models are 12.3 MB in the
+  APK but ~5.5 MB compressed (Play download ~9 MB → ~3.5 MB); unbundled would need the model downloaded before the
+  first OCR (a sideloaded APK gets it on first use, so a first offline photo fails), leave phones without Play
+  services with no OCR, and let Google change the model outside our releases. Revisit if store statistics show the
+  size puts people off.
