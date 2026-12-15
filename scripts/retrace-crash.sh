@@ -5,7 +5,7 @@
 #       De-obfuscates a release stack trace or ANR dump with R8's retrace and the release's mapping
 #       (../apk/RecipeDealer-<versionName>-mapping.txt, kept by the release-apk skill). Debug traces need no retrace.
 #   scripts/retrace-crash.sh --tombstone <base64 file>
-#       Decodes a native crash's tombstone (protobuf, Android 12+) into readable fields, like `protoc --decode_raw`:
+#       Decodes a native crash's tombstone (protobuf, Android 12+; gzipped from app 2.8.2) into readable fields, like `protoc --decode_raw`:
 #       field numbers, nested messages and strings (signal, abort message, threads, frames with function names).
 #
 # Retrace comes from the Android Gradle Plugin's builder jar in the Gradle cache (no cmdline-tools needed);
@@ -80,6 +80,9 @@ def show(fields, depth=0):
             print(f'{pad}{field}: <{len(value)} bytes>')
 
 raw = base64.b64decode(open(sys.argv[1], 'rb').read().strip())
+if raw[:2] == b'\x1f\x8b':  # gzipped by the app from 2.8.2
+    import gzip
+    raw = gzip.decompress(raw)
 fields = message(raw)
 if fields is None:
     sys.exit('not a protobuf message (is the file the base64 from the dashboard?)')

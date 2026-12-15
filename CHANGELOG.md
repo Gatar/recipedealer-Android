@@ -174,6 +174,12 @@ History moved out of `CLAUDE.md` (2026-11-30). New releases are added here (`rel
   release on the emulator (API 37) against production, installed over 2.8.0: list, detail, native crash test →
   report "tombstone of 460256 bytes left out (limit 196592)", no other crash. The release APK itself is not installed
   on the household's devices yet.
+- 2.8.2 (versionCode 24, 2026-12-15): native crash tombstones are gzipped before base64 and fit the server's new
+  1 MiB limit (backend 734005b, in production since 2026-12-15; an older backend refuses such a report); read up to
+  16 MiB; `scripts/retrace-crash.sh --tombstone` unpacks gzip. Mapping: `../apk/RecipeDealer-2.8.2-mapping.txt`.
+  Verified: JVM tests (223), lint; release on the emulator (API 37) against production, installed over 2.8.1: list,
+  detail, native crash test → report with a 103,948-character tombstone (460,679 bytes unpacked, SIGSEGV, app
+  frames), no other crash. The release APK itself is not installed on the household's devices yet.
 - M1 skeleton: done (share target + routing, capture model + schema + contract tests, local sender, capture list).
 - M2 web capture: done. Verified on the emulator: kwestiasmaku (timeout trigger, heuristic groups), recipetineats
   (WPRM groups + JSON-LD), allrecipes, aniagotuje (microdata), ChatGPT / Gemini / Claude share links, 6 shares at

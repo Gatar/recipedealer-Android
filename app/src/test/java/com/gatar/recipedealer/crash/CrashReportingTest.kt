@@ -100,14 +100,22 @@ class CrashReportingTest {
     }
 
     @Test fun tombstoneNoteSaysWhyANativeReportHasNoTombstone() {
-        assertNull(CrashReporter.tombstoneNote(Result.success(ByteArray(1000))))
-        assertEquals("no tombstone from Android", CrashReporter.tombstoneNote(Result.success(null)))
+        assertNull(CrashReporter.tombstoneNote(Result.success(ByteArray(460_000)), 90_000))
+        assertEquals("no tombstone from Android", CrashReporter.tombstoneNote(Result.success(null), null))
         assertEquals("tombstone unreadable: java.lang.SecurityException",
-            CrashReporter.tombstoneNote(Result.failure(SecurityException("denied"))))
-        assertTrue(CrashReporter.tombstoneNote(Result.success(ByteArray(300_000)))!!
-            .startsWith("tombstone of 300000 bytes left out (limit "))
-        assertTrue(CrashReporter.tombstoneNote(Result.success(ByteArray(1024 * 1024)))!!
-            .startsWith("tombstone of at least 1048576 bytes"))
+            CrashReporter.tombstoneNote(Result.failure(SecurityException("denied")), null))
+        assertTrue(CrashReporter.tombstoneNote(Result.success(ByteArray(3_000_000)), 900_000)!!
+            .startsWith("tombstone of 3000000 bytes (900000 gzipped) left out (limit "))
+        assertTrue(CrashReporter.tombstoneNote(Result.success(ByteArray(16 * 1024 * 1024)), 900_000)!!
+            .startsWith("tombstone of at least 16777216 bytes"))
+    }
+
+    @Test fun tombstoneIsGzippedAndRestorable() {
+        val raw = ByteArray(460_000) { (it % 251).toByte() }
+        val gzipped = CrashReporter.gzip(raw)
+        assertTrue(gzipped.size < raw.size / 4)
+        assertEquals("H4sI", java.util.Base64.getEncoder().encodeToString(gzipped).take(4))
+        assertTrue(raw.contentEquals(java.util.zip.GZIPInputStream(gzipped.inputStream()).readBytes()))
     }
 
     /** SharedPreferences in memory (no Robolectric in the JVM tests). */

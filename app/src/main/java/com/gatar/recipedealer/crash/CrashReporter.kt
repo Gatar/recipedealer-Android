@@ -23,6 +23,7 @@ import java.io.InputStream
 import java.time.Instant
 import java.util.Locale
 import java.util.concurrent.TimeUnit
+import java.util.zip.GZIPOutputStream
 import kotlin.system.exitProcess
 
 /**
@@ -44,8 +45,10 @@ object CrashReporter {
 
     private const val WORK = "crash-reports"
     private const val MAX_TRACE_READ = 1024 * 1024
-    /** Raw bytes whose base64 fits the server's 256 KiB. */
-    private const val MAX_TOMBSTONE_BYTES = CrashText.MAX_DUMP_BYTES / 4 * 3 - 16
+    /** A raw tombstone is read up to this; gzip brings a phone's (often over 400 KB) under the limit below. */
+    private const val MAX_TOMBSTONE_READ = 16 * 1024 * 1024
+    /** Gzipped bytes whose base64 fits the server's 1 MiB (backend 734005b; an older one refuses the report). */
+    private const val MAX_TOMBSTONE_GZIP = 1024 * 1024 / 4 * 3 - 16
 
     /** First thing in `Application.onCreate`: touches nothing of the app container. */
     fun install(context: Context) {
@@ -204,11 +207,12 @@ object CrashReporter {
                 CrashText.middle(it.decodeToString(), CrashText.MAX_DUMP_BYTES)
             })
             CrashKinds.NATIVE_CRASH -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                val read = readTrace(info)
-                val tombstone = read.getOrNull()?.takeIf { it.size <= MAX_TOMBSTONE_BYTES }
+                val read = readTrace(info, MAX_TOMBSTONE_READ)
+                val gzipped = read.getOrNull()?.let(::gzip)
                 report = report.copy(
-                    nativeTombstone = tombstone?.let { Base64.encodeToString(it, Base64.NO_WRAP) },
-                    exitDescription = listOfNotNull(info.description, tombstoneNote(read))
+                    nativeTombstone = gzipped?.takeIf { it.size <= MAX_TOMBSTONE_GZIP }
+                        ?.let { Base64.encodeToString(it, Base64.NO_WRAP) },
+                    exitDescription = listOfNotNull(info.description, tombstoneNote(read, gzipped?.size))
                         .joinToString("; ").ifEmpty { null }?.let { CrashText.middle(it, 1024) },
                 )
             }
@@ -216,21 +220,25 @@ object CrashReporter {
         return StoredCrash(environment.name, info.pid, askable = kind != CrashKinds.LOW_MEMORY, report = report)
     }
 
-    private fun readTrace(info: ApplicationExitInfo): Result<ByteArray?> =
-        runCatching { info.traceInputStream?.use { it.readUpTo(MAX_TRACE_READ) } }
+    private fun readTrace(info: ApplicationExitInfo, max: Int = MAX_TRACE_READ): Result<ByteArray?> =
+        runCatching { info.traceInputStream?.use { it.readUpTo(max) } }
 
     private fun trace(info: ApplicationExitInfo): ByteArray? = readTrace(info).getOrNull()
+
+    /** The tombstone goes gzipped (base64 `H4sI…`); `scripts/retrace-crash.sh --tombstone` unpacks it. */
+    internal fun gzip(bytes: ByteArray): ByteArray =
+        java.io.ByteArrayOutputStream().also { out -> GZIPOutputStream(out).use { it.write(bytes) } }.toByteArray()
 
     /**
      * Why a native crash report carries no tombstone (null when it carries one), in its exit description: the
      * dashboard shows whether Android gave none, it could not be read, or it was over the server's limit.
      */
-    internal fun tombstoneNote(read: Result<ByteArray?>): String? {
+    internal fun tombstoneNote(read: Result<ByteArray?>, gzippedSize: Int?): String? {
         read.exceptionOrNull()?.let { return "tombstone unreadable: ${it.javaClass.name}" }
         val bytes = read.getOrNull() ?: return "no tombstone from Android"
-        if (bytes.size <= MAX_TOMBSTONE_BYTES) return null
-        val size = if (bytes.size >= MAX_TRACE_READ) "at least ${bytes.size}" else "${bytes.size}"
-        return "tombstone of $size bytes left out (limit $MAX_TOMBSTONE_BYTES)"
+        if (gzippedSize != null && gzippedSize <= MAX_TOMBSTONE_GZIP) return null
+        val size = if (bytes.size >= MAX_TOMBSTONE_READ) "at least ${bytes.size}" else "${bytes.size}"
+        return "tombstone of $size bytes ($gzippedSize gzipped) left out (limit $MAX_TOMBSTONE_GZIP gzipped)"
     }
 
     /** `readNBytes` needs API 33. */
