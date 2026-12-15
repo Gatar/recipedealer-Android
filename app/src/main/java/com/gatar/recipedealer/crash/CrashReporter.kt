@@ -222,11 +222,34 @@ object CrashReporter {
         return out.toByteArray()
     }
 
-    /** Debug builds on stage: a crash and an ANR to test the reports (Settings, docs/crash-reporting.md §6). */
+    /**
+     * Test crashes of every kind the reports know (Settings → "Serwer", only where the environment switch shows:
+     * the default household, and stage). None of them touches the server or the data.
+     */
     object Debug {
-        fun crash(): Nothing = throw IllegalStateException("Test crash from Settings (debug build)")
+        /** A crash on the main thread with a cause chain and a suppressed exception, like a coroutine failure. */
+        fun crash(): Nothing {
+            val cause = IllegalArgumentException("Test cause: the deepest exception of the chain")
+            val error = IllegalStateException("Test crash on the main thread (Settings)", cause)
+            error.addSuppressed(UnsupportedOperationException("Test suppressed exception"))
+            throw error
+        }
+
+        /** An uncaught exception on a background thread. */
+        fun crashInBackground() {
+            Thread({ throw IllegalStateException("Test crash on a background thread (Settings)") }, "crash-test").start()
+        }
 
         /** Blocks the main thread; Android declares an ANR once the screen is touched during it (20 s: emulators wait 15 s). */
         fun hang() = Thread.sleep(20_000)
+
+        /** SIGSEGV to this process: a native crash, reported at the next start (a tombstone from Android 12). */
+        fun nativeCrash() = Process.sendSignal(Process.myPid(), 11) // SIGSEGV
+
+        /** Allocates until the heap runs out: an OutOfMemoryError crash (the handler's minimal report). */
+        fun outOfMemory() {
+            val hoard = ArrayList<ByteArray>()
+            while (true) hoard.add(ByteArray(8 * 1024 * 1024))
+        }
     }
 }

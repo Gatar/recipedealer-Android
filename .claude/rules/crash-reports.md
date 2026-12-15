@@ -27,8 +27,8 @@ Plan and decisions: `../docs/crash-reporting.md` (meta-repo); backend `POST /v1/
   signed in, else `anonymousBackend()`; at most 20 a day (`trySend`); 400 / 413 dropped, 429 kept, missing route or
   network retried; at most 10 files, 7 days. `GET /v1/client-config` `crashReports` false (admin switch): no dialog,
   no sending (`ClientSwitches.crashReports`, cached value at start).
-- Debug builds record only on stage (`BuildConfig.DEBUG` + environment); Settings on stage shows "Test crash" and
-  "Test ANR" (touch the screen during the 20 s; emulators declare an ANR after 15 s). `adb shell am crash --user 0 com.gatar.recipedealer` also works (without `--user` it may hit the WebView sandbox process).
+- Debug builds record only on stage (`BuildConfig.DEBUG` + environment). Settings → Ogólne → "Serwer" (folded by default) shows, where the environment switch shows (default household, stage), in every build "Crash tests": main thread (cause + suppressed), background thread, ANR, native (SIGSEGV), out of memory; none touches the server.
+  The ANR test needs taps during its 20 s freeze (emulators declare an ANR after 15 s). `adb shell am crash --user 0 com.gatar.recipedealer` also works (without `--user` it may hit the WebView sandbox process).
 - Context (`CrashContext`): the screen as the route template (nav destination in `AppNavHost`, `ShareActivity`), the
   recipe id on `recipe/…` routes, captures in progress with source type, URL, file type / size and stage
   (`CaptureProcessor.run` wraps the extractor in `CrashContext.Element`; `WebCapture` sets `ocr` /

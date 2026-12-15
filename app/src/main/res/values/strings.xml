@@ -87,8 +87,14 @@
     <string name="crash_send_always">Send always</string>
     <string name="crash_send_once">Only this time</string>
     <string name="crash_send_never">Don\'t send</string>
-    <string name="debug_crash" translatable="false">Test crash (debug, stage)</string>
-    <string name="debug_anr" translatable="false">Test ANR: touch the screen during 20 s (debug, stage)</string>
+    <!-- crash tests: only the default household and stage see them, so English only -->
+    <string name="crash_tests" translatable="false">Crash tests</string>
+    <string name="crash_tests_desc" translatable="false">Each button breaks the app the way a real crash would, so the report can be checked in the dashboard (debug builds report only on stage). Nothing on the server is changed.</string>
+    <string name="crash_test_main" translatable="false">Crash on the main thread (cause + suppressed)</string>
+    <string name="crash_test_background" translatable="false">Crash on a background thread</string>
+    <string name="crash_test_anr" translatable="false">ANR: tap the screen during the 20 s freeze</string>
+    <string name="crash_test_native" translatable="false">Native crash (SIGSEGV)</string>
+    <string name="crash_test_oom" translatable="false">Out of memory</string>
     <string name="detail_layout_next">Change recipe layout</string>
     <string name="health_ok">Connection works</string>
     <string name="health_unauthorized">The server rejected this device\'s sign-in – sign in again.</string>

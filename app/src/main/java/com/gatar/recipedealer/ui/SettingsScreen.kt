@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -157,8 +159,6 @@ private fun GeneralTab(onBack: () -> Unit, onTags: () -> Unit, onLogin: () -> Un
     val account by repo.settings.collectAsStateWithLifecycle()
     var background by remember { mutableStateOf(initial.backgroundMode) }
     var translateNew by remember { mutableStateOf(initial.translateNew) }
-    var health by remember { mutableStateOf<String?>(null) }
-    val scope = rememberCoroutineScope()
 
     fun save() {
         repo.update {
@@ -167,22 +167,7 @@ private fun GeneralTab(onBack: () -> Unit, onTags: () -> Unit, onLogin: () -> Un
         Toast.makeText(context, R.string.settings_saved, Toast.LENGTH_SHORT).show()
     }
 
-    Text(stringResource(R.string.settings_backend), style = MaterialTheme.typography.titleMedium)
-    // fixed per release (user, 2026-11-25); its address is not shown (user, 2026-11-26)
-    OutlinedButton(
-        onClick = {
-            health = resources.getString(R.string.health_testing)
-            scope.launch {
-                health = when (val h = HttpCaptureSender(repo.current.baseUrl, repo.current.token).health()) {
-                    HttpCaptureSender.Health.Ok -> resources.getString(R.string.health_ok)
-                    HttpCaptureSender.Health.Unauthorized -> resources.getString(R.string.health_unauthorized)
-                    is HttpCaptureSender.Health.Failed -> resources.getString(R.string.health_failed, h.reason)
-                }
-            }
-        },
-    ) { Text(stringResource(R.string.settings_test)) }
-    health?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-    EnvironmentSection(account)
+    ServerSection(account)
     HorizontalDivider()
     // "Wygląd": applied at once (not with "Zapisz"), so the choice can be seen right away
     Text(stringResource(R.string.settings_look), style = MaterialTheme.typography.titleMedium)
@@ -200,10 +185,6 @@ private fun GeneralTab(onBack: () -> Unit, onTags: () -> Unit, onLogin: () -> Un
     SwitchRow(stringResource(R.string.settings_crash_reports), stringResource(R.string.settings_crash_reports_desc),
         crashConsent == CrashConsent.State.ALWAYS) { on ->
         CrashReporter.setConsent(context.applicationContext, if (on) CrashConsent.State.ALWAYS else CrashConsent.State.NEVER)
-    }
-    if (BuildConfig.DEBUG && account.environment == AppEnvironment.STAGE) {
-        OutlinedButton(onClick = { CrashReporter.Debug.crash() }) { Text(stringResource(R.string.debug_crash)) }
-        OutlinedButton(onClick = { CrashReporter.Debug.hang() }) { Text(stringResource(R.string.debug_anr)) }
     }
     if (account.needsLogin) {
         // preview mode (plan §3): the way to an account, no popups
@@ -224,15 +205,21 @@ private fun GeneralTab(onBack: () -> Unit, onTags: () -> Unit, onLogin: () -> Un
 }
 
 /**
- * Production / stage (user, 2026-12-01): only for users the production server allows (`environmentSwitch` of
- * `GET /v1/me`, refreshed here), always on stage. Choosing restarts the app in the other environment.
+ * "Serwer", folded by default (user, 2026-12-15: it should not scare anyone): the connection test for everyone; for
+ * the users the production server allows (`environmentSwitch` of `GET /v1/me`, refreshed here; the default household)
+ * and always on stage also production / stage (user, 2026-12-01; choosing restarts the app in the other environment)
+ * and test crashes of every kind for the crash reports (docs/crash-reporting.md; none touches the server).
  */
 @Composable
-private fun EnvironmentSection(account: AppSettings) {
-    val container = LocalContext.current.container
+private fun ServerSection(account: AppSettings) {
+    val context = LocalContext.current
+    val resources = LocalResources.current
+    val container = context.container
     val environments = container.environments
+    var expanded by rememberSaveable { mutableStateOf(false) }
     var allowed by remember { mutableStateOf(environments.switchAllowed) }
-    var confirm by remember { mutableStateOf<AppEnvironment?>(null) }
+    var health by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
     LaunchedEffect(account.token, account.needsLogin) {
         if (environments.current == AppEnvironment.PROD && !account.needsLogin) {
             container.backend()?.me()?.valueOrNull()?.let {
@@ -241,7 +228,55 @@ private fun EnvironmentSection(account: AppSettings) {
             }
         }
     }
+    Row(Modifier.fillMaxWidth().clickable { expanded = !expanded }.padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(R.string.settings_backend), style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.weight(1f))
+        Icon(if (expanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown, contentDescription = null)
+    }
+    if (!expanded) return
+    // fixed per release (user, 2026-11-25); its address is not shown (user, 2026-11-26)
+    OutlinedButton(
+        onClick = {
+            health = resources.getString(R.string.health_testing)
+            scope.launch {
+                health = when (val h = HttpCaptureSender(container.settings.current.baseUrl, container.settings.current.token).health()) {
+                    HttpCaptureSender.Health.Ok -> resources.getString(R.string.health_ok)
+                    HttpCaptureSender.Health.Unauthorized -> resources.getString(R.string.health_unauthorized)
+                    is HttpCaptureSender.Health.Failed -> resources.getString(R.string.health_failed, h.reason)
+                }
+            }
+        },
+    ) { Text(stringResource(R.string.settings_test)) }
+    health?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
     if (!allowed) return
+    EnvironmentSwitch()
+    CrashTests()
+}
+
+/** Every kind of crash the reports know, for testing them in any build (debug builds report only on stage). */
+@Composable
+private fun CrashTests() {
+    Text(stringResource(R.string.crash_tests), style = MaterialTheme.typography.titleSmall)
+    Text(stringResource(R.string.crash_tests_desc), style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant)
+    val tests = listOf(
+        R.string.crash_test_main to CrashReporter.Debug::crash,
+        R.string.crash_test_background to CrashReporter.Debug::crashInBackground,
+        R.string.crash_test_anr to CrashReporter.Debug::hang,
+        R.string.crash_test_native to CrashReporter.Debug::nativeCrash,
+        R.string.crash_test_oom to CrashReporter.Debug::outOfMemory,
+    )
+    tests.forEach { (label, action) ->
+        OutlinedButton(onClick = { action() }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(label)) }
+    }
+}
+
+/** Production / stage; part of "Serwer", no heading of its own. */
+@Composable
+private fun EnvironmentSwitch() {
+    val environments = LocalContext.current.container.environments
+    var confirm by remember { mutableStateOf<AppEnvironment?>(null) }
     confirm?.let { target ->
         AlertDialog(
             onDismissRequest = { confirm = null },
@@ -252,7 +287,6 @@ private fun EnvironmentSection(account: AppSettings) {
             dismissButton = { TextButton(onClick = { confirm = null }) { Text(stringResource(R.string.cancel)) } },
         )
     }
-    // part of the "Serwer" section above (its title and connection test), no heading of its own
     Text(stringResource(R.string.env_desc), style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant)
     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
