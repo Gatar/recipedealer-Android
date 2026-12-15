@@ -155,6 +155,18 @@ History moved out of `CLAUDE.md` (2026-11-30). New releases are added here (`rel
   key) on the emulator: list, detail, all settings tabs, export section on production (not tapped), on stage a web
   share and the export limit error under the button, no crash. The release APK itself is not installed on the
   household's devices yet.
+- 2.8.0 (versionCode 22, 2026-12-15): opt-in crash reports to our own backend (`POST /v1/diagnostics/crash-reports`,
+  backend be54d30 in production): Settings → Ogólne "Send crash reports" switch (off by default) and the dialog after
+  a crash ("Send always" / "Only this time" / "Don't send"); Java / Kotlin crashes with cause and suppressed, ANR,
+  native crashes and low memory at the next start; admin switch in `GET /v1/client-config`. Settings → Ogólne
+  "Serwer" folded; for the default household it holds the environment switch and "Crash tests" (five buttons, every
+  build). Texts in all languages. Mapping: `../apk/RecipeDealer-2.8.0-mapping.txt`. Verified: JVM tests (221);
+  debug build on Android 11 / 12 / 37 emulators against stage; the same code as a release build (R8) on the emulator
+  (API 37) against production: 4 reports arrived (main thread, background thread, native, out of memory; obfuscated,
+  readable with `scripts/retrace-crash.sh`), the ANR test recovered without being killed there (no report, by design)
+  and the native report carried no tombstone (the emulator linked none); then 2.8.0 installed over it: list,
+  detail, all settings tabs, a share (local only, deleted), no crash. The release APK itself is not installed on the
+  household's devices yet.
 - M1 skeleton: done (share target + routing, capture model + schema + contract tests, local sender, capture list).
 - M2 web capture: done. Verified on the emulator: kwestiasmaku (timeout trigger, heuristic groups), recipetineats
   (WPRM groups + JSON-LD), allrecipes, aniagotuje (microdata), ChatGPT / Gemini / Claude share links, 6 shares at
