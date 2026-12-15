@@ -20,34 +20,46 @@ object CrashText {
     }
 
     /**
-     * Printed like `Throwable.printStackTrace` (with `Caused by:` and `... n more`), every message cut to
-     * [MAX_MESSAGE_CHARS], suppressed exceptions left out; then [middle] to [MAX_TRACE_BYTES].
+     * The whole trace, printed like `Throwable.printStackTrace`: every frame, `Suppressed:` (indented; coroutines put
+     * the real cause there) and `Caused by:` with `... n more` for the frames shared with the enclosing trace. Every
+     * message cut to [MAX_MESSAGE_CHARS]; only a trace over [MAX_TRACE_BYTES] (a deep recursion) loses its middle.
      */
     fun stackTrace(t: Throwable, withMessages: Boolean = true): String {
         val out = StringBuilder()
         val seen = Collections.newSetFromMap(IdentityHashMap<Throwable, Boolean>())
-        var current: Throwable? = t
-        var enclosing: Array<StackTraceElement>? = null
-        while (current != null && seen.add(current)) {
-            if (enclosing != null) out.append("Caused by: ")
-            out.append(current.javaClass.name)
-            if (withMessages) current.message?.let { out.append(": ").append(it.take(MAX_MESSAGE_CHARS)) }
-            out.append('\n')
-            val trace = current.stackTrace
-            var common = 0
-            if (enclosing != null) {
-                var i = trace.size - 1
-                var j = enclosing.size - 1
-                while (i >= 0 && j >= 0 && trace[i] == enclosing[j]) {
-                    common++; i--; j--
-                }
-            }
-            for (k in 0 until trace.size - common) out.append("\tat ").append(trace[k]).append('\n')
-            if (common > 0) out.append("\t... ").append(common).append(" more\n")
-            enclosing = trace
-            current = current.cause
-        }
+        seen.add(t)
+        header(out, t, "", "", withMessages)
+        val trace = t.stackTrace
+        for (frame in trace) out.append("\tat ").append(frame).append('\n')
+        for (s in t.suppressed) enclosed(out, s, trace, "Suppressed: ", "\t", seen, withMessages)
+        t.cause?.let { enclosed(out, it, trace, "Caused by: ", "", seen, withMessages) }
         return middle(out.toString(), MAX_TRACE_BYTES)
+    }
+
+    private fun header(out: StringBuilder, t: Throwable, caption: String, prefix: String, withMessages: Boolean) {
+        out.append(prefix).append(caption).append(t.javaClass.name)
+        if (withMessages) t.message?.let { out.append(": ").append(it.take(MAX_MESSAGE_CHARS)) }
+        out.append('\n')
+    }
+
+    private fun enclosed(out: StringBuilder, t: Throwable, enclosing: Array<StackTraceElement>, caption: String,
+                         prefix: String, seen: MutableSet<Throwable>, withMessages: Boolean) {
+        if (!seen.add(t)) {
+            out.append(prefix).append(caption).append("[CIRCULAR REFERENCE: ").append(t.javaClass.name).append("]\n")
+            return
+        }
+        header(out, t, caption, prefix, withMessages)
+        val trace = t.stackTrace
+        var i = trace.size - 1
+        var j = enclosing.size - 1
+        while (i >= 0 && j >= 0 && trace[i] == enclosing[j]) {
+            i--; j--
+        }
+        val common = trace.size - 1 - i
+        for (k in 0..i) out.append(prefix).append("\tat ").append(trace[k]).append('\n')
+        if (common > 0) out.append(prefix).append("\t... ").append(common).append(" more\n")
+        for (s in t.suppressed) enclosed(out, s, trace, "Suppressed: ", prefix + "\t", seen, withMessages)
+        t.cause?.let { enclosed(out, it, trace, "Caused by: ", prefix, seen, withMessages) }
     }
 
     /**

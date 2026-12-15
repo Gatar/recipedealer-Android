@@ -28,6 +28,18 @@ class CrashReportingTest {
         assertFalse(CrashText.stackTrace(error, withMessages = false).contains("wrap"))
     }
 
+    @Test fun stackTraceMatchesTheJvmPrintoutWithSuppressedAndCauses() {
+        fun inner(): Throwable = IllegalArgumentException("root cause")
+        val suppressed = IllegalStateException("from a coroutine", inner())
+        val cause = RuntimeException("middle", inner())
+        cause.addSuppressed(suppressed)
+        val top = Exception("top", cause)
+        top.addSuppressed(UnsupportedOperationException("second"))
+        val expected = java.io.StringWriter().also { top.printStackTrace(java.io.PrintWriter(it)) }.toString()
+        assertEquals(expected, CrashText.stackTrace(top))
+        assertTrue(expected.contains("\tSuppressed: java.lang.IllegalStateException: from a coroutine"))
+    }
+
     @Test fun middleKeepsStartAndEndWithinTheLimit() {
         val text = "HEAD" + "é".repeat(100_000) + "TAIL"
         val cut = CrashText.middle(text, 10_000)
