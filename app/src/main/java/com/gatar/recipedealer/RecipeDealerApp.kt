@@ -15,6 +15,7 @@ import com.gatar.recipedealer.api.Session
 import com.gatar.recipedealer.api.TagCatalog
 import com.gatar.recipedealer.settings.AppSettings
 import com.gatar.recipedealer.capture.CaptureProcessor
+import com.gatar.recipedealer.crash.CrashReporter
 import com.gatar.recipedealer.inbox.Inbox
 import com.gatar.recipedealer.recipes.ImageCache
 import com.gatar.recipedealer.recipes.RecipeCache
@@ -50,12 +51,17 @@ class RecipeDealerApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // first, so a crash while the rest starts is recorded too (docs/crash-reporting.md §2)
+        CrashReporter.install(this)
         // Whole-page snapshots for the OCR fallback; must run before the first WebView is created.
         WebView.enableSlowWholeDocumentDraw()
         container = AppContainer(this)
         UploadQueue.resume(this, includeAuthFailures = false)
         SyncWorker.schedulePeriodic(this)
         Notifications.createChannels(this)
+        container.appScope.launch(Dispatchers.IO) {
+            CrashReporter.afterStart(this@RecipeDealerApp, container.clientSwitches.crashReportsCached)
+        }
         // Debug builds: chrome://inspect / CDP via `adb forward tcp:9222 localabstract:webview_devtools_remote_<pid>`.
         if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) WebView.setWebContentsDebuggingEnabled(true)
     }

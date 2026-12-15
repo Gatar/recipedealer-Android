@@ -77,6 +77,13 @@
     <string name="detail_themed_desc">Opskriftskort i temaets farver i stedet for en hvid side med lyse kort (læsbart på afstand, også i det mørke tema).</string>
     <string name="settings_translate">Oversæt nye opskrifter til enhedens sprog (%1$s)</string>
     <string name="settings_translate_desc">Serveren oversætter en ny opskrift skrevet på et andet sprog; originalen bliver i historikken. Fahrenheit, ounce, pund og gallons omregnes til metriske enheder.</string>
+    <string name="settings_crash_reports">Send nedbrudsrapporter</string>
+    <string name="settings_crash_reports_desc">Efter et nedbrud sender appen en rapport til RecipeDealer-serveren: fejlen og hvor den opstod, app- og Android-versionen, telefonmodellen og, hvis du var ved at tilføje en opskrift, adressen på kilden. Aldrig selve opskriften.</string>
+    <string name="crash_dialog_title">Appen lukkede uventet</string>
+    <string name="crash_dialog_text">Vil du sende en rapport, så vi kan rette det? Den indeholder fejlen og hvor den opstod, app- og Android-versionen, telefonmodellen og, hvis du var ved at tilføje en opskrift, adressen på kilden. Aldrig selve opskriften. Du kan ændre det senere i Indstillinger.</string>
+    <string name="crash_send_always">Send altid</string>
+    <string name="crash_send_once">Kun denne gang</string>
+    <string name="crash_send_never">Send ikke</string>
     <string name="detail_layout_next">Skift opskriftens layout</string>
     <string name="health_ok">Forbindelsen virker</string>
     <string name="health_unauthorized">Serveren afviste denne enheds login – log ind igen.</string>

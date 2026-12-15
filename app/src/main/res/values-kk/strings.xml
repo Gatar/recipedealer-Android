@@ -77,6 +77,13 @@
     <string name="detail_themed_desc">Ақ бет пен ашық карточкалардың орнына тақырып түстеріндегі рецепт карточкалары (алыстан да оқуға ыңғайлы, қараңғы тақырыпта да).</string>
     <string name="settings_translate">Жаңа рецептерді құрылғы тіліне аудару (%1$s)</string>
     <string name="settings_translate_desc">Сервер басқа тілде жазылған жаңа рецептті аударады; түпнұсқа тарихта қалады. Фаренгейт, унция, фунт және галлон метрлік өлшемдерге ауыстырылады.</string>
+    <string name="settings_crash_reports">Ақау туралы есептерді жіберу</string>
+    <string name="settings_crash_reports_desc">Қолданба жұмысы бұзылғаннан кейін RecipeDealer серверіне есеп жібереді: қате мен ол орын алған жер, қолданба мен Android нұсқалары, телефон үлгісі және рецепт қосылып жатса, оның дереккөзінің мекенжайы. Рецептің өзі ешқашан жіберілмейді.</string>
+    <string name="crash_dialog_title">Қолданба күтпеген жерден жабылды</string>
+    <string name="crash_dialog_text">Мәселені түзетуге көмектесу үшін есеп жіберілсін бе? Онда қате мен ол орын алған жер, қолданба мен Android нұсқалары, телефон үлгісі және рецепт қосылып жатса, оның дереккөзінің мекенжайы бар. Рецептің өзі ешқашан жіберілмейді. Мұны кейін Баптауларда өзгертуге болады.</string>
+    <string name="crash_send_always">Әрдайым жіберу</string>
+    <string name="crash_send_once">Тек осы жолы</string>
+    <string name="crash_send_never">Жібермеу</string>
     <string name="detail_layout_next">Рецепт көрінісін өзгерту</string>
     <string name="health_ok">Байланыс жұмыс істейді</string>
     <string name="health_unauthorized">Сервер бұл құрылғының кіруін қабылдамады – қайта кіріңіз.</string>

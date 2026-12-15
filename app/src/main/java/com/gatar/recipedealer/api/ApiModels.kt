@@ -554,6 +554,8 @@ data class Me(
 data class ClientConfig(
     /** false: for social video links keep only the post's caption, read no audio, video or subtitles. */
     val socialVideoMedia: Boolean = true,
+    /** false: send no crash reports and do not ask for consent (missing in older backends = true). */
+    val crashReports: Boolean = true,
 )
 
 @Serializable

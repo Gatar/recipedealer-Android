@@ -79,6 +79,13 @@
     <string name="detail_themed_desc">Karty przepisu w kolorach motywu zamiast białej strony z jasnymi kartami (czytelnej z daleka, także w ciemnym motywie).</string>
     <string name="settings_translate">Tłumacz nowe przepisy na język urządzenia (%1$s)</string>
     <string name="settings_translate_desc">Serwer tłumaczy nowy przepis w innym języku; oryginał zostaje w historii. Stopnie Fahrenheita, uncje, funty i galony przelicza na jednostki metryczne.</string>
+    <string name="settings_crash_reports">Wysyłaj raporty o awariach</string>
+    <string name="settings_crash_reports_desc">Po awarii aplikacja wysyła raport na serwer RecipeDealer: błąd i miejsce, w którym wystąpił, wersję aplikacji i Androida, model telefonu oraz, jeśli dodawałeś przepis, adres jego źródła. Nigdy samego przepisu.</string>
+    <string name="crash_dialog_title">Aplikacja nieoczekiwanie się zamknęła</string>
+    <string name="crash_dialog_text">Wysłać raport, żeby pomóc nam to naprawić? Zawiera błąd i miejsce, w którym wystąpił, wersję aplikacji i Androida, model telefonu oraz, jeśli dodawałeś przepis, adres jego źródła. Nigdy samego przepisu. Możesz to później zmienić w Ustawieniach.</string>
+    <string name="crash_send_always">Wysyłaj zawsze</string>
+    <string name="crash_send_once">Tylko tym razem</string>
+    <string name="crash_send_never">Nie wysyłaj</string>
     <string name="detail_layout_next">Zmień układ przepisu</string>
     <string name="health_ok">Połączenie działa</string>
     <string name="health_unauthorized">Serwer odrzucił logowanie z tego urządzenia – zaloguj się ponownie.</string>

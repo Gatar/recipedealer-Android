@@ -81,6 +81,13 @@
     <string name="detail_themed_desc">بطاقات الوصفات بألوان السمة بدلًا من صفحة بيضاء ببطاقات فاتحة (مقروءة من مسافة، وكذلك في السمة الداكنة).</string>
     <string name="settings_translate">ترجمة الوصفات الجديدة إلى لغة الجهاز (%1$s)</string>
     <string name="settings_translate_desc">يترجم الخادم الوصفة الجديدة المكتوبة بلغة أخرى؛ وتبقى النسخة الأصلية في السجل. تُحوَّل الدرجات الفهرنهايتية والأونصات والأرطال والجالونات إلى الوحدات المترية.</string>
+    <string name="settings_crash_reports">إرسال تقارير الأعطال</string>
+    <string name="settings_crash_reports_desc">بعد حدوث عطل، يرسل التطبيق تقريرًا إلى خادم RecipeDealer: الخطأ ومكان حدوثه، وإصدارَي التطبيق وAndroid، وطراز الهاتف، وعنوان مصدر الوصفة إن كنت تضيفها. ولا يُرسل أبدًا محتوى الوصفة نفسه.</string>
+    <string name="crash_dialog_title">تم إغلاق التطبيق بشكل غير متوقع</string>
+    <string name="crash_dialog_text">هل تريد إرسال تقرير لمساعدتنا على إصلاح المشكلة؟ يتضمن الخطأ ومكان حدوثه، وإصدارَي التطبيق وAndroid، وطراز الهاتف، وعنوان مصدر الوصفة إن كنت تضيفها. ولا يُرسل أبدًا محتوى الوصفة نفسه. يمكنك تغيير ذلك لاحقًا من الإعدادات.</string>
+    <string name="crash_send_always">إرسال دائمًا</string>
+    <string name="crash_send_once">هذه المرة فقط</string>
+    <string name="crash_send_never">عدم الإرسال</string>
     <string name="detail_layout_next">تغيير تخطيط الوصفة</string>
     <string name="health_ok">الاتصال يعمل</string>
     <string name="health_unauthorized">رفض الخادم تسجيل دخول هذا الجهاز – سجّل الدخول مرة أخرى.</string>

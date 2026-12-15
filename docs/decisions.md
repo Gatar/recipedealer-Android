@@ -65,6 +65,13 @@ a decision matters. Releases and what was verified when: `CHANGELOG.md`. Added h
 - 2026-12-11: stage 6 preview mode; stage 7 restore keys, chosen over Block Store because Play requires sign-in
   restoration from 2027-04; stage 8 deleted household ("Usuń dom" stopped signing out).
 
+## Crash reports (`crash-reports.md`)
+- 2026-12-15 (user, plan `../docs/crash-reporting.md`): own crash handler + `ApplicationExitInfo` (minSdk 30) to our
+  backend, no SDK (Crashlytics, Sentry, ACRA, GlitchTip rejected: no new integration). Reports carry the source URL,
+  capture / recipe ids and exception messages, never recipe text. The user wanted automatic sending pre-selected;
+  a pre-ticked box is no valid consent (CJEU Planet49), so the dialog offers a highlighted "Wysyłaj zawsze" instead.
+  Debug builds report only to stage.
+
 ## Languages (`i18n.md`)
 - 2026-12-13 (user): the UI in British English (default and fallback), American English, Polish and 44 more
   languages (the `translator` agent's list); the device language unless one is chosen in Settings → General.

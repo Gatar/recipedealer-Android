@@ -77,6 +77,13 @@
     <string name="detail_themed_desc">Receptkort i temats färger i stället för en vit sida med ljusa kort (läsbart på avstånd, även i det mörka temat).</string>
     <string name="settings_translate">Översätt nya recept till enhetens språk (%1$s)</string>
     <string name="settings_translate_desc">Servern översätter ett nytt recept som är skrivet på ett annat språk; originalet finns kvar i historiken. Fahrenheit, uns, pund och gallon räknas om till metriska enheter.</string>
+    <string name="settings_crash_reports">Skicka kraschrapporter</string>
+    <string name="settings_crash_reports_desc">Efter en krasch skickar appen en rapport till RecipeDealer-servern: felet och var det uppstod, app- och Android-versionerna, telefonmodellen och, om du höll på att lägga till ett recept, adressen till källan. Aldrig själva receptet.</string>
+    <string name="crash_dialog_title">Appen stängdes oväntat</string>
+    <string name="crash_dialog_text">Vill du skicka en rapport så att vi kan åtgärda felet? Den innehåller felet och var det uppstod, app- och Android-versionerna, telefonmodellen och, om du höll på att lägga till ett recept, adressen till källan. Aldrig själva receptet. Du kan ändra detta senare i Inställningar.</string>
+    <string name="crash_send_always">Skicka alltid</string>
+    <string name="crash_send_once">Bara den här gången</string>
+    <string name="crash_send_never">Skicka inte</string>
     <string name="detail_layout_next">Byt receptets layout</string>
     <string name="health_ok">Anslutningen fungerar</string>
     <string name="health_unauthorized">Servern avvisade den här enhetens inloggning – logga in igen.</string>

@@ -79,6 +79,13 @@
     <string name="detail_themed_desc">Karty receptov vo farbách motívu namiesto bielej stránky so svetlými kartami (čitateľné aj z diaľky, aj v tmavom motíve).</string>
     <string name="settings_translate">Prekladať nové recepty do jazyka zariadenia (%1$s)</string>
     <string name="settings_translate_desc">Server preloží nový recept napísaný v inom jazyku; originál zostane v histórii. Stupne Fahrenheita, unce, libry a galóny sa prevedú na metrické jednotky.</string>
+    <string name="settings_crash_reports">Odosielať správy o pádoch</string>
+    <string name="settings_crash_reports_desc">Po páde aplikácia odošle správu na server RecipeDealer: chybu a miesto, kde nastala, verzie aplikácie a Androidu, model telefónu a, ak sa pridával recept, adresu jeho zdroja. Nikdy samotný recept.</string>
+    <string name="crash_dialog_title">Aplikácia sa neočakávane zatvorila</string>
+    <string name="crash_dialog_text">Odoslať správu, aby sme to mohli opraviť? Obsahuje chybu a miesto, kde nastala, verzie aplikácie a Androidu, model telefónu a, ak sa pridával recept, adresu jeho zdroja. Nikdy samotný recept. Môžeš to neskôr zmeniť v Nastaveniach.</string>
+    <string name="crash_send_always">Vždy odosielať</string>
+    <string name="crash_send_once">Len tentokrát</string>
+    <string name="crash_send_never">Neodosielať</string>
     <string name="detail_layout_next">Zmeniť rozloženie receptu</string>
     <string name="health_ok">Pripojenie funguje</string>
     <string name="health_unauthorized">Server odmietol prihlásenie tohto zariadenia – prihlás sa znova.</string>

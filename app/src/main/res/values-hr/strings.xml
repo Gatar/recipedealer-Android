@@ -78,6 +78,13 @@
     <string name="detail_themed_desc">Kartice recepta u bojama teme umjesto bijele stranice sa svijetlim karticama (čitljivo izdaleka, i u tamnoj temi).</string>
     <string name="settings_translate">Prevedi nove recepte na jezik uređaja (%1$s)</string>
     <string name="settings_translate_desc">Poslužitelj prevodi novi recept napisan na drugom jeziku; izvornik ostaje u povijesti. Fahrenheiti, unce, funte i galoni pretvaraju se u metričke jedinice.</string>
+    <string name="settings_crash_reports">Šalji izvješća o rušenju</string>
+    <string name="settings_crash_reports_desc">Nakon rušenja aplikacija šalje izvješće na poslužitelj aplikacije RecipeDealer: pogrešku i mjesto gdje se dogodila, verzije aplikacije i Androida, model telefona i, ako se dodavao recept, adresu njegova izvora. Nikada sam recept.</string>
+    <string name="crash_dialog_title">Aplikacija se neočekivano zatvorila</string>
+    <string name="crash_dialog_text">Poslati izvješće da nam pomogneš to popraviti? Sadrži pogrešku i mjesto gdje se dogodila, verzije aplikacije i Androida, model telefona i, ako se dodavao recept, adresu njegova izvora. Nikada sam recept. To možeš promijeniti kasnije u Postavkama.</string>
+    <string name="crash_send_always">Uvijek šalji</string>
+    <string name="crash_send_once">Samo ovaj put</string>
+    <string name="crash_send_never">Ne šalji</string>
     <string name="detail_layout_next">Promijeni raspored recepta</string>
     <string name="health_ok">Veza radi</string>
     <string name="health_unauthorized">Poslužitelj je odbio prijavu ovog uređaja – prijavi se ponovno.</string>

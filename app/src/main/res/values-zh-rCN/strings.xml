@@ -72,6 +72,13 @@
     <string name="detail_themed_desc">食谱卡片使用主题配色，而不是白色页面加浅色卡片（远距离也易读，深色主题下同样适用）。</string>
     <string name="settings_translate">将新食谱翻译成设备语言（%1$s）</string>
     <string name="settings_translate_desc">服务器会翻译用其他语言写成的新食谱；原文保留在历史记录中。华氏度、盎司、磅和加仑会换算为公制单位。</string>
+    <string name="settings_crash_reports">发送崩溃报告</string>
+    <string name="settings_crash_reports_desc">应用崩溃后，会向 RecipeDealer 服务器发送一份报告：错误及其发生的位置、应用和 Android 的版本、手机型号，以及（如果你正在添加食谱）其来源的地址。绝不包含食谱本身。</string>
+    <string name="crash_dialog_title">应用意外关闭</string>
+    <string name="crash_dialog_text">发送报告来帮助我们修复问题？报告包含错误及其发生的位置、应用和 Android 的版本、手机型号，以及（如果你正在添加食谱）其来源的地址。绝不包含食谱本身。你可以稍后在“设置”中更改。</string>
+    <string name="crash_send_always">始终发送</string>
+    <string name="crash_send_once">仅本次</string>
+    <string name="crash_send_never">不发送</string>
     <string name="detail_layout_next">更改食谱布局</string>
     <string name="health_ok">连接正常</string>
     <string name="health_unauthorized">服务器拒绝了此设备的登录 – 请重新登录。</string>

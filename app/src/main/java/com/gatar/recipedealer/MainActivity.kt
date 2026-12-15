@@ -40,6 +40,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
+import com.gatar.recipedealer.crash.CrashContext
+import com.gatar.recipedealer.ui.CrashConsentDialog
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
@@ -219,6 +221,11 @@ private fun AppNavHost(nav: NavHostController) {
             if (!container.settings.current.signedIn) nav.navigate(Routes.login(MainActivity.GATE_CAPTURE)) { launchSingleTop = true }
         }
     }
+    // crash reports: the screen for the report's context (route template, no ids) and the consent dialog
+    LaunchedEffect(current) {
+        CrashContext.screen(route, current?.arguments?.getString("id")?.takeIf { route?.startsWith("recipe/") == true })
+    }
+    CrashConsentDialog()
     val openNewRecipe = rememberNewRecipePicker(onManual = { nav.navigate(Routes.MANUAL) }, onDictate = { nav.navigate(Routes.DICTATE) })
     Scaffold(
         // stage: a strip on every screen, so nothing real is saved there by mistake (user, 2026-12-01)

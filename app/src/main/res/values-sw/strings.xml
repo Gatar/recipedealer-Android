@@ -73,6 +73,13 @@
     <string name="detail_themed_desc">Kadi za mapishi kwa rangi za mandhari badala ya ukurasa mweupe wenye kadi nyepesi (rahisi kusoma kutoka mbali, pia kwenye mandhari meusi).</string>
     <string name="settings_translate">Tafsiri mapishi mapya kwa lugha ya kifaa (%1$s)</string>
     <string name="settings_translate_desc">Seva hutafsiri mapishi mapya yaliyoandikwa kwa lugha nyingine; asili hubaki kwenye historia. Fahrenheit, aunsi, pauni na galoni hubadilishwa kuwa vipimo vya metriki.</string>
+    <string name="settings_crash_reports">Tuma ripoti za hitilafu</string>
+    <string name="settings_crash_reports_desc">Baada ya hitilafu, programu hutuma ripoti kwa seva ya RecipeDealer: hitilafu na mahali ilipotokea, matoleo ya programu na Android, modeli ya simu na, ikiwa ulikuwa unaongeza mapishi, anwani ya chanzo chake. Kamwe si mapishi yenyewe.</string>
+    <string name="crash_dialog_title">Programu imefungwa ghafla</string>
+    <string name="crash_dialog_text">Tuma ripoti ili kutusaidia kuirekebisha? Ina hitilafu na mahali ilipotokea, matoleo ya programu na Android, modeli ya simu na, ikiwa ulikuwa unaongeza mapishi, anwani ya chanzo chake. Kamwe si mapishi yenyewe. Unaweza kubadilisha hili baadaye katika Mipangilio.</string>
+    <string name="crash_send_always">Tuma kila mara</string>
+    <string name="crash_send_once">Mara hii tu</string>
+    <string name="crash_send_never">Usitume</string>
     <string name="detail_layout_next">Badilisha mpangilio wa mapishi</string>
     <string name="health_ok">Muunganisho unafanya kazi</string>
     <string name="health_unauthorized">Seva imekataa kuingia kwa kifaa hiki – ingia tena.</string>

@@ -19,14 +19,25 @@ class ClientSwitches(
     /** The last answer the server gave; null = never one. */
     interface Store {
         var socialVideoMedia: Boolean?
+        var crashReports: Boolean?
     }
 
     /** May the phone read the audio / subtitles of a social video, or only the post's caption? */
     suspend fun socialVideoMedia(): Boolean {
         val fresh = withTimeoutOrNull(timeoutMs) { fetch() } as? ApiResult.Ok
-        fresh?.value?.let { stored.socialVideoMedia = it.socialVideoMedia }
+        fresh?.value?.let { stored.socialVideoMedia = it.socialVideoMedia; stored.crashReports = it.crashReports }
         return stored.socialVideoMedia ?: true
     }
+
+    /** May the app send crash reports and ask for consent? Read fresh before sending. */
+    suspend fun crashReports(): Boolean {
+        val fresh = withTimeoutOrNull(timeoutMs) { fetch() } as? ApiResult.Ok
+        fresh?.value?.let { stored.socialVideoMedia = it.socialVideoMedia; stored.crashReports = it.crashReports }
+        return stored.crashReports ?: true
+    }
+
+    /** The last `crashReports` the server gave, without a call (the consent dialog at start). */
+    val crashReportsCached: Boolean get() = stored.crashReports ?: true
 
     companion object {
         /** SharedPreferences per environment (production and stage are different servers). */
@@ -36,10 +47,14 @@ class ClientSwitches(
                 override var socialVideoMedia: Boolean?
                     get() = if (prefs.contains(KEY)) prefs.getBoolean(KEY, true) else null
                     set(value) = prefs.edit { if (value == null) remove(KEY) else putBoolean(KEY, value) }
+                override var crashReports: Boolean?
+                    get() = if (prefs.contains(KEY_CRASH)) prefs.getBoolean(KEY_CRASH, true) else null
+                    set(value) = prefs.edit { if (value == null) remove(KEY_CRASH) else putBoolean(KEY_CRASH, value) }
             }
             return ClientSwitches(store, fetch = fetch)
         }
 
         private const val KEY = "socialVideoMedia"
+        private const val KEY_CRASH = "crashReports"
     }
 }

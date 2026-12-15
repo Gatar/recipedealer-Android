@@ -54,7 +54,10 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.gatar.recipedealer.BuildConfig
 import com.gatar.recipedealer.R
+import com.gatar.recipedealer.crash.CrashConsent
+import com.gatar.recipedealer.crash.CrashReporter
 import com.gatar.recipedealer.api.valueOrNull
 import com.gatar.recipedealer.container
 import com.gatar.recipedealer.settings.AppEnvironment
@@ -192,6 +195,16 @@ private fun GeneralTab(onBack: () -> Unit, onTags: () -> Unit, onLogin: () -> Un
     SwitchRow(stringResource(R.string.settings_background), stringResource(R.string.settings_background_desc), background) { background = it }
     SwitchRow(stringResource(R.string.settings_translate, AppSettings.deviceLanguageName()),
         stringResource(R.string.settings_translate_desc), translateNew) { translateNew = it }
+    // applied at once, like the look: the consent itself (docs/crash-reporting.md §1)
+    val crashConsent by CrashReporter.consent.state.collectAsStateWithLifecycle()
+    SwitchRow(stringResource(R.string.settings_crash_reports), stringResource(R.string.settings_crash_reports_desc),
+        crashConsent == CrashConsent.State.ALWAYS) { on ->
+        CrashReporter.setConsent(context.applicationContext, if (on) CrashConsent.State.ALWAYS else CrashConsent.State.NEVER)
+    }
+    if (BuildConfig.DEBUG && account.environment == AppEnvironment.STAGE) {
+        OutlinedButton(onClick = { CrashReporter.Debug.crash() }) { Text(stringResource(R.string.debug_crash)) }
+        OutlinedButton(onClick = { CrashReporter.Debug.hang() }) { Text(stringResource(R.string.debug_anr)) }
+    }
     if (account.needsLogin) {
         // preview mode (plan §3): the way to an account, no popups
         Text(stringResource(R.string.preview_banner), style = MaterialTheme.typography.bodyMedium)

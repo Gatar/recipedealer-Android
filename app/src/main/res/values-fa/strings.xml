@@ -77,6 +77,13 @@
     <string name="detail_themed_desc">کارت‌های دستور پخت با رنگ‌های زمینه به‌جای صفحه سفید با کارت‌های روشن (از فاصله دور هم خوانا است، در زمینه تاریک نیز).</string>
     <string name="settings_translate">ترجمه دستورهای پخت جدید به زبان دستگاه (%1$s)</string>
     <string name="settings_translate_desc">سرور دستور پخت جدیدی را که به زبان دیگری نوشته شده ترجمه می‌کند؛ نسخه اصلی در تاریخچه می‌ماند. فارنهایت، اونس، پوند و گالن به واحدهای متریک تبدیل می‌شوند.</string>
+    <string name="settings_crash_reports">ارسال گزارش خرابی</string>
+    <string name="settings_crash_reports_desc">پس از خرابی، برنامه گزارشی به سرور RecipeDealer می‌فرستد: خطا و محل رخ دادن آن، نسخه‌های برنامه و Android، مدل گوشی و، اگر در حال افزودن دستور پخت بودید، نشانی منبع آن. هرگز خود دستور پخت فرستاده نمی‌شود.</string>
+    <string name="crash_dialog_title">برنامه به‌طور ناگهانی بسته شد</string>
+    <string name="crash_dialog_text">گزارشی ارسال شود تا در رفع مشکل کمک کنید؟ این گزارش شامل خطا و محل رخ دادن آن، نسخه‌های برنامه و Android، مدل گوشی و، اگر در حال افزودن دستور پخت بودید، نشانی منبع آن است. هرگز خود دستور پخت فرستاده نمی‌شود. بعداً می‌توانید این را در تنظیمات تغییر دهید.</string>
+    <string name="crash_send_always">همیشه ارسال شود</string>
+    <string name="crash_send_once">فقط این بار</string>
+    <string name="crash_send_never">ارسال نشود</string>
     <string name="detail_layout_next">تغییر چیدمان دستور پخت</string>
     <string name="health_ok">اتصال برقرار است</string>
     <string name="health_unauthorized">سرور ورود این دستگاه را رد کرد – دوباره وارد شوید.</string>

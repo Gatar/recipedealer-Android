@@ -1,5 +1,8 @@
 package com.gatar.recipedealer.upload
 
+import com.gatar.recipedealer.AppContainer
+import com.gatar.recipedealer.crash.CrashContext
+import com.gatar.recipedealer.store.CaptureEntry
 import com.gatar.recipedealer.R
 import android.content.Context
 import androidx.work.BackoffPolicy
@@ -110,6 +113,15 @@ class UploadWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         val c = applicationContext.container
         val entry = c.store.get(id) ?: return Result.failure()
         if (entry.state.status == CaptureStatus.SENT) return Result.success()
+        CrashContext.captureStarted(id, entry.capture?.source?.type?.name, entry.capture?.source?.url, null, null, "upload")
+        try {
+            return upload(c, id, entry)
+        } finally {
+            CrashContext.captureEnded(id)
+        }
+    }
+
+    private suspend fun upload(c: AppContainer, id: String, entry: CaptureEntry): Result {
         return when (val r = CaptureUploadRunner(c.store, Texts.of(applicationContext)).upload(id, UploadQueue.senderFor(c.settings.current))) {
             is SendResult.Accepted -> {
                 if (r.destination != LocalCaptureSender.DESTINATION) {

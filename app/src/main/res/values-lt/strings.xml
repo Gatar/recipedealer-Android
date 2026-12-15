@@ -79,6 +79,13 @@
     <string name="detail_themed_desc">Receptų kortelės naudoja temos spalvas vietoj baltos pagrindo su šviesiomis kortelėmis (gerai matoma iš tolo, taip pat tamsioje temoje).</string>
     <string name="settings_translate">Versti naujus receptus į įrenginio kalbą (%1$s)</string>
     <string name="settings_translate_desc">Serveris išverčia nauja kita kalba parašytą receptą; originalas lieka istorijoje. Farenheito laipsniai, uncijos, svarai ir galonai konvertuojami į metrines vienetus.</string>
+    <string name="settings_crash_reports">Siųsti strigčių ataskaitas</string>
+    <string name="settings_crash_reports_desc">Po strigties programėlė išsiunčia ataskaitą į RecipeDealer serverį: klaidą ir kur ji įvyko, programėlės ir Android versijas, telefono modelį ir, jei pridėjai receptą, jo šaltinio adresą. Niekada paties recepto.</string>
+    <string name="crash_dialog_title">Programėlė netikėtai užsidarė</string>
+    <string name="crash_dialog_text">Išsiųsti ataskaitą, kad padėtum mums tai ištaisyti? Joje yra klaida ir kur ji įvyko, programėlės ir Android versijos, telefono modelis ir, jei pridėjai receptą, jo šaltinio adresas. Niekada paties recepto. Tai galėsi pakeisti vėliau Nustatymuose.</string>
+    <string name="crash_send_always">Visada siųsti</string>
+    <string name="crash_send_once">Tik šį kartą</string>
+    <string name="crash_send_never">Nesiųsti</string>
     <string name="detail_layout_next">Keisti recepto išdėstymą</string>
     <string name="health_ok">Ryšys veikia</string>
     <string name="health_unauthorized">Serveris atmetė šio įrenginio prisijungimą – prisijunk iš naujo.</string>

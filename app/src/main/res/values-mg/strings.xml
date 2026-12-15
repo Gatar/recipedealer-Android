@@ -73,6 +73,13 @@
     <string name="detail_themed_desc">Karatra fomba fanaovana amin\'ny lokon\'ny lohahevitra fa tsy pejy fotsy misy karatra maivana (mora vakiana avy lavitra, anaty lohahevitra maizina ihany koa).</string>
     <string name="settings_translate">Adikao amin\'ny fiteny misy ny fitaovana (%1$s) ny fomba fanaovana vaovao</string>
     <string name="settings_translate_desc">Adikan\'ny serivera ny fomba fanaovana vaovao nosoratana amin\'ny fiteny hafa; mijanona ao amin\'ny tantara ny tany am-boalohany. Ovaina ho metrika ny Fahrenheit, ounce, livre ary galona.</string>
+    <string name="settings_crash_reports">Alefaso ny tatitra momba ny fianjerana</string>
+    <string name="settings_crash_reports_desc">Aorian’ny fianjerana, mandefa tatitra any amin’ny mpizara RecipeDealer ny rindrambaiko: ny hadisoana sy ny toerana nisehoany, ny dikan’ny rindrambaiko sy ny Android, ny maodelin’ny findainao ary, raha nanampy fomba fanaovana ianao, ny adiresin’ny loharanony. Tsy alefa mihitsy ny fomba fanaovana.</string>
+    <string name="crash_dialog_title">Nikatona tampoka ny rindrambaiko</string>
+    <string name="crash_dialog_text">Alefa ve ny tatitra hanampiana anay hanamboatra azy? Misy ny hadisoana sy ny toerana nisehoany, ny dikan’ny rindrambaiko sy ny Android, ny maodelin’ny findainao ary, raha nanampy fomba fanaovana ianao, ny adiresin’ny loharanony. Tsy alefa mihitsy ny fomba fanaovana. Azonao ovaina any aoriana ao amin’ny Fandrindrana izany.</string>
+    <string name="crash_send_always">Alefaso foana</string>
+    <string name="crash_send_once">Fotoana iray ihany</string>
+    <string name="crash_send_never">Aza alefa</string>
     <string name="detail_layout_next">Ovay ny endriky ny fomba fanaovana</string>
     <string name="health_ok">Mandeha ny fifandraisana</string>
     <string name="health_unauthorized">Nolavin\'ny serivera ny fidiran\'ity fitaovana ity – midira indray.</string>

@@ -73,6 +73,13 @@
     <string name="detail_themed_desc">Beyaz sayfa ve açık renkli kartlar yerine temanın renklerinde tarif kartları (uzaktan da okunur, koyu temada da).</string>
     <string name="settings_translate">Yeni tarifleri cihaz diline çevir (%1$s)</string>
     <string name="settings_translate_desc">Sunucu, başka dilde yazılmış yeni bir tarifi çevirir; özgün hali geçmişte kalır. Fahrenhayt, ons, pound ve galon metrik birimlere çevrilir.</string>
+    <string name="settings_crash_reports">Çökme raporlarını gönder</string>
+    <string name="settings_crash_reports_desc">Çökmeden sonra uygulama RecipeDealer sunucusuna bir rapor gönderir: hata ve oluştuğu yer, uygulama ve Android sürümleri, telefon modeli ve tarif ekliyorsan kaynağının adresi. Tarifin kendisi asla gönderilmez.</string>
+    <string name="crash_dialog_title">Uygulama beklenmedik şekilde kapandı</string>
+    <string name="crash_dialog_text">Sorunu düzeltmemize yardımcı olmak için rapor gönderilsin mi? Raporda hata ve oluştuğu yer, uygulama ve Android sürümleri, telefon modeli ve tarif ekliyorsan kaynağının adresi bulunur. Tarifin kendisi asla gönderilmez. Bunu daha sonra Ayarlar bölümünden değiştirebilirsin.</string>
+    <string name="crash_send_always">Her zaman gönder</string>
+    <string name="crash_send_once">Sadece bu sefer</string>
+    <string name="crash_send_never">Gönderme</string>
     <string name="detail_layout_next">Tarif düzenini değiştir</string>
     <string name="health_ok">Bağlantı çalışıyor</string>
     <string name="health_unauthorized">Sunucu bu cihazın girişini reddetti – yeniden giriş yap.</string>

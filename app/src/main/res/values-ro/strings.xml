@@ -78,6 +78,13 @@
     <string name="detail_themed_desc">Cardurile rețetei în culorile temei, în loc de o pagină albă cu carduri deschise (lizibile de la distanță, și în tema întunecată).</string>
     <string name="settings_translate">Tradu rețetele noi în limba dispozitivului (%1$s)</string>
     <string name="settings_translate_desc">Serverul traduce o rețetă nouă scrisă în altă limbă; originalul rămâne în istoric. Gradele Fahrenheit, uncii, livre și galoanele sunt convertite în unități metrice.</string>
+    <string name="settings_crash_reports">Trimite rapoarte de blocare</string>
+    <string name="settings_crash_reports_desc">După o blocare, aplicația trimite un raport către serverul RecipeDealer: eroarea și locul în care a apărut, versiunile aplicației și ale Android, modelul telefonului și, dacă adăugai o rețetă, adresa sursei ei. Niciodată rețeta în sine.</string>
+    <string name="crash_dialog_title">Aplicația s-a închis neașteptat</string>
+    <string name="crash_dialog_text">Trimiți un raport care să ne ajute să remediem problema? Conține eroarea și locul în care a apărut, versiunile aplicației și ale Android, modelul telefonului și, dacă adăugai o rețetă, adresa sursei ei. Niciodată rețeta în sine. Poți schimba asta mai târziu în Setări.</string>
+    <string name="crash_send_always">Trimite întotdeauna</string>
+    <string name="crash_send_once">Doar acum</string>
+    <string name="crash_send_never">Nu trimite</string>
     <string name="detail_layout_next">Schimbă aspectul rețetei</string>
     <string name="health_ok">Conexiunea funcționează</string>
     <string name="health_unauthorized">Serverul a respins conectarea acestui dispozitiv – conectează-te din nou.</string>

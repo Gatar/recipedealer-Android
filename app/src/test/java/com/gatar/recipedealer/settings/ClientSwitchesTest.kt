@@ -11,7 +11,7 @@ import org.junit.Test
 
 /** The server's switch: a fresh answer is kept; without one the last answer counts, `true` when there never was one. */
 class ClientSwitchesTest {
-    private class Memory(override var socialVideoMedia: Boolean? = null) : ClientSwitches.Store
+    private class Memory(override var socialVideoMedia: Boolean? = null, override var crashReports: Boolean? = null) : ClientSwitches.Store
 
     @Test fun aFreshAnswerIsUsedAndRemembered() = runTest {
         val store = Memory()
@@ -30,6 +30,16 @@ class ClientSwitchesTest {
 
     @Test fun neverAnsweredMeansOn() = runTest {
         assertTrue(ClientSwitches(Memory()) { ApiResult.Retry("offline") }.socialVideoMedia())
+    }
+
+    @Test fun theCrashReportSwitchIsRememberedAndAnOldBackendMeansOn() = runTest {
+        val store = Memory()
+        assertTrue(ClientSwitches(store) { ApiResult.Failed(404, "no_route") }.crashReportsCached)
+        assertFalse(ClientSwitches(store) { ApiResult.Ok(ClientConfig(crashReports = false)) }.crashReports())
+        assertFalse(ClientSwitches(store) { ApiResult.Retry("offline") }.crashReportsCached)
+        // an answer read for the social video switch keeps the crash switch current too
+        assertTrue(ClientSwitches(store) { ApiResult.Ok(ClientConfig(crashReports = true)) }.socialVideoMedia())
+        assertEquals(true, store.crashReports)
     }
 
     @Test fun aSlowServerDoesNotHoldTheCapture() = runTest {

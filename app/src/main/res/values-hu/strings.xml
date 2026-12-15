@@ -77,6 +77,13 @@
     <string name="detail_themed_desc">A receptkártyák a téma színeiben jelennek meg a fehér oldal és világos kártyák helyett (messziről is olvasható, sötét témában is).</string>
     <string name="settings_translate">Új receptek fordítása az eszköz nyelvére (%1$s)</string>
     <string name="settings_translate_desc">A szerver lefordítja a más nyelven írt új receptet; az eredeti megmarad az előzményekben. A Fahrenheit-fokokat, unciákat, fontokat és gallonokat metrikus egységekre számolja át.</string>
+    <string name="settings_crash_reports">Összeomlási jelentések küldése</string>
+    <string name="settings_crash_reports_desc">Összeomlás után az alkalmazás jelentést küld a RecipeDealer szerverére: a hibát és a helyét, az alkalmazás és az Android verzióját, a telefon típusát, és ha receptet adtál hozzá, a forrásának címét. Soha magát a receptet.</string>
+    <string name="crash_dialog_title">Az alkalmazás váratlanul bezárult</string>
+    <string name="crash_dialog_text">Elküldöd a jelentést, hogy kijavíthassuk a hibát? Tartalmazza a hibát és a helyét, az alkalmazás és az Android verzióját, a telefon típusát, és ha receptet adtál hozzá, a forrásának címét. Soha magát a receptet. Ezt később a Beállításokban módosíthatod.</string>
+    <string name="crash_send_always">Mindig küldés</string>
+    <string name="crash_send_once">Csak most</string>
+    <string name="crash_send_never">Ne küldd el</string>
     <string name="detail_layout_next">Recept elrendezésének váltása</string>
     <string name="health_ok">A kapcsolat működik</string>
     <string name="health_unauthorized">A szerver elutasította ennek az eszköznek a bejelentkezését – jelentkezz be újra.</string>

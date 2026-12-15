@@ -13,7 +13,9 @@ import com.gatar.recipedealer.store.CaptureEntry
 import com.gatar.recipedealer.store.CaptureState
 import com.gatar.recipedealer.store.CaptureStatus
 import com.gatar.recipedealer.store.CaptureStore
+import com.gatar.recipedealer.crash.CrashContext
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import java.io.File
 
@@ -64,12 +66,19 @@ class CaptureProcessor(
 
     suspend fun run(job: CaptureJob): CaptureEntry {
         val t0 = System.currentTimeMillis()
+        val file = job.route.files.firstOrNull()
+        CrashContext.captureStarted(job.id, job.route.type.name, job.route.url, file?.mimeType,
+            job.localFiles.firstOrNull()?.takeIf { it.exists() }?.length(), job.route.type.name.lowercase())
         val extraction = try {
-            extractors[job.route.type]?.extract(job) ?: Extraction(errors = listOf("no extractor for ${job.route.type}"))
+            withContext(CrashContext.Element(job.id)) {
+                extractors[job.route.type]?.extract(job) ?: Extraction(errors = listOf("no extractor for ${job.route.type}"))
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             Extraction(errors = listOf("extract: ${e.javaClass.simpleName}: ${e.message}"))
+        } finally {
+            CrashContext.captureEnded(job.id)
         }
         val total = extraction.timingsMs["total"] ?: (System.currentTimeMillis() - t0)
         return finish(job, extraction.copy(timingsMs = extraction.timingsMs + ("total" to total)))

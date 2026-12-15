@@ -81,6 +81,13 @@
     <string name="detail_themed_desc">Cardiau rysáit yn lliwiau’r thema yn lle tudalen wen â chardiau golau (hawdd ei darllen o bell, hefyd yn y thema dywyll).</string>
     <string name="settings_translate">Cyfieithu rysetiau newydd i iaith y ddyfais (%1$s)</string>
     <string name="settings_translate_desc">Mae’r gweinydd yn cyfieithu rysáit newydd a ysgrifennwyd mewn iaith arall; mae’r gwreiddiol yn aros yn yr hanes. Caiff Fahrenheit, owns, pwys a galwyni eu trosi i unedau metrig.</string>
+    <string name="settings_crash_reports">Anfon adroddiadau chwalu</string>
+    <string name="settings_crash_reports_desc">Ar ôl chwalfa, mae’r ap yn anfon adroddiad i weinydd RecipeDealer: y gwall a ble y digwyddodd, fersiynau’r ap ac Android, model y ffôn ac, os oeddet ti’n ychwanegu rysáit, cyfeiriad ei ffynhonnell. Byth y rysáit ei hun.</string>
+    <string name="crash_dialog_title">Caeodd yr ap yn annisgwyl</string>
+    <string name="crash_dialog_text">Anfon adroddiad i’n helpu ni i’w drwsio? Mae’n cynnwys y gwall a ble y digwyddodd, fersiynau’r ap ac Android, model y ffôn ac, os oeddet ti’n ychwanegu rysáit, cyfeiriad ei ffynhonnell. Byth y rysáit ei hun. Gelli di newid hyn yn nes ymlaen yn y Gosodiadau.</string>
+    <string name="crash_send_always">Anfon bob amser</string>
+    <string name="crash_send_once">Dim ond y tro hwn</string>
+    <string name="crash_send_never">Peidio ag anfon</string>
     <string name="detail_layout_next">Newid cynllun y rysáit</string>
     <string name="health_ok">Mae’r cysylltiad yn gweithio</string>
     <string name="health_unauthorized">Gwrthododd y gweinydd fewngofnodi’r ddyfais hon – mewngofnodwch eto.</string>

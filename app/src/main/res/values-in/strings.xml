@@ -72,6 +72,13 @@
     <string name="detail_themed_desc">Kartu resep dengan warna tema, bukan halaman putih dengan kartu terang (mudah dibaca dari jauh, juga di tema gelap).</string>
     <string name="settings_translate">Terjemahkan resep baru ke bahasa perangkat (%1$s)</string>
     <string name="settings_translate_desc">Server menerjemahkan resep baru yang ditulis dalam bahasa lain; aslinya tetap ada di riwayat. Fahrenheit, ons, pon, dan galon diubah ke satuan metrik.</string>
+    <string name="settings_crash_reports">Kirim laporan crash</string>
+    <string name="settings_crash_reports_desc">Setelah aplikasi crash, aplikasi mengirim laporan ke server RecipeDealer: error dan lokasi terjadinya, versi aplikasi dan Android, model ponsel, dan, jika kamu sedang menambahkan resep, alamat sumbernya. Tidak pernah resepnya sendiri.</string>
+    <string name="crash_dialog_title">Aplikasi tiba-tiba tertutup</string>
+    <string name="crash_dialog_text">Kirim laporan untuk membantu kami memperbaikinya? Isinya error dan lokasi terjadinya, versi aplikasi dan Android, model ponsel, dan, jika kamu sedang menambahkan resep, alamat sumbernya. Tidak pernah resepnya sendiri. Kamu bisa mengubahnya nanti di Pengaturan.</string>
+    <string name="crash_send_always">Selalu kirim</string>
+    <string name="crash_send_once">Hanya kali ini</string>
+    <string name="crash_send_never">Jangan kirim</string>
     <string name="detail_layout_next">Ganti tata letak resep</string>
     <string name="health_ok">Koneksi berfungsi</string>
     <string name="health_unauthorized">Server menolak masuk dari perangkat ini – masuk lagi.</string>

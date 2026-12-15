@@ -78,6 +78,13 @@
     <string name="detail_themed_desc">Schede delle ricette con i colori del tema invece di una pagina bianca con schede chiare (leggibili anche da lontano, pure nel tema scuro).</string>
     <string name="settings_translate">Traduci le nuove ricette nella lingua del dispositivo (%1$s)</string>
     <string name="settings_translate_desc">Il server traduce una nuova ricetta scritta in un’altra lingua; l’originale resta nella cronologia. Fahrenheit, once, libbre e galloni vengono convertiti in unità metriche.</string>
+    <string name="settings_crash_reports">Invia segnalazioni di arresto anomalo</string>
+    <string name="settings_crash_reports_desc">Dopo un arresto anomalo l’app invia una segnalazione al server di RecipeDealer: l’errore e dove si è verificato, le versioni dell’app e di Android, il modello del telefono e, se stavi aggiungendo una ricetta, l’indirizzo della sua fonte. Mai la ricetta stessa.</string>
+    <string name="crash_dialog_title">L’app si è chiusa inaspettatamente</string>
+    <string name="crash_dialog_text">Inviare una segnalazione per aiutarci a risolvere il problema? Contiene l’errore e dove si è verificato, le versioni dell’app e di Android, il modello del telefono e, se stavi aggiungendo una ricetta, l’indirizzo della sua fonte. Mai la ricetta stessa. Puoi cambiarlo più tardi in Impostazioni.</string>
+    <string name="crash_send_always">Invia sempre</string>
+    <string name="crash_send_once">Solo questa volta</string>
+    <string name="crash_send_never">Non inviare</string>
     <string name="detail_layout_next">Cambia il layout della ricetta</string>
     <string name="health_ok">La connessione funziona</string>
     <string name="health_unauthorized">Il server ha rifiutato l’accesso di questo dispositivo – accedi di nuovo.</string>

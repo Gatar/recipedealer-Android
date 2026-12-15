@@ -73,6 +73,13 @@
     <string name="detail_themed_desc">Kartat e recetave me ngjyrat e temës në vend të një faqeje të bardhë me karta të çelëta (lexohen mirë nga larg, edhe në temën e errët).</string>
     <string name="settings_translate">Përkthe recetat e reja në gjuhën e pajisjes (%1$s)</string>
     <string name="settings_translate_desc">Serveri përkthen një recetë të re të shkruar në gjuhë tjetër; origjinali mbetet në histori. Fahrenhajti, onsat, paundët dhe galonët shndërrohen në njësi metrike.</string>
+    <string name="settings_crash_reports">Dërgo raporte për ndalimet e papritura</string>
+    <string name="settings_crash_reports_desc">Pas një ndalimi të papritur aplikacioni dërgon një raport te serveri i RecipeDealer: gabimin dhe ku ndodhi, versionet e aplikacionit dhe të Android, modelin e telefonit dhe, nëse po shtoje një recetë, adresën e burimit të saj. Asnjëherë vetë recetën.</string>
+    <string name="crash_dialog_title">Aplikacioni u mbyll papritur</string>
+    <string name="crash_dialog_text">Të dërgohet një raport për të na ndihmuar ta rregullojmë? Përmban gabimin dhe ku ndodhi, versionet e aplikacionit dhe të Android, modelin e telefonit dhe, nëse po shtoje një recetë, adresën e burimit të saj. Asnjëherë vetë recetën. Këtë mund ta ndryshosh më vonë te Cilësimet.</string>
+    <string name="crash_send_always">Dërgo gjithmonë</string>
+    <string name="crash_send_once">Vetëm këtë herë</string>
+    <string name="crash_send_never">Mos dërgo</string>
     <string name="detail_layout_next">Ndrysho paraqitjen e recetës</string>
     <string name="health_ok">Lidhja funksionon</string>
     <string name="health_unauthorized">Serveri e refuzoi hyrjen e kësaj pajisjeje – hyr përsëri.</string>

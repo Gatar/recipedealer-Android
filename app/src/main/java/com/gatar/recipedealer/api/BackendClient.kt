@@ -204,6 +204,13 @@ class BackendClient(
     suspend fun clientConfig(): ApiResult<ClientConfig> =
         call(request(url("/v1/client-config"), authorize = false).get(), ClientConfig.serializer())
 
+    /**
+     * One crash report (docs/crash-reporting.md); the token when there is one, else anonymous (the server never
+     * answers 401 here). 202; 400 / 413 for a report the server will never take; 429 `too_many_requests`.
+     */
+    suspend fun sendCrashReport(json: String): ApiResult<Unit> =
+        execute(request(url("/v1/diagnostics/crash-reports")).post(json(json))) { }
+
     suspend fun updateDevice(change: DeviceChange): ApiResult<Me> =
         call(request(url("/v1/me/device")).patch(json(encode(DeviceChange.serializer(), change))), Me.serializer())
 

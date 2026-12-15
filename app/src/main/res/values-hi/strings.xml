@@ -73,6 +73,13 @@
     <string name="detail_themed_desc">सफ़ेद पेज और हल्के कार्ड की जगह थीम के रंगों में रेसिपी कार्ड (दूर से भी पढ़ने लायक, डार्क थीम में भी)।</string>
     <string name="settings_translate">नई रेसिपी का डिवाइस की भाषा (%1$s) में अनुवाद करें</string>
     <string name="settings_translate_desc">सर्वर किसी दूसरी भाषा में लिखी नई रेसिपी का अनुवाद करता है; मूल रूप इतिहास में रहता है। फ़ारेनहाइट, औंस, पाउंड और गैलन को मीट्रिक इकाइयों में बदला जाता है।</string>
+    <string name="settings_crash_reports">क्रैश रिपोर्ट भेजें</string>
+    <string name="settings_crash_reports_desc">क्रैश के बाद ऐप RecipeDealer सर्वर को एक रिपोर्ट भेजता है: गड़बड़ी और वह कहाँ हुई, ऐप और Android के वर्ज़न, फ़ोन का मॉडल और, अगर आप कोई रेसिपी जोड़ रहे थे, उसके स्रोत का पता। रेसिपी खुद कभी नहीं भेजी जाती।</string>
+    <string name="crash_dialog_title">ऐप अचानक बंद हो गया</string>
+    <string name="crash_dialog_text">गड़बड़ी ठीक करने में हमारी मदद के लिए रिपोर्ट भेजें? इसमें गड़बड़ी और वह कहाँ हुई, ऐप और Android के वर्ज़न, फ़ोन का मॉडल और, अगर आप कोई रेसिपी जोड़ रहे थे, उसके स्रोत का पता होता है। रेसिपी खुद कभी नहीं भेजी जाती। आप इसे बाद में सेटिंग में बदल सकते हैं।</string>
+    <string name="crash_send_always">हमेशा भेजें</string>
+    <string name="crash_send_once">सिर्फ़ इस बार</string>
+    <string name="crash_send_never">न भेजें</string>
     <string name="detail_layout_next">रेसिपी का लेआउट बदलें</string>
     <string name="health_ok">कनेक्शन ठीक है</string>
     <string name="health_unauthorized">सर्वर ने इस डिवाइस का साइन-इन अस्वीकार कर दिया – फिर से साइन इन करें।</string>

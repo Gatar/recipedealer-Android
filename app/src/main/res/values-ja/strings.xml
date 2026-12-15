@@ -72,6 +72,13 @@
     <string name="detail_themed_desc">白いページと明るいカードの代わりに、テーマの色でレシピカードを表示します（離れていても読みやすく、ダークテーマでも使えます）。</string>
     <string name="settings_translate">新しいレシピを端末の言語（%1$s）に翻訳</string>
     <string name="settings_translate_desc">他の言語で書かれた新しいレシピをサーバーが翻訳します。原文は履歴に残ります。華氏、オンス、ポンド、ガロンはメートル法の単位に換算されます。</string>
+    <string name="settings_crash_reports">クラッシュレポートを送信</string>
+    <string name="settings_crash_reports_desc">クラッシュした後、アプリは RecipeDealer のサーバーにレポートを送信します。内容は、エラーとその発生場所、アプリと Android のバージョン、端末の機種、そしてレシピを追加していた場合はその情報源のアドレスです。レシピそのものは送信されません。</string>
+    <string name="crash_dialog_title">アプリが予期せず終了しました</string>
+    <string name="crash_dialog_text">修正の参考にするため、レポートを送信しますか？レポートには、エラーとその発生場所、アプリと Android のバージョン、端末の機種、そしてレシピを追加していた場合はその情報源のアドレスが含まれます。レシピそのものは送信されません。この設定は後から「設定」で変更できます。</string>
+    <string name="crash_send_always">常に送信</string>
+    <string name="crash_send_once">今回のみ</string>
+    <string name="crash_send_never">送信しない</string>
     <string name="detail_layout_next">レシピのレイアウトを変更</string>
     <string name="health_ok">接続は正常です</string>
     <string name="health_unauthorized">サーバーがこの端末のサインインを拒否しました – もう一度サインインしてください。</string>

@@ -76,6 +76,13 @@
     <string name="detail_themed_desc">Kad resipi dalam warna tema dan bukannya halaman putih dengan kad cerah (mudah dibaca dari jauh, juga dalam tema gelap).</string>
     <string name="settings_translate">Terjemah resipi baharu ke bahasa peranti (%1$s)</string>
     <string name="settings_translate_desc">Pelayan menterjemah resipi baharu yang ditulis dalam bahasa lain; asalnya kekal dalam sejarah. Fahrenheit, auns, paun dan galon ditukar kepada unit metrik.</string>
+    <string name="settings_crash_reports">Hantar laporan ranap</string>
+    <string name="settings_crash_reports_desc">Selepas ranap, aplikasi menghantar laporan ke pelayan RecipeDealer: ralat dan tempat ia berlaku, versi aplikasi dan Android, model telefon dan, jika anda sedang menambah resipi, alamat sumbernya. Tidak pernah resipi itu sendiri.</string>
+    <string name="crash_dialog_title">Aplikasi ditutup secara tiba-tiba</string>
+    <string name="crash_dialog_text">Hantar laporan untuk membantu kami membetulkannya? Ia mengandungi ralat dan tempat ia berlaku, versi aplikasi dan Android, model telefon dan, jika anda sedang menambah resipi, alamat sumbernya. Tidak pernah resipi itu sendiri. Anda boleh menukarnya kemudian dalam Tetapan.</string>
+    <string name="crash_send_always">Sentiasa hantar</string>
+    <string name="crash_send_once">Kali ini sahaja</string>
+    <string name="crash_send_never">Jangan hantar</string>
     <string name="detail_layout_next">Tukar susun atur resipi</string>
     <string name="health_ok">Sambungan berfungsi</string>
     <string name="health_unauthorized">Pelayan menolak log masuk peranti ini – log masuk semula.</string>

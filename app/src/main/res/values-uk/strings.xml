@@ -75,6 +75,13 @@
     <string name="detail_themed_desc">Картки рецептів у кольорах теми замість білої сторінки зі світлими картками (добре читаються здалеку, також у темній темі).</string>
     <string name="settings_translate">Перекладати нові рецепти мовою пристрою (%1$s)</string>
     <string name="settings_translate_desc">Сервер перекладає новий рецепт, написаний іншою мовою; оригінал залишається в історії. Градуси Фаренгейта, унції, фунти й галони переводяться в метричні одиниці.</string>
+    <string name="settings_crash_reports">Надсилати звіти про збої</string>
+    <string name="settings_crash_reports_desc">Після збою застосунок надсилає звіт на сервер RecipeDealer: помилку та місце, де вона сталася, версії застосунку й Android, модель телефона та, якщо додавався рецепт, адресу його джерела. Ніколи сам рецепт.</string>
+    <string name="crash_dialog_title">Застосунок неочікувано закрився</string>
+    <string name="crash_dialog_text">Надіслати звіт, щоб допомогти нам це виправити? Він містить помилку та місце, де вона сталася, версії застосунку й Android, модель телефона та, якщо додавався рецепт, адресу його джерела. Ніколи сам рецепт. Це можна змінити пізніше в Налаштуваннях.</string>
+    <string name="crash_send_always">Завжди надсилати</string>
+    <string name="crash_send_once">Лише цього разу</string>
+    <string name="crash_send_never">Не надсилати</string>
     <string name="detail_layout_next">Змінити вигляд рецепта</string>
     <string name="health_ok">З’єднання працює</string>
     <string name="health_unauthorized">Сервер відхилив вхід із цього пристрою – увійди знову.</string>

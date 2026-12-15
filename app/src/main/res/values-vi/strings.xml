@@ -76,6 +76,13 @@
     <string name="detail_themed_desc">Thẻ công thức dùng màu của chủ đề thay vì trang trắng với thẻ sáng (dễ đọc từ xa, kể cả ở chủ đề tối).</string>
     <string name="settings_translate">Dịch công thức mới sang ngôn ngữ của thiết bị (%1$s)</string>
     <string name="settings_translate_desc">Máy chủ dịch công thức mới viết bằng ngôn ngữ khác; bản gốc vẫn nằm trong lịch sử. Độ F, ounce, pound và gallon được quy đổi sang hệ mét.</string>
+    <string name="settings_crash_reports">Gửi báo cáo sự cố</string>
+    <string name="settings_crash_reports_desc">Sau khi ứng dụng gặp sự cố, ứng dụng sẽ gửi báo cáo đến máy chủ RecipeDealer: lỗi và nơi lỗi xảy ra, phiên bản ứng dụng và Android, kiểu điện thoại và, nếu bạn đang thêm công thức, địa chỉ nguồn của công thức đó. Không bao giờ gửi chính công thức.</string>
+    <string name="crash_dialog_title">Ứng dụng đã đóng đột ngột</string>
+    <string name="crash_dialog_text">Gửi báo cáo để giúp chúng tôi khắc phục? Báo cáo gồm lỗi và nơi lỗi xảy ra, phiên bản ứng dụng và Android, kiểu điện thoại và, nếu bạn đang thêm công thức, địa chỉ nguồn của công thức đó. Không bao giờ gửi chính công thức. Bạn có thể thay đổi sau trong Cài đặt.</string>
+    <string name="crash_send_always">Luôn gửi</string>
+    <string name="crash_send_once">Chỉ lần này</string>
+    <string name="crash_send_never">Không gửi</string>
     <string name="detail_layout_next">Đổi bố cục công thức</string>
     <string name="health_ok">Kết nối hoạt động</string>
     <string name="health_unauthorized">Máy chủ đã từ chối đăng nhập của thiết bị này – hãy đăng nhập lại.</string>

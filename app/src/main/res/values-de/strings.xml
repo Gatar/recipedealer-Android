@@ -77,6 +77,13 @@
     <string name="detail_themed_desc">Rezeptkarten in den Farben des Designs statt einer weißen Seite mit hellen Karten (aus der Ferne gut lesbar, auch im dunklen Design).</string>
     <string name="settings_translate">Neue Rezepte in die Gerätesprache übersetzen (%1$s)</string>
     <string name="settings_translate_desc">Der Server übersetzt ein neues Rezept, das in einer anderen Sprache geschrieben ist; das Original bleibt im Verlauf. Fahrenheit, Unzen, Pfund und Gallonen werden in metrische Einheiten umgerechnet.</string>
+    <string name="settings_crash_reports">Absturzberichte senden</string>
+    <string name="settings_crash_reports_desc">Nach einem Absturz sendet die App einen Bericht an den RecipeDealer-Server: den Fehler und wo er aufgetreten ist, die App- und Android-Version, das Handymodell und, falls du gerade ein Rezept hinzugefügt hast, die Adresse der Quelle. Nie das Rezept selbst.</string>
+    <string name="crash_dialog_title">Die App wurde unerwartet beendet</string>
+    <string name="crash_dialog_text">Bericht senden, damit wir den Fehler beheben können? Er enthält den Fehler und wo er aufgetreten ist, die App- und Android-Version, das Handymodell und, falls du gerade ein Rezept hinzugefügt hast, die Adresse der Quelle. Nie das Rezept selbst. Du kannst das später in den Einstellungen ändern.</string>
+    <string name="crash_send_always">Immer senden</string>
+    <string name="crash_send_once">Nur diesmal</string>
+    <string name="crash_send_never">Nicht senden</string>
     <string name="detail_layout_next">Rezeptlayout ändern</string>
     <string name="health_ok">Verbindung funktioniert</string>
     <string name="health_unauthorized">Der Server hat die Anmeldung dieses Geräts abgelehnt – melde dich erneut an.</string>

@@ -39,6 +39,7 @@ class ShareActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        com.gatar.recipedealer.crash.CrashContext.screen("ShareActivity")
         if (savedInstanceState != null) return
         val request = readRequest(intent)
         if (ShareRouter.route(request) == null && request.files.none(com.gatar.recipedealer.capture.DocxText::isDocx)) {

@@ -95,6 +95,29 @@ class BackendClientTest {
         assertTrue(r is ApiResult.Failed && r.code == 404 && r.error != ApiErrors.NOT_FOUND)
     }
 
+    @Test fun sendCrashReportPostsTheJsonWithOrWithoutAToken() = runTest {
+        respond(202)
+        assertTrue(client().sendCrashReport("""{"kind":"crash"}""") is ApiResult.Ok)
+        server.takeRequest().apply {
+            assertCall("POST", "/api/v1/diagnostics/crash-reports")
+            assertEquals("""{"kind":"crash"}""", body.readUtf8())
+        }
+        respond(202)
+        assertTrue(client(token = null).sendCrashReport("{}") is ApiResult.Ok)
+        assertNull(server.takeRequest().getHeader("Authorization"))
+    }
+
+    @Test fun sendCrashReportErrors() = runTest {
+        respond(429, """{"error":"too_many_requests","details":["too many"]}""")
+        val limited = client().sendCrashReport("{}")
+        assertTrue(limited is ApiResult.Failed && limited.code == 429)
+        respond(413, """{"error":"crash_report_too_large","details":[]}""")
+        assertTrue((client().sendCrashReport("{}") as ApiResult.Failed).error == "crash_report_too_large")
+        respond(404, """{"error":"no_route"}""")
+        val old = client().sendCrashReport("{}")
+        assertTrue(old is ApiResult.Failed && old.code == 404 && old.error != ApiErrors.NOT_FOUND)
+    }
+
     @Test fun transcribeSendsTheAudioPartAndReturnsTheText() = runTest {
         respond(200, """{"text":"Dwie szklanki mąki.","language":null,"audioSeconds":25.8}""")
         val t = client().transcribe(byteArrayOf(1, 2, 3), "audio/mp4").valueOrNull()!!

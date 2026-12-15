@@ -76,6 +76,13 @@
     <string name="detail_themed_desc">การ์ดสูตรใช้สีของธีมแทนหน้าขาวกับการ์ดสีอ่อน (อ่านง่ายจากระยะไกล และใช้กับธีมมืดได้ด้วย)</string>
     <string name="settings_translate">แปลสูตรใหม่เป็นภาษาของอุปกรณ์ (%1$s)</string>
     <string name="settings_translate_desc">เซิร์ฟเวอร์จะแปลสูตรใหม่ที่เขียนเป็นภาษาอื่น ต้นฉบับยังอยู่ในประวัติ ฟาเรนไฮต์ ออนซ์ ปอนด์ และแกลลอนจะถูกแปลงเป็นหน่วยเมตริก</string>
+    <string name="settings_crash_reports">ส่งรายงานการแครช</string>
+    <string name="settings_crash_reports_desc">เมื่อแอปแครช แอปจะส่งรายงานไปยังเซิร์ฟเวอร์ RecipeDealer ซึ่งมีข้อผิดพลาดและตำแหน่งที่เกิดขึ้น เวอร์ชันของแอปและ Android รุ่นของโทรศัพท์ และหากคุณกำลังเพิ่มสูตร ก็จะมีที่อยู่ของแหล่งที่มาของสูตรนั้นด้วย แต่จะไม่ส่งตัวสูตรเลย</string>
+    <string name="crash_dialog_title">แอปปิดลงโดยไม่คาดคิด</string>
+    <string name="crash_dialog_text">ส่งรายงานเพื่อช่วยให้เราแก้ไขไหม รายงานมีข้อผิดพลาดและตำแหน่งที่เกิดขึ้น เวอร์ชันของแอปและ Android รุ่นของโทรศัพท์ และหากคุณกำลังเพิ่มสูตร ก็จะมีที่อยู่ของแหล่งที่มาของสูตรนั้นด้วย แต่จะไม่ส่งตัวสูตรเลย คุณเปลี่ยนได้ภายหลังในการตั้งค่า</string>
+    <string name="crash_send_always">ส่งทุกครั้ง</string>
+    <string name="crash_send_once">ครั้งนี้เท่านั้น</string>
+    <string name="crash_send_never">ไม่ส่ง</string>
     <string name="detail_layout_next">เปลี่ยนรูปแบบหน้าสูตร</string>
     <string name="health_ok">เชื่อมต่อได้ปกติ</string>
     <string name="health_unauthorized">เซิร์ฟเวอร์ปฏิเสธการเข้าสู่ระบบของอุปกรณ์นี้ เข้าสู่ระบบอีกครั้ง</string>

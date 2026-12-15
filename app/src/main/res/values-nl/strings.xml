@@ -77,6 +77,13 @@
     <string name="detail_themed_desc">Receptkaarten in de kleuren van het thema in plaats van een witte pagina met lichte kaarten (leesbaar van een afstand, ook in het donkere thema).</string>
     <string name="settings_translate">Nieuwe recepten vertalen naar de taal van het apparaat (%1$s)</string>
     <string name="settings_translate_desc">De server vertaalt een nieuw recept dat in een andere taal is geschreven; het origineel blijft in de geschiedenis. Fahrenheit, ounces, pounds en gallons worden omgerekend naar metrische eenheden.</string>
+    <string name="settings_crash_reports">Crashrapporten verzenden</string>
+    <string name="settings_crash_reports_desc">Na een crash stuurt de app een rapport naar de RecipeDealer-server: de fout en waar die is opgetreden, de app- en Android-versie, het telefoonmodel en, als je een recept aan het toevoegen was, het adres van de bron. Nooit het recept zelf.</string>
+    <string name="crash_dialog_title">De app is onverwacht gesloten</string>
+    <string name="crash_dialog_text">Een rapport sturen om ons te helpen dit op te lossen? Het bevat de fout en waar die is opgetreden, de app- en Android-versie, het telefoonmodel en, als je een recept aan het toevoegen was, het adres van de bron. Nooit het recept zelf. Je kunt dit later wijzigen in Instellingen.</string>
+    <string name="crash_send_always">Altijd verzenden</string>
+    <string name="crash_send_once">Alleen deze keer</string>
+    <string name="crash_send_never">Niet verzenden</string>
     <string name="detail_layout_next">Receptindeling wijzigen</string>
     <string name="health_ok">Verbinding werkt</string>
     <string name="health_unauthorized">De server heeft de aanmelding van dit apparaat geweigerd – log opnieuw in.</string>

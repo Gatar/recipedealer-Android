@@ -1,5 +1,6 @@
 package com.gatar.recipedealer.web
 
+import com.gatar.recipedealer.crash.CrashContext
 import android.content.Context
 import android.view.View
 import android.webkit.WebView
@@ -145,6 +146,7 @@ class WebCaptureRunner(
     /** Whole-page snapshot → ML Kit (tiled) → `loadText` on the OCR text; fills only what the page lacked. */
     private suspend fun ocrFallback(e: Extraction, timings: MutableMap<String, Long>, notes: MutableList<String>,
                                     errors: MutableList<String>): Extraction {
+        CrashContext.stage("ocr")
         val t = System.currentTimeMillis()
         // a cookie dialog over the page would be read instead of the page
         page.hideConsentOverlays().takeIf { it > 0 }?.let {
@@ -175,6 +177,7 @@ class WebCaptureRunner(
 
     /** Audio (Instagram) or video (Facebook, TikTok without subtitles) → server speech-to-text; null when not possible. */
     private suspend fun transcribe(media: SocialPage.Media, pageUrl: String, notes: MutableList<String>): String? {
+        CrashContext.stage("transcription")
         val source = media.audioUrl ?: media.videoUrl ?: return null
         val transcriber = transcriber ?: return null.also { notes += "transcription: not available" }
         val dir = workDir ?: return null

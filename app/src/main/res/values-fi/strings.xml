@@ -77,6 +77,13 @@
     <string name="detail_themed_desc">Reseptikortit teeman väreillä valkoisen sivun ja vaaleiden korttien sijaan (luettavissa kauempaa, myös tummassa teemassa).</string>
     <string name="settings_translate">Käännä uudet reseptit laitteen kielelle (%1$s)</string>
     <string name="settings_translate_desc">Palvelin kääntää toisella kielellä kirjoitetun uuden reseptin; alkuperäinen säilyy historiassa. Fahrenheit-asteet, unssit, naulat ja gallonat muunnetaan metrisiksi yksiköiksi.</string>
+    <string name="settings_crash_reports">Lähetä kaatumisraportit</string>
+    <string name="settings_crash_reports_desc">Kaatumisen jälkeen sovellus lähettää raportin RecipeDealer-palvelimelle: virheen ja sen tapahtumapaikan, sovelluksen ja Androidin versiot, puhelimen mallin ja, jos lisäsit reseptiä, sen lähteen osoitteen. Ei koskaan itse reseptiä.</string>
+    <string name="crash_dialog_title">Sovellus sulkeutui odottamatta</string>
+    <string name="crash_dialog_text">Lähetetäänkö raportti, jotta voimme korjata vian? Se sisältää virheen ja sen tapahtumapaikan, sovelluksen ja Androidin versiot, puhelimen mallin ja, jos lisäsit reseptiä, sen lähteen osoitteen. Ei koskaan itse reseptiä. Voit muuttaa tätä myöhemmin Asetuksissa.</string>
+    <string name="crash_send_always">Lähetä aina</string>
+    <string name="crash_send_once">Vain tällä kertaa</string>
+    <string name="crash_send_never">Älä lähetä</string>
     <string name="detail_layout_next">Vaihda reseptin asettelua</string>
     <string name="health_ok">Yhteys toimii</string>
     <string name="health_unauthorized">Palvelin hylkäsi tämän laitteen kirjautumisen – kirjaudu uudelleen.</string>

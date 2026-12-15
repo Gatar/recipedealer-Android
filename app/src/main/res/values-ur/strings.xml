@@ -73,6 +73,13 @@
     <string name="detail_themed_desc">سفید صفحے اور ہلکے کارڈز کی جگہ تھیم کے رنگوں میں ترکیب کارڈ (دور سے بھی پڑھنے کے قابل، ڈارک تھیم میں بھی)۔</string>
     <string name="settings_translate">نئی ترکیبوں کا ڈیوائس کی زبان (%1$s) میں ترجمہ کریں</string>
     <string name="settings_translate_desc">سرور کسی دوسری زبان میں لکھی نئی ترکیب کا ترجمہ کرتا ہے؛ اصل متن تاریخ میں رہتا ہے۔ فارن ہائیٹ، اونس، پاؤنڈ اور گیلن کو میٹرک اکائیوں میں بدلا جاتا ہے۔</string>
+    <string name="settings_crash_reports">کریش رپورٹس بھیجیں</string>
+    <string name="settings_crash_reports_desc">کریش کے بعد ایپ RecipeDealer سرور کو ایک رپورٹ بھیجتی ہے: خرابی اور وہ جگہ جہاں ہوئی، ایپ اور Android کے ورژن، فون کا ماڈل اور، اگر آپ ترکیب شامل کر رہے تھے، اس کے ماخذ کا پتا۔ ترکیب خود کبھی نہیں بھیجی جاتی۔</string>
+    <string name="crash_dialog_title">ایپ اچانک بند ہو گئی</string>
+    <string name="crash_dialog_text">ہمیں مسئلہ ٹھیک کرنے میں مدد کے لیے رپورٹ بھیجیں؟ اس میں خرابی اور وہ جگہ جہاں ہوئی، ایپ اور Android کے ورژن، فون کا ماڈل اور، اگر آپ ترکیب شامل کر رہے تھے، اس کے ماخذ کا پتا ہوتا ہے۔ ترکیب خود کبھی نہیں بھیجی جاتی۔ آپ اسے بعد میں سیٹنگز میں بدل سکتے ہیں۔</string>
+    <string name="crash_send_always">ہمیشہ بھیجیں</string>
+    <string name="crash_send_once">صرف اس بار</string>
+    <string name="crash_send_never">نہ بھیجیں</string>
     <string name="detail_layout_next">ترکیب کا انداز بدلیں</string>
     <string name="health_ok">کنکشن ٹھیک ہے</string>
     <string name="health_unauthorized">سرور نے اس ڈیوائس کا سائن ان مسترد کر دیا – دوبارہ سائن ان کریں۔</string>

@@ -78,6 +78,13 @@
     <string name="detail_themed_desc">Recepšu kartītes tēmas krāsās balta lapa ar gaišām kartītēm vietā (labi salasāmas no attāluma, arī tumšajā tēmā).</string>
     <string name="settings_translate">Tulkot jaunās receptes ierīces valodā (%1$s)</string>
     <string name="settings_translate_desc">Serveris iztulko jaunu recepti, kas uzrakstīta citā valodā; oriģināls paliek vēsturē. Fārenheiti, unces, mārciņas un galoni tiek pārrēķināti metriskajās vienībās.</string>
+    <string name="settings_crash_reports">Sūtīt avāriju pārskatus</string>
+    <string name="settings_crash_reports_desc">Pēc avārijas lietotne nosūta pārskatu uz RecipeDealer serveri: kļūdu un vietu, kur tā radās, lietotnes un Android versijas, tālruņa modeli un, ja pievienoji recepti, tās avota adresi. Nekad pašu recepti.</string>
+    <string name="crash_dialog_title">Lietotne negaidīti aizvērās</string>
+    <string name="crash_dialog_text">Vai nosūtīt pārskatu, lai mēs varētu to labot? Tajā ir kļūda un vieta, kur tā radās, lietotnes un Android versijas, tālruņa modelis un, ja pievienoji recepti, tās avota adrese. Nekad pašu recepti. To vari mainīt vēlāk sadaļā Iestatījumi.</string>
+    <string name="crash_send_always">Vienmēr sūtīt</string>
+    <string name="crash_send_once">Tikai šoreiz</string>
+    <string name="crash_send_never">Nesūtīt</string>
     <string name="detail_layout_next">Mainīt receptes izkārtojumu</string>
     <string name="health_ok">Savienojums darbojas</string>
     <string name="health_unauthorized">Serveris noraidīja šīs ierīces pieteikšanos – piesakies vēlreiz.</string>

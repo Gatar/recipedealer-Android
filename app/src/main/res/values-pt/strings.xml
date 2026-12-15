@@ -78,6 +78,13 @@
     <string name="detail_themed_desc">Cartões de receita nas cores do tema, em vez de uma página branca com cartões claros (legível de longe, também no tema escuro).</string>
     <string name="settings_translate">Traduzir novas receitas para o idioma do dispositivo (%1$s)</string>
     <string name="settings_translate_desc">O servidor traduz uma nova receita escrita em outro idioma; o original fica no histórico. Fahrenheit, onças, libras e galões são convertidos para unidades métricas.</string>
+    <string name="settings_crash_reports">Enviar relatórios de falhas</string>
+    <string name="settings_crash_reports_desc">Após uma falha, o app envia um relatório ao servidor do RecipeDealer: o erro e onde ele ocorreu, as versões do app e do Android, o modelo do celular e, se você estava adicionando uma receita, o endereço da fonte dela. Nunca a receita em si.</string>
+    <string name="crash_dialog_title">O app fechou inesperadamente</string>
+    <string name="crash_dialog_text">Enviar um relatório para nos ajudar a corrigir o problema? Ele contém o erro e onde ele ocorreu, as versões do app e do Android, o modelo do celular e, se você estava adicionando uma receita, o endereço da fonte dela. Nunca a receita em si. Você pode mudar isso depois em Configurações.</string>
+    <string name="crash_send_always">Sempre enviar</string>
+    <string name="crash_send_once">Só desta vez</string>
+    <string name="crash_send_never">Não enviar</string>
     <string name="detail_layout_next">Mudar o layout da receita</string>
     <string name="health_ok">A conexão funciona</string>
     <string name="health_unauthorized">O servidor rejeitou o login deste dispositivo – entre novamente.</string>

@@ -76,6 +76,13 @@
     <string name="detail_themed_desc">흰 배경에 밝은 카드 대신 테마 색상의 레시피 카드를 써요(멀리서도 읽기 쉽고 어두운 테마에서도 적용돼요).</string>
     <string name="settings_translate">새 레시피를 기기 언어(%1$s)로 번역</string>
     <string name="settings_translate_desc">서버가 다른 언어로 쓰인 새 레시피를 번역해요. 원문은 기록에 남아요. 화씨, 온스, 파운드, 갤런은 미터법 단위로 변환돼요.</string>
+    <string name="settings_crash_reports">비정상 종료 보고서 보내기</string>
+    <string name="settings_crash_reports_desc">앱이 비정상 종료되면 RecipeDealer 서버로 보고서를 보내요. 오류와 발생 위치, 앱과 Android 버전, 휴대전화 모델, 레시피를 추가하던 중이었다면 그 출처 주소가 포함돼요. 레시피 자체는 절대 보내지 않아요.</string>
+    <string name="crash_dialog_title">앱이 예기치 않게 종료되었어요</string>
+    <string name="crash_dialog_text">문제 해결을 돕기 위해 보고서를 보낼까요? 보고서에는 오류와 발생 위치, 앱과 Android 버전, 휴대전화 모델, 레시피를 추가하던 중이었다면 그 출처 주소가 포함돼요. 레시피 자체는 절대 보내지 않아요. 나중에 설정에서 바꿀 수 있어요.</string>
+    <string name="crash_send_always">항상 보내기</string>
+    <string name="crash_send_once">이번만</string>
+    <string name="crash_send_never">보내지 않기</string>
     <string name="detail_layout_next">레시피 레이아웃 변경</string>
     <string name="health_ok">연결 정상</string>
     <string name="health_unauthorized">서버가 이 기기의 로그인을 거부했어요. 다시 로그인하세요.</string>

@@ -77,6 +77,13 @@
     <string name="detail_themed_desc">Oq sahifa va och kartalar o‘rniga mavzu ranglaridagi retsept kartalari (uzoqdan ham o‘qiladi, qorong‘i mavzuda ham).</string>
     <string name="settings_translate">Yangi retseptlarni qurilma tiliga tarjima qilish (%1$s)</string>
     <string name="settings_translate_desc">Server boshqa tilda yozilgan yangi retseptni tarjima qiladi; asl nusxa tarixda qoladi. Farengeyt, untsiya, funt va galonlar metrik birliklarga o‘tkaziladi.</string>
+    <string name="settings_crash_reports">Nosozlik hisobotlarini yuborish</string>
+    <string name="settings_crash_reports_desc">Nosozlikdan keyin ilova RecipeDealer serveriga hisobot yuboradi: xato va u yuz bergan joy, ilova va Android versiyalari, telefon modeli va, agar retsept qo‘shayotgan bo‘lsang, uning manbasi manzili. Retseptning o‘zi hech qachon yuborilmaydi.</string>
+    <string name="crash_dialog_title">Ilova kutilmaganda yopildi</string>
+    <string name="crash_dialog_text">Tuzatishimizga yordam berish uchun hisobot yuborilsinmi? Unda xato va u yuz bergan joy, ilova va Android versiyalari, telefon modeli va, agar retsept qo‘shayotgan bo‘lsang, uning manbasi manzili bor. Retseptning o‘zi hech qachon yuborilmaydi. Buni keyinroq Sozlamalar bo‘limida o‘zgartirishing mumkin.</string>
+    <string name="crash_send_always">Doim yuborish</string>
+    <string name="crash_send_once">Faqat shu safar</string>
+    <string name="crash_send_never">Yubormaslik</string>
     <string name="detail_layout_next">Retsept ko‘rinishini almashtirish</string>
     <string name="health_ok">Ulanish ishlayapti</string>
     <string name="health_unauthorized">Server bu qurilmaning kirishini rad etdi – qayta kiring.</string>

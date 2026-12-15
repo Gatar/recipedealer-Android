@@ -78,6 +78,13 @@
     <string name="detail_themed_desc">Fiches de recette aux couleurs du thème au lieu d’une page blanche avec des fiches claires (lisible de loin, y compris en thème sombre).</string>
     <string name="settings_translate">Traduire les nouvelles recettes dans la langue de l’appareil (%1$s)</string>
     <string name="settings_translate_desc">Le serveur traduit une nouvelle recette écrite dans une autre langue ; l’original reste dans l’historique. Les degrés Fahrenheit, onces, livres et gallons sont convertis en unités métriques.</string>
+    <string name="settings_crash_reports">Envoyer les rapports de plantage</string>
+    <string name="settings_crash_reports_desc">Après un plantage, l’appli envoie un rapport au serveur RecipeDealer : l’erreur et l’endroit où elle s’est produite, les versions de l’appli et d’Android, le modèle du téléphone et, si tu ajoutais une recette, l’adresse de sa source. Jamais la recette elle-même.</string>
+    <string name="crash_dialog_title">L’appli s’est fermée de façon inattendue</string>
+    <string name="crash_dialog_text">Envoyer un rapport pour nous aider à corriger le problème ? Il contient l’erreur et l’endroit où elle s’est produite, les versions de l’appli et d’Android, le modèle du téléphone et, si tu ajoutais une recette, l’adresse de sa source. Jamais la recette elle-même. Tu pourras le modifier plus tard dans les Réglages.</string>
+    <string name="crash_send_always">Toujours envoyer</string>
+    <string name="crash_send_once">Seulement cette fois</string>
+    <string name="crash_send_never">Ne pas envoyer</string>
     <string name="detail_layout_next">Changer la mise en page de la recette</string>
     <string name="health_ok">La connexion fonctionne</string>
     <string name="health_unauthorized">Le serveur a refusé la connexion de cet appareil – reconnecte-toi.</string>

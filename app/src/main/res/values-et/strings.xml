@@ -77,6 +77,13 @@
     <string name="detail_themed_desc">Retseptikaardid teema värvides valge lehe ja heledate kaartide asemel (loetav kaugemalt, ka tumedas teemas).</string>
     <string name="settings_translate">Tõlgi uued retseptid seadme keelde (%1$s)</string>
     <string name="settings_translate_desc">Server tõlgib teises keeles kirjutatud uue retsepti; originaal jääb ajalukku. Fahrenheiti kraadid, unts, nael ja gallon teisendatakse meetermõõdustiku ühikuteks.</string>
+    <string name="settings_crash_reports">Saada kokkuvarisemise aruandeid</string>
+    <string name="settings_crash_reports_desc">Pärast kokkuvarisemist saadab rakendus RecipeDealeri serverisse aruande: vea ja selle tekkekoha, rakenduse ja Androidi versioonid, telefoni mudeli ning, kui lisasid retsepti, selle allika aadressi. Mitte kunagi retsepti ennast.</string>
+    <string name="crash_dialog_title">Rakendus sulgus ootamatult</string>
+    <string name="crash_dialog_text">Kas saata aruanne, et saaksime vea parandada? See sisaldab vea ja selle tekkekohta, rakenduse ja Androidi versioone, telefoni mudelit ning, kui lisasid retsepti, selle allika aadressi. Mitte kunagi retsepti ennast. Seda saad hiljem muuta Seadetes.</string>
+    <string name="crash_send_always">Saada alati</string>
+    <string name="crash_send_once">Ainult seekord</string>
+    <string name="crash_send_never">Ära saada</string>
     <string name="detail_layout_next">Muuda retsepti paigutust</string>
     <string name="health_ok">Ühendus töötab</string>
     <string name="health_unauthorized">Server lükkas selle seadme sisselogimise tagasi – logi uuesti sisse.</string>

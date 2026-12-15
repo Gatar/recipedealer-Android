@@ -80,6 +80,15 @@
     <string name="detail_themed_desc">Recipe cards in the theme\'s colours instead of a white page with light cards (readable from a distance, also in the dark theme).</string>
     <string name="settings_translate">Translate new recipes into the device language (%1$s)</string>
     <string name="settings_translate_desc">The server translates a new recipe written in another language; the original stays in the history. Fahrenheit, ounces, pounds and gallons are converted to metric units.</string>
+    <string name="settings_crash_reports">Send crash reports</string>
+    <string name="settings_crash_reports_desc">After a crash the app sends a report to the RecipeDealer server: the error and where it happened, the app and Android versions, the phone model and, if you were adding a recipe, the address of its source. Never the recipe itself.</string>
+    <string name="crash_dialog_title">The app closed unexpectedly</string>
+    <string name="crash_dialog_text">Send a report to help us fix it? It contains the error and where it happened, the app and Android versions, the phone model and, if you were adding a recipe, the address of its source. Never the recipe itself. You can change this later in Settings.</string>
+    <string name="crash_send_always">Send always</string>
+    <string name="crash_send_once">Only this time</string>
+    <string name="crash_send_never">Don\'t send</string>
+    <string name="debug_crash" translatable="false">Test crash (debug, stage)</string>
+    <string name="debug_anr" translatable="false">Test ANR: touch the screen during 20 s (debug, stage)</string>
     <string name="detail_layout_next">Change recipe layout</string>
     <string name="health_ok">Connection works</string>
     <string name="health_unauthorized">The server rejected this device\'s sign-in – sign in again.</string>

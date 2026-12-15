@@ -77,6 +77,13 @@
     <string name="detail_themed_desc">Картите на рецептата в цветовете на темата вместо бяла страница със светли карти (четливо отдалеч, и в тъмната тема).</string>
     <string name="settings_translate">Превеждай новите рецепти на езика на устройството (%1$s)</string>
     <string name="settings_translate_desc">Сървърът превежда нова рецепта, написана на друг език; оригиналът остава в историята. Фаренхайт, унции, фунтове и галони се преобразуват в метрични единици.</string>
+    <string name="settings_crash_reports">Изпращане на отчети за сривове</string>
+    <string name="settings_crash_reports_desc">След срив приложението изпраща отчет до сървъра на RecipeDealer: грешката и къде е възникнала, версиите на приложението и на Android, модела на телефона и, ако е добавяна рецепта, адреса на източника ѝ. Никога самата рецепта.</string>
+    <string name="crash_dialog_title">Приложението се затвори неочаквано</string>
+    <string name="crash_dialog_text">Да изпратим ли отчет, за да поправим проблема? Съдържа грешката и къде е възникнала, версиите на приложението и на Android, модела на телефона и, ако е добавяна рецепта, адреса на източника ѝ. Никога самата рецепта. Можеш да промениш това по-късно в Настройки.</string>
+    <string name="crash_send_always">Винаги изпращай</string>
+    <string name="crash_send_once">Само този път</string>
+    <string name="crash_send_never">Не изпращай</string>
     <string name="detail_layout_next">Смени оформлението на рецептата</string>
     <string name="health_ok">Връзката работи</string>
     <string name="health_unauthorized">Сървърът отхвърли входа на това устройство – влез отново.</string>

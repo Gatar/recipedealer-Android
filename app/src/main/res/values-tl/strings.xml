@@ -73,6 +73,13 @@
     <string name="detail_themed_desc">Mga recipe card sa mga kulay ng tema sa halip na puting page na may mapusyaw na card (madaling basahin mula sa malayo, pati sa madilim na tema).</string>
     <string name="settings_translate">Isalin ang mga bagong recipe sa wika ng device (%1$s)</string>
     <string name="settings_translate_desc">Isinasalin ng server ang bagong recipe na nakasulat sa ibang wika; nananatili ang orihinal sa history. Ang Fahrenheit, onsa, libra at galon ay kino-convert sa metric.</string>
+    <string name="settings_crash_reports">Magpadala ng mga ulat ng pag-crash</string>
+    <string name="settings_crash_reports_desc">Pagkatapos ng pag-crash, nagpapadala ang app ng ulat sa server ng RecipeDealer: ang error at kung saan ito nangyari, ang mga bersyon ng app at Android, ang modelo ng telepono at, kung nagdaragdag ka ng recipe, ang address ng pinagmulan nito. Hindi kailanman ang mismong recipe.</string>
+    <string name="crash_dialog_title">Hindi inaasahang nagsara ang app</string>
+    <string name="crash_dialog_text">Magpadala ng ulat para matulungan kaming ayusin ito? Naglalaman ito ng error at kung saan ito nangyari, ang mga bersyon ng app at Android, ang modelo ng telepono at, kung nagdaragdag ka ng recipe, ang address ng pinagmulan nito. Hindi kailanman ang mismong recipe. Mababago mo ito mamaya sa Mga setting.</string>
+    <string name="crash_send_always">Palaging ipadala</string>
+    <string name="crash_send_once">Ngayon lang</string>
+    <string name="crash_send_never">Huwag ipadala</string>
     <string name="detail_layout_next">Palitan ang layout ng recipe</string>
     <string name="health_ok">Gumagana ang koneksyon</string>
     <string name="health_unauthorized">Tinanggihan ng server ang sign-in ng device na ito – mag-sign in ulit.</string>
