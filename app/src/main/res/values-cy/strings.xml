@@ -200,6 +200,14 @@
     <string name="reread_done">Wedi darllen eto.</string>
     <string name="reread_still_running">Yn dal i ddarllen – fe roddaf wybod i chi gyda hysbysiad.</string>
     <string name="reread_unsupported">Nid yw’r gweinydd yn cefnogi darllen eto gydag AI eto.</string>
+    <string name="recipe_report_image">Adrodd am y darlun</string>
+    <string name="recipe_report_image_title">Adrodd am ddarlun AI</string>
+    <string name="recipe_report_image_text">Cafodd y llun hwn ei gynhyrchu gan AI. Dywedwch wrthym beth sydd o’i le arno (dewisol); byddwn yn adolygu’r adroddiad.</string>
+    <string name="recipe_report_image_hint">Sylw</string>
+    <string name="recipe_report_image_sent">Diolch, byddwn yn adolygu’r adroddiad.</string>
+    <string name="recipe_report_image_none">Nid yw’r rysáit hon yn dangos darlun AI mwyach.</string>
+    <string name="recipe_report_image_limit">Gormod o adroddiadau heddiw. Rhowch gynnig arall yfory.</string>
+    <string name="recipe_report_image_unsupported">Nid yw’r gweinydd yn cefnogi adroddiadau eto.</string>
     <string name="stats_title">Ystadegau i’r chwilfrydig</string>
     <string name="stats_unsupported">Nid yw’r gweinydd yn cefnogi ystadegau eto.</string>
     <string name="discard">Gwrthod (nid rysáit)</string>

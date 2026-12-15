@@ -188,6 +188,14 @@
     <string name="reread_done">Lest på nytt.</string>
     <string name="reread_still_running">Leser fortsatt – du får beskjed med et varsel.</string>
     <string name="reread_unsupported">Serveren støtter ikke ny lesing med KI ennå.</string>
+    <string name="recipe_report_image">Rapporter illustrasjon</string>
+    <string name="recipe_report_image_title">Rapporter KI-illustrasjon</string>
+    <string name="recipe_report_image_text">Dette bildet er generert av KI. Fortell oss hva som er galt (valgfritt); vi går gjennom rapporten.</string>
+    <string name="recipe_report_image_hint">Kommentar</string>
+    <string name="recipe_report_image_sent">Takk, vi går gjennom rapporten.</string>
+    <string name="recipe_report_image_none">Denne oppskriften viser ikke lenger en KI-illustrasjon.</string>
+    <string name="recipe_report_image_limit">For mange rapporter i dag. Prøv igjen i morgen.</string>
+    <string name="recipe_report_image_unsupported">Serveren støtter ikke rapporter ennå.</string>
     <string name="stats_title">Statistikk for nerder</string>
     <string name="stats_unsupported">Serveren støtter ikke statistikk ennå.</string>
     <string name="discard">Forkast (ikke en oppskrift)</string>

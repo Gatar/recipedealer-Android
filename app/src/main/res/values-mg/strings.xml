@@ -182,6 +182,14 @@
     <string name="reread_done">Voavaky indray.</string>
     <string name="reread_still_running">Mbola mamaky – hampahafantatra anao amin\'ny fampandrenesana aho.</string>
     <string name="reread_unsupported">Mbola tsy mandray ny famakiana indray amin\'ny AI ny serivera.</string>
+    <string name="recipe_report_image">Hitatitra ny sary</string>
+    <string name="recipe_report_image_title">Hitatitra ny sary noforonin\'ny AI</string>
+    <string name="recipe_report_image_text">Ny AI no namorona ity sary ity. Lazao izay tsy mety amin\'izany (tsy voatery); hojerentsika ny tatitra.</string>
+    <string name="recipe_report_image_hint">Fanamarihana</string>
+    <string name="recipe_report_image_sent">Misaotra, hojerentsika ny tatitra.</string>
+    <string name="recipe_report_image_none">Tsy mampiseho sary noforonin\'ny AI intsony ity fomba fanaovana ity.</string>
+    <string name="recipe_report_image_limit">Be loatra ny tatitra androany. Andramo indray rahampitso.</string>
+    <string name="recipe_report_image_unsupported">Mbola tsy mandray ny tatitra ny serivera.</string>
     <string name="stats_title">Statistika ho an\'ny mpankafy</string>
     <string name="stats_unsupported">Mbola tsy mandray statistika ny serivera.</string>
     <string name="discard">Foano (tsy fomba fanaovana)</string>

@@ -182,6 +182,14 @@
     <string name="reread_done">Nabasa ulit.</string>
     <string name="reread_still_running">Binabasa pa rin – ipapaalam ko sa iyo sa pamamagitan ng notification.</string>
     <string name="reread_unsupported">Hindi pa sinusuportahan ng server ang muling pagbasa gamit ang AI.</string>
+    <string name="recipe_report_image">I-ulat ang ilustrasyon</string>
+    <string name="recipe_report_image_title">I-ulat ang ilustrasyon ng AI</string>
+    <string name="recipe_report_image_text">Ang larawang ito ay ginawa ng AI. Sabihin sa amin kung ano ang mali (opsyonal); susuriin namin ang ulat.</string>
+    <string name="recipe_report_image_hint">Komento</string>
+    <string name="recipe_report_image_sent">Salamat, susuriin namin ang ulat.</string>
+    <string name="recipe_report_image_none">Wala nang ilustrasyon ng AI ang recipe na ito.</string>
+    <string name="recipe_report_image_limit">Masyadong maraming ulat ngayon. Subukan ulit bukas.</string>
+    <string name="recipe_report_image_unsupported">Hindi pa sinusuportahan ng server ang mga ulat.</string>
     <string name="stats_title">Stats para sa mga geek</string>
     <string name="stats_unsupported">Hindi pa sinusuportahan ng server ang stats.</string>
     <string name="discard">Itapon (hindi recipe)</string>

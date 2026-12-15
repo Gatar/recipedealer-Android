@@ -191,6 +191,14 @@
     <string name="reread_done">Прочитано поново.</string>
     <string name="reread_still_running">Још се чита – јавићу ти обавештењем.</string>
     <string name="reread_unsupported">Сервер још не подржава поновно читање помоћу АИ.</string>
+    <string name="recipe_report_image">Пријави илустрацију</string>
+    <string name="recipe_report_image_title">Пријави илустрацију АИ</string>
+    <string name="recipe_report_image_text">Ову слику је направила АИ. Напиши нам шта није у реду (опционо); прегледаћемо пријаву.</string>
+    <string name="recipe_report_image_hint">Коментар</string>
+    <string name="recipe_report_image_sent">Хвала, прегледаћемо пријаву.</string>
+    <string name="recipe_report_image_none">Овај рецепт више не приказује илустрацију АИ.</string>
+    <string name="recipe_report_image_limit">Данас има превише пријава. Покушај поново сутра.</string>
+    <string name="recipe_report_image_unsupported">Сервер још не подржава пријаве.</string>
     <string name="stats_title">Статистика за заљубљенике</string>
     <string name="stats_unsupported">Сервер још не подржава статистику.</string>
     <string name="discard">Одбаци (није рецепт)</string>

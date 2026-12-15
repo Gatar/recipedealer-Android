@@ -179,6 +179,14 @@
     <string name="reread_done">読み取り直しました。</string>
     <string name="reread_still_running">まだ読み取り中です – 完了したら通知でお知らせします。</string>
     <string name="reread_unsupported">サーバーはまだ AI での読み取り直しに対応していません。</string>
+    <string name="recipe_report_image">イラストを報告</string>
+    <string name="recipe_report_image_title">AI イラストを報告</string>
+    <string name="recipe_report_image_text">この画像は AI が生成しました。問題点があれば教えてください（任意）。報告を確認します。</string>
+    <string name="recipe_report_image_hint">コメント</string>
+    <string name="recipe_report_image_sent">ありがとうございます。報告を確認します。</string>
+    <string name="recipe_report_image_none">このレシピには AI イラストが表示されなくなりました。</string>
+    <string name="recipe_report_image_limit">本日の報告が多すぎます。明日もう一度お試しください。</string>
+    <string name="recipe_report_image_unsupported">サーバーはまだ報告に対応していません。</string>
     <string name="stats_title">技術的な統計</string>
     <string name="stats_unsupported">サーバーはまだ統計に対応していません。</string>
     <string name="discard">破棄（レシピではない）</string>

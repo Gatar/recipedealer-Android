@@ -188,6 +188,14 @@
     <string name="reread_done">Прочитано знову.</string>
     <string name="reread_still_running">Ще читається – повідомлю сповіщенням.</string>
     <string name="reread_unsupported">Сервер ще не підтримує повторного читання за допомогою ШІ.</string>
+    <string name="recipe_report_image">Повідомити про ілюстрацію</string>
+    <string name="recipe_report_image_title">Повідомити про ілюстрацію ШІ</string>
+    <string name="recipe_report_image_text">Це зображення створив ШІ. Напиши, що з ним не так (необов’язково); ми перевіримо повідомлення.</string>
+    <string name="recipe_report_image_hint">Коментар</string>
+    <string name="recipe_report_image_sent">Дякуємо, ми перевіримо повідомлення.</string>
+    <string name="recipe_report_image_none">У цьому рецепті більше немає ілюстрації ШІ.</string>
+    <string name="recipe_report_image_limit">Сьогодні забагато повідомлень. Спробуй завтра.</string>
+    <string name="recipe_report_image_unsupported">Сервер ще не підтримує повідомлення.</string>
     <string name="stats_title">Статистика для допитливих</string>
     <string name="stats_unsupported">Сервер ще не підтримує статистики.</string>
     <string name="discard">Відкинути (це не рецепт)</string>

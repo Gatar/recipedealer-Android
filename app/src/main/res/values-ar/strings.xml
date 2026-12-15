@@ -200,6 +200,14 @@
     <string name="reread_done">تمت إعادة القراءة.</string>
     <string name="reread_still_running">ما زالت القراءة جارية – سأخبرك بإشعار.</string>
     <string name="reread_unsupported">الخادم لا يدعم إعادة القراءة بالذكاء الاصطناعي بعد.</string>
+    <string name="recipe_report_image">الإبلاغ عن الرسم</string>
+    <string name="recipe_report_image_title">الإبلاغ عن رسم الذكاء الاصطناعي</string>
+    <string name="recipe_report_image_text">أنشأ الذكاء الاصطناعي هذه الصورة. أخبرنا بما فيها من خطأ (اختياري)؛ وسنراجع البلاغ.</string>
+    <string name="recipe_report_image_hint">تعليق</string>
+    <string name="recipe_report_image_sent">شكرًا، سنراجع البلاغ.</string>
+    <string name="recipe_report_image_none">لم تعد هذه الوصفة تعرض رسمًا من الذكاء الاصطناعي.</string>
+    <string name="recipe_report_image_limit">بلاغات كثيرة جدًا اليوم. حاول مرة أخرى غدًا.</string>
+    <string name="recipe_report_image_unsupported">الخادم لا يدعم البلاغات بعد.</string>
     <string name="stats_title">إحصاءات للمهتمين</string>
     <string name="stats_unsupported">الخادم لا يدعم الإحصاءات بعد.</string>
     <string name="discard">تجاهل (ليست وصفة)</string>

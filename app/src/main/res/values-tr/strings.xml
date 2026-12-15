@@ -182,6 +182,14 @@
     <string name="reread_done">Yeniden okundu.</string>
     <string name="reread_still_running">Hâlâ okunuyor – bildirimle haber vereceğim.</string>
     <string name="reread_unsupported">Sunucu henüz yapay zekâ ile yeniden okumayı desteklemiyor.</string>
+    <string name="recipe_report_image">İllüstrasyonu bildir</string>
+    <string name="recipe_report_image_title">Yapay zekâ illüstrasyonunu bildir</string>
+    <string name="recipe_report_image_text">Bu görseli yapay zekâ üretti. Neyin yanlış olduğunu bize yaz (isteğe bağlı); bildirimi inceleyeceğiz.</string>
+    <string name="recipe_report_image_hint">Yorum</string>
+    <string name="recipe_report_image_sent">Teşekkürler, bildirimi inceleyeceğiz.</string>
+    <string name="recipe_report_image_none">Bu tarif artık yapay zekâ illüstrasyonu göstermiyor.</string>
+    <string name="recipe_report_image_limit">Bugün çok fazla bildirim var. Yarın tekrar dene.</string>
+    <string name="recipe_report_image_unsupported">Sunucu henüz bildirimleri desteklemiyor.</string>
     <string name="stats_title">Meraklısına istatistikler</string>
     <string name="stats_unsupported">Sunucu henüz istatistikleri desteklemiyor.</string>
     <string name="discard">At (tarif değil)</string>

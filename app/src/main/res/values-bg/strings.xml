@@ -188,6 +188,14 @@
     <string name="reread_done">Прочетена отново.</string>
     <string name="reread_still_running">Още се чете – ще те уведомя с известие.</string>
     <string name="reread_unsupported">Сървърът още не поддържа повторно четене с ИИ.</string>
+    <string name="recipe_report_image">Сигнал за илюстрация</string>
+    <string name="recipe_report_image_title">Сигнал за илюстрация от ИИ</string>
+    <string name="recipe_report_image_text">Тази картинка е генерирана от ИИ. Кажи ни какво не е наред (по избор); ще прегледаме сигнала.</string>
+    <string name="recipe_report_image_hint">Коментар</string>
+    <string name="recipe_report_image_sent">Благодарим, ще прегледаме сигнала.</string>
+    <string name="recipe_report_image_none">Тази рецепта вече няма илюстрация от ИИ.</string>
+    <string name="recipe_report_image_limit">Днес има твърде много сигнали. Опитай отново утре.</string>
+    <string name="recipe_report_image_unsupported">Сървърът още не поддържа сигнали.</string>
     <string name="stats_title">Статистика за маниаци</string>
     <string name="stats_unsupported">Сървърът още не поддържа статистика.</string>
     <string name="discard">Отхвърли (не е рецепта)</string>

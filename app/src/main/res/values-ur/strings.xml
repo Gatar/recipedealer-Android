@@ -182,6 +182,14 @@
     <string name="reread_done">دوبارہ پڑھ لیا۔</string>
     <string name="reread_still_running">ابھی پڑھا جا رہا ہے – میں نوٹیفکیشن سے بتا دوں گا۔</string>
     <string name="reread_unsupported">سرور ابھی AI سے دوبارہ پڑھنے کی سہولت نہیں دیتا۔</string>
+    <string name="recipe_report_image">تصویر کی رپورٹ کریں</string>
+    <string name="recipe_report_image_title">AI تصویر کی رپورٹ کریں</string>
+    <string name="recipe_report_image_text">یہ تصویر AI نے بنائی ہے۔ بتائیں اس میں کیا خرابی ہے (اختیاری)؛ ہم رپورٹ کا جائزہ لیں گے۔</string>
+    <string name="recipe_report_image_hint">تبصرہ</string>
+    <string name="recipe_report_image_sent">شکریہ، ہم رپورٹ کا جائزہ لیں گے۔</string>
+    <string name="recipe_report_image_none">اس ترکیب میں اب AI کی تصویر نہیں ہے۔</string>
+    <string name="recipe_report_image_limit">آج بہت زیادہ رپورٹیں ہو چکی ہیں۔ کل دوبارہ کوشش کریں۔</string>
+    <string name="recipe_report_image_unsupported">سرور ابھی رپورٹس کی سہولت نہیں دیتا۔</string>
     <string name="stats_title">تکنیکی اعداد و شمار</string>
     <string name="stats_unsupported">سرور ابھی اعداد و شمار کی سہولت نہیں دیتا۔</string>
     <string name="discard">چھوڑیں (ترکیب نہیں ہے)</string>

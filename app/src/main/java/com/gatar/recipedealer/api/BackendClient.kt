@@ -128,6 +128,9 @@ object ApiErrors {
     const val EMAIL_HAS_HOUSEHOLD = "email_has_household"
     const val HOUSEHOLD_DELETED = "household_deleted"
     const val NOTHING_TO_RESTORE = "nothing_to_restore"
+    // dish image reports (backend 2026-12-15)
+    const val NO_DISH_IMAGE = "no_dish_image"
+    const val TOO_MANY_REPORTS = "too_many_reports"
     const val HOUSEHOLD_NOT_DELETED = "household_not_deleted"
     const val RESTORE_PERIOD_OVER = "restore_period_over"
     const val DEVICE_LIMIT_REACHED = "device_limit_reached"
@@ -446,6 +449,14 @@ class BackendClient(
         call(request(url("/v1/tags/categories/$category/tags/$tag")).delete(), TagCatalog.serializer())
 
     /** Replaces the recipe's tags (no edit lock); the answer lists them in catalog order. */
+    /**
+     * "Report illustration" of an AI sketch: 202 (also when this device already reported it); 409 `no_dish_image`,
+     * 429 `too_many_reports`.
+     */
+    suspend fun reportDishImage(recipeId: String, comment: String?): ApiResult<Unit> =
+        execute(request(url("/v1/recipes/$recipeId/dish-image/report"))
+            .post(json(encode(DishImageReport.serializer(), DishImageReport(comment?.trim()?.ifEmpty { null }))))) { }
+
     suspend fun setRecipeTags(recipeId: String, tags: List<String>) =
         call(request(url("/v1/recipes/$recipeId/tags")).put(json(encode(RecipeTags.serializer(), RecipeTags(tags)))),
             RecipeTags.serializer())

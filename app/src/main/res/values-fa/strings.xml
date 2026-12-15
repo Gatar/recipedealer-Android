@@ -188,6 +188,14 @@
     <string name="reread_done">دوباره خوانده شد.</string>
     <string name="reread_still_running">هنوز در حال خواندن است – با یک اعلان خبرتان می‌کنم.</string>
     <string name="reread_unsupported">سرور هنوز از خواندن دوباره با هوش مصنوعی پشتیبانی نمی‌کند.</string>
+    <string name="recipe_report_image">گزارش تصویر</string>
+    <string name="recipe_report_image_title">گزارش تصویر هوش مصنوعی</string>
+    <string name="recipe_report_image_text">این تصویر را هوش مصنوعی ساخته است. بنویسید چه ایرادی دارد (اختیاری)؛ گزارش را بررسی می‌کنیم.</string>
+    <string name="recipe_report_image_hint">نظر</string>
+    <string name="recipe_report_image_sent">ممنون، گزارش را بررسی می‌کنیم.</string>
+    <string name="recipe_report_image_none">این دستور پخت دیگر تصویر هوش مصنوعی ندارد.</string>
+    <string name="recipe_report_image_limit">امروز گزارش‌ها بیش از حد است. فردا دوباره امتحان کنید.</string>
+    <string name="recipe_report_image_unsupported">سرور هنوز از گزارش پشتیبانی نمی‌کند.</string>
     <string name="stats_title">آمار برای کنجکاوها</string>
     <string name="stats_unsupported">سرور هنوز از آمار پشتیبانی نمی‌کند.</string>
     <string name="discard">کنار گذاشتن (دستور پخت نیست)</string>

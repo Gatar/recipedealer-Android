@@ -182,6 +182,14 @@
     <string name="reread_done">Imesomwa tena.</string>
     <string name="reread_still_running">Bado inasoma – nitakujulisha kwa arifa.</string>
     <string name="reread_unsupported">Seva bado haitumii kusoma tena kwa AI.</string>
+    <string name="recipe_report_image">Ripoti picha</string>
+    <string name="recipe_report_image_title">Ripoti picha ya AI</string>
+    <string name="recipe_report_image_text">Picha hii ilitengenezwa na AI. Tuambie kuna tatizo gani (si lazima); tutakagua ripoti.</string>
+    <string name="recipe_report_image_hint">Maoni</string>
+    <string name="recipe_report_image_sent">Asante, tutakagua ripoti.</string>
+    <string name="recipe_report_image_none">Mapishi haya hayana tena picha ya AI.</string>
+    <string name="recipe_report_image_limit">Ripoti nyingi sana leo. Jaribu tena kesho.</string>
+    <string name="recipe_report_image_unsupported">Seva bado haitumii ripoti.</string>
     <string name="stats_title">Takwimu kwa wapenda teknolojia</string>
     <string name="stats_unsupported">Seva bado haitumii takwimu.</string>
     <string name="discard">Tupa (si mapishi)</string>

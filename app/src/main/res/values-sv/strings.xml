@@ -188,6 +188,14 @@
     <string name="reread_done">Läst igen.</string>
     <string name="reread_still_running">Läser fortfarande – jag ger besked med en avisering.</string>
     <string name="reread_unsupported">Servern stöder ännu inte ny läsning med AI.</string>
+    <string name="recipe_report_image">Rapportera illustration</string>
+    <string name="recipe_report_image_title">Rapportera AI-illustration</string>
+    <string name="recipe_report_image_text">Den här bilden skapades av AI. Berätta vad som är fel (valfritt); vi granskar rapporten.</string>
+    <string name="recipe_report_image_hint">Kommentar</string>
+    <string name="recipe_report_image_sent">Tack, vi granskar rapporten.</string>
+    <string name="recipe_report_image_none">Det här receptet visar inte längre någon AI-illustration.</string>
+    <string name="recipe_report_image_limit">För många rapporter i dag. Försök igen i morgon.</string>
+    <string name="recipe_report_image_unsupported">Servern stöder ännu inte rapporter.</string>
     <string name="stats_title">Statistik för nördar</string>
     <string name="stats_unsupported">Servern stöder ännu inte statistik.</string>
     <string name="discard">Kasta (inte ett recept)</string>

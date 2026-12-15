@@ -188,6 +188,14 @@
     <string name="reread_done">Újraolvasva.</string>
     <string name="reread_still_running">Még olvassa – értesítésben szólok.</string>
     <string name="reread_unsupported">A szerver még nem támogatja az MI-s újraolvasást.</string>
+    <string name="recipe_report_image">Illusztráció jelentése</string>
+    <string name="recipe_report_image_title">MI-illusztráció jelentése</string>
+    <string name="recipe_report_image_text">Ezt a képet MI generálta. Írd meg, mi a baj vele (nem kötelező); átnézzük a jelentést.</string>
+    <string name="recipe_report_image_hint">Megjegyzés</string>
+    <string name="recipe_report_image_sent">Köszönjük, átnézzük a jelentést.</string>
+    <string name="recipe_report_image_none">Ez a recept már nem mutat MI-illusztrációt.</string>
+    <string name="recipe_report_image_limit">Ma túl sok jelentés érkezett. Próbáld újra holnap.</string>
+    <string name="recipe_report_image_unsupported">A szerver még nem támogatja a jelentéseket.</string>
     <string name="stats_title">Statisztika kíváncsiaknak</string>
     <string name="stats_unsupported">A szerver még nem támogatja a statisztikát.</string>
     <string name="discard">Elvetés (nem recept)</string>

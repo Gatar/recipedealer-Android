@@ -185,6 +185,14 @@
     <string name="reread_done">Dibaca semula.</string>
     <string name="reread_still_running">Masih membaca – saya akan memberitahu anda melalui pemberitahuan.</string>
     <string name="reread_unsupported">Pelayan belum menyokong bacaan semula dengan AI.</string>
+    <string name="recipe_report_image">Laporkan ilustrasi</string>
+    <string name="recipe_report_image_title">Laporkan ilustrasi AI</string>
+    <string name="recipe_report_image_text">Gambar ini dijana oleh AI. Beritahu kami apa yang tidak kena (pilihan); kami akan menyemak laporan itu.</string>
+    <string name="recipe_report_image_hint">Komen</string>
+    <string name="recipe_report_image_sent">Terima kasih, kami akan menyemak laporan itu.</string>
+    <string name="recipe_report_image_none">Resipi ini tidak lagi memaparkan ilustrasi AI.</string>
+    <string name="recipe_report_image_limit">Terlalu banyak laporan hari ini. Cuba lagi esok.</string>
+    <string name="recipe_report_image_unsupported">Pelayan belum menyokong laporan.</string>
     <string name="stats_title">Statistik untuk geek</string>
     <string name="stats_unsupported">Pelayan belum menyokong statistik.</string>
     <string name="discard">Buang (bukan resipi)</string>

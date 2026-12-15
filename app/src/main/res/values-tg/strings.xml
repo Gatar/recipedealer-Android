@@ -188,6 +188,14 @@
     <string name="reread_done">Дубора хонда шуд.</string>
     <string name="reread_still_running">Ҳанӯз хонда мешавад – бо огоҳинома хабар медиҳам.</string>
     <string name="reread_unsupported">Сервер ҳоло дубора хондан бо ҲМ-ро дастгирӣ намекунад.</string>
+    <string name="recipe_report_image">Шикоят аз тасвир</string>
+    <string name="recipe_report_image_title">Шикоят аз тасвири ҲМ</string>
+    <string name="recipe_report_image_text">Ин тасвирро ҲМ сохтааст. Нависед, ки чӣ хато аст (ихтиёрӣ); мо шикоятро баррасӣ мекунем.</string>
+    <string name="recipe_report_image_hint">Шарҳ</string>
+    <string name="recipe_report_image_sent">Ташаккур, мо шикоятро баррасӣ мекунем.</string>
+    <string name="recipe_report_image_none">Дар ин дастур дигар тасвири ҲМ нест.</string>
+    <string name="recipe_report_image_limit">Имрӯз шикоятҳо аз ҳад зиёданд. Фардо дубора кӯшиш кунед.</string>
+    <string name="recipe_report_image_unsupported">Сервер шикоятҳоро ҳоло дастгирӣ намекунад.</string>
     <string name="stats_title">Омори ҷолиб</string>
     <string name="stats_unsupported">Сервер ҳоло оморро дастгирӣ намекунад.</string>
     <string name="discard">Рад кардан (дастур нест)</string>

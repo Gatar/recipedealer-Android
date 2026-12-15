@@ -24,7 +24,9 @@ Dated history and minimum backend versions: `docs/decisions.md` ("Recipes").
 - List order: "Najnowsze" = date added, the default; the feed has no `createdAt`, so it sorts by
   `recipeId` (server UUIDv7, made at creation; `updatedAt` moves on tags, thumbnails, translations). Toggle "A–Z".
 - List layout: `listColumns` setting, icon left of the sort button cycles list → grid 1 → 2
-  (→ 3 only on a wide screen, `WIDE_SCREEN_DP`) → list. Grid cards: photo (3:2 in one column, square otherwise) and the title only.
+  (→ 3 only on a wide screen, `WIDE_SCREEN_DP`) → list. Never chosen (pref absent, null) = the widest grid: 2 on a
+  phone, 3 on a tablet (from 2.9.0; installs that saved settings before keep their stored value, mostly 0 = list).
+  Grid cards: photo (3:2 in one column, square otherwise) and the title only.
 - Editing is online only: `RecipeEditSession` (GET head → POST lock → heartbeat every 2 min → POST revision with
   `Lock-Id` + `If-Match`, or DELETE recipe, or release). `RecipeEditViewModel.onCleared` releases the lock on back /
   cancel; a killed app lets the 5 min lease expire (until then the server reports the phone itself as the editor).
@@ -37,7 +39,11 @@ Dated history and minimum backend versions: `docs/decisions.md` ("Recipes").
   only as a fallback (`recipeImage`).
 - `thumbnailKind` `generated` (backend: a default dish sketch, the recipe has no photo; absent = photo) →
   `CachedRecipe.thumbnailGenerated` → `AiChip` ("✦ AI", semi-transparent, bottom-right, tooltip and
-  `contentDescription` "Ilustracja wygenerowana przez AI") on cards, rows and the detail photo. Preview mode: the 4
+  `contentDescription` "Ilustracja wygenerowana przez AI") on cards, rows and the detail photo. Such a recipe has
+  "Zgłoś ilustrację" in the detail footer (Google Play: AI content reportable in the app): dialog with an optional
+  comment (≤ 500) → `POST /v1/recipes/{id}/dish-image/report` (`reportDishImage`), note "Dziękujemy, sprawdzimy
+  zgłoszenie."; 409 `no_dish_image`, 429 `too_many_reports`, missing route have their own notes. Preview mode / a
+  bundled sample: the account gate. Preview mode: the 4
   bundled samples get the same sketches (`assets/samples/images/`, byte-identical to the backend catalog, stored in
   `ImageCache` under their SHA-256 by `seedSamples`, so the server's sample copy hits the cache after a login).
 

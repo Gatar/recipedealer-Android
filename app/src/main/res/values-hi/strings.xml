@@ -182,6 +182,14 @@
     <string name="reread_done">फिर से पढ़ लिया।</string>
     <string name="reread_still_running">अभी पढ़ा जा रहा है – मैं नोटिफ़िकेशन से बता दूँगा।</string>
     <string name="reread_unsupported">सर्वर अभी AI से फिर पढ़ने की सुविधा नहीं देता।</string>
+    <string name="recipe_report_image">चित्र की शिकायत करें</string>
+    <string name="recipe_report_image_title">AI चित्र की शिकायत करें</string>
+    <string name="recipe_report_image_text">यह चित्र AI ने बनाया है। बताएँ कि इसमें क्या गड़बड़ है (वैकल्पिक); हम शिकायत की समीक्षा करेंगे।</string>
+    <string name="recipe_report_image_hint">टिप्पणी</string>
+    <string name="recipe_report_image_sent">धन्यवाद, हम शिकायत की समीक्षा करेंगे।</string>
+    <string name="recipe_report_image_none">इस रेसिपी में अब AI चित्र नहीं दिखता।</string>
+    <string name="recipe_report_image_limit">आज बहुत ज़्यादा शिकायतें हो गई हैं। कल फिर कोशिश करें।</string>
+    <string name="recipe_report_image_unsupported">सर्वर अभी शिकायतों की सुविधा नहीं देता।</string>
     <string name="stats_title">तकनीकी आँकड़े</string>
     <string name="stats_unsupported">सर्वर अभी आँकड़ों की सुविधा नहीं देता।</string>
     <string name="discard">छोड़ें (रेसिपी नहीं है)</string>

@@ -185,6 +185,14 @@
     <string name="reread_done">다시 읽었어요.</string>
     <string name="reread_still_running">아직 읽는 중이에요. 알림으로 알려 드릴게요.</string>
     <string name="reread_unsupported">서버가 아직 AI로 다시 읽기를 지원하지 않아요.</string>
+    <string name="recipe_report_image">일러스트 신고</string>
+    <string name="recipe_report_image_title">AI 일러스트 신고</string>
+    <string name="recipe_report_image_text">이 이미지는 AI가 만들었어요. 무엇이 잘못됐는지 알려 주세요(선택). 신고를 검토할게요.</string>
+    <string name="recipe_report_image_hint">의견</string>
+    <string name="recipe_report_image_sent">감사합니다. 신고를 검토할게요.</string>
+    <string name="recipe_report_image_none">이 레시피에는 더 이상 AI 일러스트가 표시되지 않아요.</string>
+    <string name="recipe_report_image_limit">오늘은 신고가 너무 많아요. 내일 다시 시도해 주세요.</string>
+    <string name="recipe_report_image_unsupported">서버가 아직 신고를 지원하지 않아요.</string>
     <string name="stats_title">상세 통계</string>
     <string name="stats_unsupported">서버가 아직 통계를 지원하지 않아요.</string>
     <string name="discard">버리기(레시피 아님)</string>

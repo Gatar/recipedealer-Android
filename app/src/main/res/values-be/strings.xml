@@ -194,6 +194,14 @@
     <string name="reread_done">Прачытана зноў.</string>
     <string name="reread_still_running">Яшчэ чытаецца – паведамлю апавяшчэннем.</string>
     <string name="reread_unsupported">Сервер пакуль не падтрымлівае паўторнае чытанне з дапамогай ШІ.</string>
+    <string name="recipe_report_image">Скарга на ілюстрацыю</string>
+    <string name="recipe_report_image_title">Скарга на ілюстрацыю ШІ</string>
+    <string name="recipe_report_image_text">Гэты малюнак стварыў ШІ. Напішыце, што з ім не так (неабавязкова); мы разгледзім скаргу.</string>
+    <string name="recipe_report_image_hint">Каментарый</string>
+    <string name="recipe_report_image_sent">Дзякуем, мы разгледзім скаргу.</string>
+    <string name="recipe_report_image_none">У гэтым рэцэпце больш няма ілюстрацыі ШІ.</string>
+    <string name="recipe_report_image_limit">Сёння занадта шмат скаргаў. Паўтарыце заўтра.</string>
+    <string name="recipe_report_image_unsupported">Сервер пакуль не падтрымлівае скаргі.</string>
     <string name="stats_title">Статыстыка для заўзятараў</string>
     <string name="stats_unsupported">Сервер пакуль не падтрымлівае статыстыку.</string>
     <string name="discard">Адкінуць (не рэцэпт)</string>

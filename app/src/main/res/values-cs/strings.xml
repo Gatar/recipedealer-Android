@@ -194,6 +194,14 @@
     <string name="reread_done">Přečteno znovu.</string>
     <string name="reread_still_running">Stále čtu – dám ti vědět oznámením.</string>
     <string name="reread_unsupported">Server zatím nepodporuje opakované čtení pomocí AI.</string>
+    <string name="recipe_report_image">Nahlásit ilustraci</string>
+    <string name="recipe_report_image_title">Nahlásit ilustraci od AI</string>
+    <string name="recipe_report_image_text">Tento obrázek vytvořila AI. Napiš nám, co je na něm špatně (volitelné); nahlášení zkontrolujeme.</string>
+    <string name="recipe_report_image_hint">Komentář</string>
+    <string name="recipe_report_image_sent">Děkujeme, nahlášení zkontrolujeme.</string>
+    <string name="recipe_report_image_none">Tento recept už AI ilustraci nezobrazuje.</string>
+    <string name="recipe_report_image_limit">Dnes příliš mnoho nahlášení. Zkus to zítra znovu.</string>
+    <string name="recipe_report_image_unsupported">Server zatím nahlášení nepodporuje.</string>
     <string name="stats_title">Statistiky pro nadšence</string>
     <string name="stats_unsupported">Server zatím statistiky nepodporuje.</string>
     <string name="discard">Zahodit (není recept)</string>

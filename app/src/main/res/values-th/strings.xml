@@ -185,6 +185,14 @@
     <string name="reread_done">อ่านอีกครั้งแล้ว</string>
     <string name="reread_still_running">ยังอ่านอยู่ จะแจ้งให้ทราบด้วยการแจ้งเตือน</string>
     <string name="reread_unsupported">เซิร์ฟเวอร์ยังไม่รองรับการอ่านอีกครั้งด้วย AI</string>
+    <string name="recipe_report_image">รายงานภาพประกอบ</string>
+    <string name="recipe_report_image_title">รายงานภาพประกอบ AI</string>
+    <string name="recipe_report_image_text">ภาพนี้สร้างโดย AI บอกเราได้ว่ามีอะไรไม่ถูกต้อง (ไม่บังคับ) เราจะตรวจสอบรายงาน</string>
+    <string name="recipe_report_image_hint">ความคิดเห็น</string>
+    <string name="recipe_report_image_sent">ขอบคุณ เราจะตรวจสอบรายงาน</string>
+    <string name="recipe_report_image_none">สูตรนี้ไม่มีภาพประกอบ AI อีกแล้ว</string>
+    <string name="recipe_report_image_limit">วันนี้มีรายงานมากเกินไป ลองใหม่พรุ่งนี้</string>
+    <string name="recipe_report_image_unsupported">เซิร์ฟเวอร์ยังไม่รองรับการรายงาน</string>
     <string name="stats_title">สถิติสำหรับสายเทค</string>
     <string name="stats_unsupported">เซิร์ฟเวอร์ยังไม่รองรับสถิติ</string>
     <string name="discard">ทิ้ง (ไม่ใช่สูตร)</string>

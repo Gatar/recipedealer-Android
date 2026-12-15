@@ -185,6 +185,14 @@
     <string name="reread_done">Đã đọc lại.</string>
     <string name="reread_still_running">Vẫn đang đọc – tôi sẽ báo bằng thông báo.</string>
     <string name="reread_unsupported">Máy chủ chưa hỗ trợ đọc lại bằng AI.</string>
+    <string name="recipe_report_image">Báo cáo hình minh họa</string>
+    <string name="recipe_report_image_title">Báo cáo hình minh họa AI</string>
+    <string name="recipe_report_image_text">Hình này do AI tạo. Hãy cho chúng tôi biết có gì chưa đúng (không bắt buộc); chúng tôi sẽ xem xét báo cáo.</string>
+    <string name="recipe_report_image_hint">Nhận xét</string>
+    <string name="recipe_report_image_sent">Cảm ơn bạn, chúng tôi sẽ xem xét báo cáo.</string>
+    <string name="recipe_report_image_none">Công thức này không còn hình minh họa AI nữa.</string>
+    <string name="recipe_report_image_limit">Hôm nay có quá nhiều báo cáo. Hãy thử lại vào ngày mai.</string>
+    <string name="recipe_report_image_unsupported">Máy chủ chưa hỗ trợ báo cáo.</string>
     <string name="stats_title">Thống kê cho dân kỹ thuật</string>
     <string name="stats_unsupported">Máy chủ chưa hỗ trợ thống kê.</string>
     <string name="discard">Bỏ (không phải công thức)</string>

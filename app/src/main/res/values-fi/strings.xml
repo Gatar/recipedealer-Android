@@ -188,6 +188,14 @@
     <string name="reread_done">Luettu uudelleen.</string>
     <string name="reread_still_running">Luku on yhä kesken – ilmoitan siitä ilmoituksella.</string>
     <string name="reread_unsupported">Palvelin ei vielä tue uudelleen lukemista tekoälyllä.</string>
+    <string name="recipe_report_image">Ilmoita kuvasta</string>
+    <string name="recipe_report_image_title">Ilmoita tekoälykuvasta</string>
+    <string name="recipe_report_image_text">Tämän kuvan on tehnyt tekoäly. Kerro, mikä siinä on vialla (valinnainen); tarkistamme ilmoituksen.</string>
+    <string name="recipe_report_image_hint">Kommentti</string>
+    <string name="recipe_report_image_sent">Kiitos, tarkistamme ilmoituksen.</string>
+    <string name="recipe_report_image_none">Tässä reseptissä ei enää ole tekoälykuvaa.</string>
+    <string name="recipe_report_image_limit">Liikaa ilmoituksia tänään. Yritä huomenna uudelleen.</string>
+    <string name="recipe_report_image_unsupported">Palvelin ei vielä tue ilmoituksia.</string>
     <string name="stats_title">Tilastot nörteille</string>
     <string name="stats_unsupported">Palvelin ei vielä tue tilastoja.</string>
     <string name="discard">Hylkää (ei resepti)</string>

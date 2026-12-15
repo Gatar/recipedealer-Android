@@ -191,6 +191,14 @@
     <string name="reread_done">Nolasīts vēlreiz.</string>
     <string name="reread_still_running">Joprojām lasa – paziņošu ar paziņojumu.</string>
     <string name="reread_unsupported">Serveris vēl neatbalsta lasīšanu vēlreiz ar MI.</string>
+    <string name="recipe_report_image">Ziņot par ilustrāciju</string>
+    <string name="recipe_report_image_title">Ziņot par MI ilustrāciju</string>
+    <string name="recipe_report_image_text">Šo attēlu ģenerējis MI. Pastāsti, kas tajā nav kārtībā (pēc izvēles); mēs izskatīsim ziņojumu.</string>
+    <string name="recipe_report_image_hint">Komentārs</string>
+    <string name="recipe_report_image_sent">Paldies, mēs izskatīsim ziņojumu.</string>
+    <string name="recipe_report_image_none">Šajā receptē vairs nav MI ilustrācijas.</string>
+    <string name="recipe_report_image_limit">Šodien pārāk daudz ziņojumu. Mēģini vēlreiz rīt.</string>
+    <string name="recipe_report_image_unsupported">Serveris vēl neatbalsta ziņojumus.</string>
     <string name="stats_title">Statistika entuziastiem</string>
     <string name="stats_unsupported">Serveris vēl neatbalsta statistiku.</string>
     <string name="discard">Atmest (nav recepte)</string>

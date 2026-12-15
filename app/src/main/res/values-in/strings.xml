@@ -179,6 +179,14 @@
     <string name="reread_done">Sudah dibaca ulang.</string>
     <string name="reread_still_running">Masih membaca – saya akan memberi tahu lewat notifikasi.</string>
     <string name="reread_unsupported">Server belum mendukung pembacaan ulang dengan AI.</string>
+    <string name="recipe_report_image">Laporkan ilustrasi</string>
+    <string name="recipe_report_image_title">Laporkan ilustrasi AI</string>
+    <string name="recipe_report_image_text">Gambar ini dibuat oleh AI. Beri tahu kami apa yang salah (opsional); kami akan meninjau laporan ini.</string>
+    <string name="recipe_report_image_hint">Komentar</string>
+    <string name="recipe_report_image_sent">Terima kasih, kami akan meninjau laporan ini.</string>
+    <string name="recipe_report_image_none">Resep ini tidak lagi menampilkan ilustrasi AI.</string>
+    <string name="recipe_report_image_limit">Terlalu banyak laporan hari ini. Coba lagi besok.</string>
+    <string name="recipe_report_image_unsupported">Server belum mendukung laporan.</string>
     <string name="stats_title">Statistik untuk para geek</string>
     <string name="stats_unsupported">Server belum mendukung statistik.</string>
     <string name="discard">Buang (bukan resep)</string>

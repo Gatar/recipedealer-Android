@@ -191,6 +191,14 @@
     <string name="reread_done">Lida de novo.</string>
     <string name="reread_still_running">Ainda lendo – aviso você com uma notificação.</string>
     <string name="reread_unsupported">O servidor ainda não aceita a nova leitura com IA.</string>
+    <string name="recipe_report_image">Reportar ilustração</string>
+    <string name="recipe_report_image_title">Reportar ilustração de IA</string>
+    <string name="recipe_report_image_text">Esta imagem foi gerada por IA. Conte o que há de errado (opcional); vamos analisar o reporte.</string>
+    <string name="recipe_report_image_hint">Comentário</string>
+    <string name="recipe_report_image_sent">Obrigado, vamos analisar o reporte.</string>
+    <string name="recipe_report_image_none">Esta receita não mostra mais uma ilustração de IA.</string>
+    <string name="recipe_report_image_limit">Muitos reportes hoje. Tente de novo amanhã.</string>
+    <string name="recipe_report_image_unsupported">O servidor ainda não aceita reportes.</string>
     <string name="stats_title">Estatísticas para nerds</string>
     <string name="stats_unsupported">O servidor ainda não aceita estatísticas.</string>
     <string name="discard">Descartar (não é uma receita)</string>

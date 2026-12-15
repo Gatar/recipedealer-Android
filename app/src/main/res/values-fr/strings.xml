@@ -191,6 +191,14 @@
     <string name="reread_done">Relue.</string>
     <string name="reread_still_running">Lecture en cours – je te préviendrai par une notification.</string>
     <string name="reread_unsupported">Le serveur ne prend pas encore en charge la nouvelle lecture par IA.</string>
+    <string name="recipe_report_image">Signaler l’illustration</string>
+    <string name="recipe_report_image_title">Signaler l’illustration IA</string>
+    <string name="recipe_report_image_text">Cette image a été générée par IA. Dis-nous ce qui ne va pas (facultatif) ; nous examinerons le signalement.</string>
+    <string name="recipe_report_image_hint">Commentaire</string>
+    <string name="recipe_report_image_sent">Merci, nous examinerons le signalement.</string>
+    <string name="recipe_report_image_none">Cette recette n’affiche plus d’illustration IA.</string>
+    <string name="recipe_report_image_limit">Trop de signalements aujourd’hui. Réessaie demain.</string>
+    <string name="recipe_report_image_unsupported">Le serveur ne prend pas encore en charge les signalements.</string>
     <string name="stats_title">Statistiques pour les geeks</string>
     <string name="stats_unsupported">Le serveur ne prend pas encore en charge les statistiques.</string>
     <string name="discard">Écarter (pas une recette)</string>

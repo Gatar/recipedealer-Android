@@ -188,6 +188,14 @@
     <string name="reread_done">Opnieuw gelezen.</string>
     <string name="reread_still_running">Nog bezig met lezen – ik laat het je weten met een melding.</string>
     <string name="reread_unsupported">De server ondersteunt opnieuw lezen met AI nog niet.</string>
+    <string name="recipe_report_image">Illustratie melden</string>
+    <string name="recipe_report_image_title">AI-illustratie melden</string>
+    <string name="recipe_report_image_text">Deze afbeelding is door AI gemaakt. Vertel ons wat er mis mee is (optioneel); we bekijken de melding.</string>
+    <string name="recipe_report_image_hint">Opmerking</string>
+    <string name="recipe_report_image_sent">Bedankt, we bekijken de melding.</string>
+    <string name="recipe_report_image_none">Dit recept toont geen AI-illustratie meer.</string>
+    <string name="recipe_report_image_limit">Te veel meldingen vandaag. Probeer het morgen opnieuw.</string>
+    <string name="recipe_report_image_unsupported">De server ondersteunt meldingen nog niet.</string>
     <string name="stats_title">Statistieken voor nerds</string>
     <string name="stats_unsupported">De server ondersteunt statistieken nog niet.</string>
     <string name="discard">Weggooien (geen recept)</string>

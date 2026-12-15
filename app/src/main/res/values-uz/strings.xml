@@ -188,6 +188,14 @@
     <string name="reread_done">Qayta o‘qildi.</string>
     <string name="reread_still_running">Hali o‘qilmoqda – bildirishnoma bilan xabar beraman.</string>
     <string name="reread_unsupported">Server AI bilan qayta o‘qishni hali qo‘llab-quvvatlamaydi.</string>
+    <string name="recipe_report_image">Rasm haqida xabar berish</string>
+    <string name="recipe_report_image_title">AI rasmi haqida xabar berish</string>
+    <string name="recipe_report_image_text">Bu rasmni AI yaratgan. Unda nima noto‘g‘ri ekanini yozing (ixtiyoriy); xabarni ko‘rib chiqamiz.</string>
+    <string name="recipe_report_image_hint">Izoh</string>
+    <string name="recipe_report_image_sent">Rahmat, xabarni ko‘rib chiqamiz.</string>
+    <string name="recipe_report_image_none">Bu retseptda endi AI rasmi yo‘q.</string>
+    <string name="recipe_report_image_limit">Bugun xabarlar juda ko‘p. Ertaga qayta urinib ko‘ring.</string>
+    <string name="recipe_report_image_unsupported">Server hali xabarlarni qo‘llab-quvvatlamaydi.</string>
     <string name="stats_title">Qiziquvchilar uchun statistika</string>
     <string name="stats_unsupported">Server statistikani hali qo‘llab-quvvatlamaydi.</string>
     <string name="discard">Rad etish (retsept emas)</string>

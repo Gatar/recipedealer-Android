@@ -182,6 +182,14 @@
     <string name="reread_done">Διαβάστηκε ξανά.</string>
     <string name="reread_still_running">Διαβάζεται ακόμη – θα σε ειδοποιήσω.</string>
     <string name="reread_unsupported">Ο διακομιστής δεν υποστηρίζει ακόμη τη νέα ανάγνωση με AI.</string>
+    <string name="recipe_report_image">Αναφορά εικονογράφησης</string>
+    <string name="recipe_report_image_title">Αναφορά εικονογράφησης AI</string>
+    <string name="recipe_report_image_text">Αυτή η εικόνα δημιουργήθηκε από AI. Πες μας τι δεν πάει καλά (προαιρετικά). Θα ελέγξουμε την αναφορά.</string>
+    <string name="recipe_report_image_hint">Σχόλιο</string>
+    <string name="recipe_report_image_sent">Ευχαριστούμε, θα ελέγξουμε την αναφορά.</string>
+    <string name="recipe_report_image_none">Αυτή η συνταγή δεν έχει πλέον εικονογράφηση AI.</string>
+    <string name="recipe_report_image_limit">Πάρα πολλές αναφορές σήμερα. Δοκίμασε ξανά αύριο.</string>
+    <string name="recipe_report_image_unsupported">Ο διακομιστής δεν υποστηρίζει ακόμη τις αναφορές.</string>
     <string name="stats_title">Στατιστικά για φανατικούς</string>
     <string name="stats_unsupported">Ο διακομιστής δεν υποστηρίζει ακόμη στατιστικά.</string>
     <string name="discard">Απόρριψη (δεν είναι συνταγή)</string>

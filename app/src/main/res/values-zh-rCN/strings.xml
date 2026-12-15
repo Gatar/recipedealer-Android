@@ -179,6 +179,14 @@
     <string name="reread_done">已重新读取。</string>
     <string name="reread_still_running">仍在读取 – 完成后会通过通知告诉您。</string>
     <string name="reread_unsupported">服务器暂不支持用 AI 重新读取。</string>
+    <string name="recipe_report_image">举报插图</string>
+    <string name="recipe_report_image_title">举报 AI 插图</string>
+    <string name="recipe_report_image_text">这张图片由 AI 生成。请告诉我们哪里有问题（可选）；我们会查看举报。</string>
+    <string name="recipe_report_image_hint">备注</string>
+    <string name="recipe_report_image_sent">谢谢，我们会查看举报。</string>
+    <string name="recipe_report_image_none">这个食谱不再显示 AI 插图。</string>
+    <string name="recipe_report_image_limit">今天举报太多了。请明天再试。</string>
+    <string name="recipe_report_image_unsupported">服务器暂不支持举报。</string>
     <string name="stats_title">技术统计</string>
     <string name="stats_unsupported">服务器暂不支持统计。</string>
     <string name="discard">丢弃（不是食谱）</string>

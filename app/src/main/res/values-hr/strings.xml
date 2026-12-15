@@ -191,6 +191,14 @@
     <string name="reread_done">Pročitano ponovno.</string>
     <string name="reread_still_running">Još se čita – javit ću ti obavijesti.</string>
     <string name="reread_unsupported">Poslužitelj još ne podržava ponovno čitanje umjetnom inteligencijom.</string>
+    <string name="recipe_report_image">Prijavi ilustraciju</string>
+    <string name="recipe_report_image_title">Prijavi ilustraciju umjetne inteligencije</string>
+    <string name="recipe_report_image_text">Ovu je sliku izradila umjetna inteligencija. Napiši nam što nije u redu (neobavezno); pregledat ćemo prijavu.</string>
+    <string name="recipe_report_image_hint">Komentar</string>
+    <string name="recipe_report_image_sent">Hvala, pregledat ćemo prijavu.</string>
+    <string name="recipe_report_image_none">Ovaj recept više ne prikazuje ilustraciju umjetne inteligencije.</string>
+    <string name="recipe_report_image_limit">Danas je previše prijava. Pokušaj ponovno sutra.</string>
+    <string name="recipe_report_image_unsupported">Poslužitelj još ne podržava prijave.</string>
     <string name="stats_title">Statistika za zaljubljenike</string>
     <string name="stats_unsupported">Poslužitelj još ne podržava statistiku.</string>
     <string name="discard">Odbaci (nije recept)</string>

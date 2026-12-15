@@ -188,6 +188,14 @@
     <string name="reread_done">Loetud uuesti.</string>
     <string name="reread_still_running">Lugemine käib veel – anname teada teavitusega.</string>
     <string name="reread_unsupported">Server ei toeta veel AI-ga uuesti lugemist.</string>
+    <string name="recipe_report_image">Teata illustratsioonist</string>
+    <string name="recipe_report_image_title">Teata AI illustratsioonist</string>
+    <string name="recipe_report_image_text">Selle pildi lõi AI. Ütle, mis sellega valesti on (valikuline); vaatame teate üle.</string>
+    <string name="recipe_report_image_hint">Kommentaar</string>
+    <string name="recipe_report_image_sent">Aitäh, vaatame teate üle.</string>
+    <string name="recipe_report_image_none">Selles retseptis pole enam AI illustratsiooni.</string>
+    <string name="recipe_report_image_limit">Täna on liiga palju teateid. Proovi homme uuesti.</string>
+    <string name="recipe_report_image_unsupported">Server ei toeta veel teateid.</string>
     <string name="stats_title">Statistika nohikutele</string>
     <string name="stats_unsupported">Server ei toeta veel statistikat.</string>
     <string name="discard">Loobu (pole retsept)</string>

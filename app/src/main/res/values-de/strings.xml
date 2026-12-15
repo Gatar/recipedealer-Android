@@ -188,6 +188,14 @@
     <string name="reread_done">Erneut gelesen.</string>
     <string name="reread_still_running">Wird noch gelesen – ich sage dir per Benachrichtigung Bescheid.</string>
     <string name="reread_unsupported">Der Server unterstützt das erneute Lesen per KI noch nicht.</string>
+    <string name="recipe_report_image">Illustration melden</string>
+    <string name="recipe_report_image_title">KI-Illustration melden</string>
+    <string name="recipe_report_image_text">Dieses Bild wurde von einer KI erstellt. Sag uns, was daran nicht stimmt (optional); wir prüfen die Meldung.</string>
+    <string name="recipe_report_image_hint">Kommentar</string>
+    <string name="recipe_report_image_sent">Danke, wir prüfen die Meldung.</string>
+    <string name="recipe_report_image_none">Dieses Rezept zeigt keine KI-Illustration mehr.</string>
+    <string name="recipe_report_image_limit">Heute zu viele Meldungen. Versuche es morgen erneut.</string>
+    <string name="recipe_report_image_unsupported">Der Server unterstützt Meldungen noch nicht.</string>
     <string name="stats_title">Statistiken für Nerds</string>
     <string name="stats_unsupported">Der Server unterstützt Statistiken noch nicht.</string>
     <string name="discard">Verwerfen (kein Rezept)</string>

@@ -562,6 +562,25 @@ fun RecipeDetailScreen(
     val catalog by container.tags.catalog.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     var picking by remember { mutableStateOf(false) }
+    var reporting by remember { mutableStateOf(false) }
+    var reportComment by remember { mutableStateOf("") }
+    var reportSending by remember { mutableStateOf(false) }
+    // "Report illustration" (Google Play: AI content reportable in the app); the server mails the admin
+    fun sendReport() = scope.launch {
+        val client = container.backend() ?: return@launch
+        reportSending = true
+        val r = client.reportDishImage(recipeId, reportComment)
+        reportSending = false
+        reporting = false
+        note = when {
+            r is ApiResult.Ok -> resources.getString(R.string.recipe_report_image_sent)
+            r is ApiResult.Failed && r.error == ApiErrors.NO_DISH_IMAGE -> resources.getString(R.string.recipe_report_image_none)
+            r is ApiResult.Failed && r.error == ApiErrors.TOO_MANY_REPORTS -> resources.getString(R.string.recipe_report_image_limit)
+            r is ApiResult.Failed && isMissingRoute(r) -> resources.getString(R.string.recipe_report_image_unsupported)
+            else -> apiErrorText(context, r)
+        }
+        if (r is ApiResult.Ok) reportComment = ""
+    }
     // tags are assigned without the edit lock, online only
     fun saveTags(tags: List<String>) = scope.launch {
         picking = false
@@ -647,10 +666,35 @@ fun RecipeDetailScreen(
                         modifier = Modifier.clickable { runCatching { uri.openUri(url) } })
                 }
             }
+            if (cached?.thumbnailGenerated == true && settings.hasBackend) {
+                TextButton(onClick = { if (settings.signedIn && !cached.bundled) reporting = true else onGate() }) {
+                    Text(stringResource(R.string.recipe_report_image), color = color)
+                }
+            }
             if (!settings.hasBackend || !settings.signedIn || cached?.bundled == true) return
             // no "read again with AI" here (user, 2026-12-02): a recipe exists, so the reading worked; another one
             // costs money and changes nothing. A failed reading is retried from "Czeka na Ciebie".
             TextButton(onClick = onStats) { Text(stringResource(R.string.stats_title), color = color) }
+        }
+        if (reporting) {
+            AlertDialog(
+                onDismissRequest = { if (!reportSending) reporting = false },
+                title = { Text(stringResource(R.string.recipe_report_image_title)) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text(stringResource(R.string.recipe_report_image_text))
+                        OutlinedTextField(reportComment, { reportComment = it.take(500) },
+                            label = { Text(stringResource(R.string.recipe_report_image_hint)) },
+                            minLines = 2, maxLines = 5, modifier = Modifier.fillMaxWidth())
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { sendReport() }, enabled = !reportSending) { Text(stringResource(R.string.send)) }
+                },
+                dismissButton = {
+                    TextButton(onClick = { reporting = false }, enabled = !reportSending) { Text(stringResource(R.string.cancel)) }
+                },
+            )
         }
         if (picking && cached != null) {
             TagPickerDialog(catalog, cached.tags, onDismiss = { picking = false },

@@ -194,6 +194,14 @@
     <string name="reread_done">Perskaityta iš naujo.</string>
     <string name="reread_still_running">Vis dar skaitoma – pranešiu pranešimu.</string>
     <string name="reread_unsupported">Serveris dar nepalaiko skaitymo iš naujo su DI.</string>
+    <string name="recipe_report_image">Pranešti apie iliustraciją</string>
+    <string name="recipe_report_image_title">Pranešti apie DI iliustraciją</string>
+    <string name="recipe_report_image_text">Šį paveikslėlį sugeneravo DI. Papasakok, kas jame negerai (neprivaloma); peržiūrėsime pranešimą.</string>
+    <string name="recipe_report_image_hint">Komentaras</string>
+    <string name="recipe_report_image_sent">Ačiū, peržiūrėsime pranešimą.</string>
+    <string name="recipe_report_image_none">Šiame recepte DI iliustracijos nebėra.</string>
+    <string name="recipe_report_image_limit">Šiandien per daug pranešimų. Pabandyk dar kartą rytoj.</string>
+    <string name="recipe_report_image_unsupported">Serveris dar nepalaiko pranešimų.</string>
     <string name="stats_title">Statistika išmaniesiems</string>
     <string name="stats_unsupported">Serveris dar nepalaiko statistikos.</string>
     <string name="discard">Atmesti (ne receptas)</string>

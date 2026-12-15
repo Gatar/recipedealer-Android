@@ -194,6 +194,14 @@
     <string name="reread_done">Odczytano ponownie.</string>
     <string name="reread_still_running">Odczyt wciąż trwa – dam znać powiadomieniem.</string>
     <string name="reread_unsupported">Serwer nie obsługuje jeszcze ponownego odczytu AI.</string>
+    <string name="recipe_report_image">Zgłoś ilustrację</string>
+    <string name="recipe_report_image_title">Zgłoś ilustrację AI</string>
+    <string name="recipe_report_image_text">Ten obrazek wygenerowała AI. Napisz, co jest z nim nie tak (opcjonalnie); sprawdzimy zgłoszenie.</string>
+    <string name="recipe_report_image_hint">Komentarz</string>
+    <string name="recipe_report_image_sent">Dziękujemy, sprawdzimy zgłoszenie.</string>
+    <string name="recipe_report_image_none">Ten przepis nie ma już ilustracji AI.</string>
+    <string name="recipe_report_image_limit">Za dużo zgłoszeń dzisiaj. Spróbuj jutro.</string>
+    <string name="recipe_report_image_unsupported">Serwer nie obsługuje jeszcze zgłoszeń.</string>
     <string name="stats_title">Statystyki dla nerdów</string>
     <string name="stats_unsupported">Serwer nie obsługuje jeszcze statystyk.</string>
     <string name="discard">Odrzuć (to nie przepis)</string>

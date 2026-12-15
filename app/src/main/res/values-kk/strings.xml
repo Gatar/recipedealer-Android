@@ -188,6 +188,14 @@
     <string name="reread_done">Қайта оқылды.</string>
     <string name="reread_still_running">Әлі оқылып жатыр – хабарландырумен хабарлаймын.</string>
     <string name="reread_unsupported">Сервер ЖИ арқылы қайта оқуды әлі қолдамайды.</string>
+    <string name="recipe_report_image">Иллюстрацияға шағым</string>
+    <string name="recipe_report_image_title">ЖИ иллюстрациясына шағым</string>
+    <string name="recipe_report_image_text">Бұл суретті ЖИ жасаған. Онда не дұрыс емес екенін жазыңыз (міндетті емес); шағымды қарап шығамыз.</string>
+    <string name="recipe_report_image_hint">Пікір</string>
+    <string name="recipe_report_image_sent">Рақмет, шағымды қарап шығамыз.</string>
+    <string name="recipe_report_image_none">Бұл рецептте ЖИ иллюстрациясы енді жоқ.</string>
+    <string name="recipe_report_image_limit">Бүгін шағым тым көп. Ертең қайталап көріңіз.</string>
+    <string name="recipe_report_image_unsupported">Сервер шағымдарды әлі қолдамайды.</string>
     <string name="stats_title">Қызық статистика</string>
     <string name="stats_unsupported">Сервер статистиканы әлі қолдамайды.</string>
     <string name="discard">Алып тастау (рецепт емес)</string>

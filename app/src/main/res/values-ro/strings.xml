@@ -191,6 +191,14 @@
     <string name="reread_done">Citită din nou.</string>
     <string name="reread_still_running">Încă se citește – te anunț printr-o notificare.</string>
     <string name="reread_unsupported">Serverul nu acceptă încă citirea repetată cu IA.</string>
+    <string name="recipe_report_image">Raportează ilustrația</string>
+    <string name="recipe_report_image_title">Raportează ilustrația IA</string>
+    <string name="recipe_report_image_text">Această imagine a fost generată de IA. Spune-ne ce nu e în regulă (opțional); vom analiza raportul.</string>
+    <string name="recipe_report_image_hint">Comentariu</string>
+    <string name="recipe_report_image_sent">Mulțumim, vom analiza raportul.</string>
+    <string name="recipe_report_image_none">Această rețetă nu mai are o ilustrație IA.</string>
+    <string name="recipe_report_image_limit">Prea multe rapoarte astăzi. Încearcă din nou mâine.</string>
+    <string name="recipe_report_image_unsupported">Serverul nu acceptă încă rapoartele.</string>
     <string name="stats_title">Statistici pentru pasionați</string>
     <string name="stats_unsupported">Serverul nu acceptă încă statisticile.</string>
     <string name="discard">Renunță (nu e rețetă)</string>

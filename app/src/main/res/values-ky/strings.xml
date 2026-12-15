@@ -188,6 +188,14 @@
     <string name="reread_done">Кайра окулду.</string>
     <string name="reread_still_running">Дагы окулууда – эскертме менен кабарлайм.</string>
     <string name="reread_unsupported">Сервер ЖИ менен кайра окууну азырынча колдобойт.</string>
+    <string name="recipe_report_image">Иллюстрацияга даттануу</string>
+    <string name="recipe_report_image_title">ЖИ иллюстрациясына даттануу</string>
+    <string name="recipe_report_image_text">Бул сүрөттү ЖИ жараткан. Эмнеси туура эместигин жазыңыз (милдеттүү эмес); даттанууну карап чыгабыз.</string>
+    <string name="recipe_report_image_hint">Комментарий</string>
+    <string name="recipe_report_image_sent">Рахмат, даттанууну карап чыгабыз.</string>
+    <string name="recipe_report_image_none">Бул рецептте ЖИ иллюстрациясы жок.</string>
+    <string name="recipe_report_image_limit">Бүгүн даттануулар өтө көп. Эртең кайра аракет кылыңыз.</string>
+    <string name="recipe_report_image_unsupported">Сервер даттанууларды азырынча колдобойт.</string>
     <string name="stats_title">Кызыктуу статистика</string>
     <string name="stats_unsupported">Сервер статистиканы азырынча колдобойт.</string>
     <string name="discard">Четке кагуу (рецепт эмес)</string>

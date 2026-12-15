@@ -71,8 +71,11 @@ data class AppSettings(
     val detailThemed: Boolean = false,
     /** The tag column next to the recipe list. */
     val tagColumn: Boolean = true,
-    /** Recipe list layout: 0 = list, 1–3 = grid of photo cards with that many columns (3 only on a wide screen). */
-    val listColumns: Int = 0,
+    /**
+     * Recipe list layout: 0 = list, 1–3 = grid of photo cards with that many columns (3 only on a wide screen);
+     * null = never chosen: the screen's widest grid (2 on a phone, 3 on a tablet).
+     */
+    val listColumns: Int? = null,
     val colorTheme: ColorTheme = ColorTheme.SYSTEM,
     /** Uploads ask the server to translate a new recipe into the device language (header `Translate-To`). */
     val translateNew: Boolean = true,
@@ -83,7 +86,7 @@ data class AppSettings(
     fun maxListColumns(wide: Boolean) = if (wide) 3 else 2
 
     /** [listColumns] limited to what the screen offers (a tablet's 3 falls back to 2 on a phone). */
-    fun effectiveListColumns(wide: Boolean) = listColumns.coerceIn(0, maxListColumns(wide))
+    fun effectiveListColumns(wide: Boolean) = (listColumns ?: maxListColumns(wide)).coerceIn(0, maxListColumns(wide))
 
     fun detailLayout(wide: Boolean) = detailLayout ?: DetailLayout.default(wide)
 
@@ -148,7 +151,7 @@ class SettingsRepository(context: Context, private val environment: AppEnvironme
             putBoolean(DETAIL_THEMED, s.detailThemed)
             remove(TABLET_VIEW) // carried over into detailLayout by read()
             putBoolean(TAG_COLUMN, s.tagColumn)
-            putInt(LIST_COLUMNS, s.listColumns)
+            s.listColumns?.let { putInt(LIST_COLUMNS, it) } ?: remove(LIST_COLUMNS)
             putString(COLOR_THEME, s.colorTheme.name)
             putBoolean(TRANSLATE_NEW, s.translateNew)
         }
@@ -173,7 +176,7 @@ class SettingsRepository(context: Context, private val environment: AppEnvironme
         detailLayout = readDetailLayout(),
         detailThemed = prefs.getBoolean(DETAIL_THEMED, false),
         tagColumn = prefs.getBoolean(TAG_COLUMN, true),
-        listColumns = prefs.getInt(LIST_COLUMNS, 0),
+        listColumns = if (prefs.contains(LIST_COLUMNS)) prefs.getInt(LIST_COLUMNS, 0) else null,
         colorTheme = ColorTheme.entries.firstOrNull { it.name == prefs.getString(COLOR_THEME, null) } ?: ColorTheme.SYSTEM,
         translateNew = prefs.getBoolean(TRANSLATE_NEW, true),
     )

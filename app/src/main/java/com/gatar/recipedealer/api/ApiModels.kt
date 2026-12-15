@@ -279,6 +279,10 @@ data class CategoryChange(val name: String? = null, val title: String? = null, v
 @Serializable
 data class TagChange(val name: String? = null, val title: String? = null, val category: String? = null, val position: Int? = null)
 
+/** `POST /v1/recipes/{id}/dish-image/report` body; a null comment is left out. */
+@Serializable
+data class DishImageReport(val comment: String? = null)
+
 /** `PUT /v1/recipes/{id}/tags` body and answer. */
 @Serializable
 data class RecipeTags(val tags: List<String>)

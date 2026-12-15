@@ -182,6 +182,14 @@
     <string name="reread_done">U lexua përsëri.</string>
     <string name="reread_still_running">Ende po lexohet – do të të njoftoj.</string>
     <string name="reread_unsupported">Serveri ende nuk e mbështet leximin e ri me AI.</string>
+    <string name="recipe_report_image">Raporto ilustrimin</string>
+    <string name="recipe_report_image_title">Raporto ilustrimin nga AI</string>
+    <string name="recipe_report_image_text">Kjo foto është krijuar nga AI. Na trego çfarë nuk shkon (opsionale); do ta shqyrtojmë raportimin.</string>
+    <string name="recipe_report_image_hint">Koment</string>
+    <string name="recipe_report_image_sent">Faleminderit, do ta shqyrtojmë raportimin.</string>
+    <string name="recipe_report_image_none">Kjo recetë nuk shfaq më ilustrim nga AI.</string>
+    <string name="recipe_report_image_limit">Sot ka shumë raportime. Provo përsëri nesër.</string>
+    <string name="recipe_report_image_unsupported">Serveri ende nuk i mbështet raportimet.</string>
     <string name="stats_title">Statistika për entuziastët</string>
     <string name="stats_unsupported">Serveri ende nuk i mbështet statistikat.</string>
     <string name="discard">Hidhe (nuk është recetë)</string>
