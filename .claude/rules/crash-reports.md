@@ -15,9 +15,11 @@ Plan and decisions: `../docs/crash-reporting.md` (meta-repo); backend `POST /v1/
   environments, each file names its own) and always passes the crash on to the previous handler. Out of memory while
   building the report: written without messages and context.
 - `CrashReporter.afterStart` (IO, after the container): `ApplicationExitInfo` since `exitInfoSince` (the first start
-  only sets it, so old history is never reported): ANR (text dump), native crash (Tombstone protobuf as base64 from
-  API 31, decoded off the phone), `REASON_CRASH` only when the handler did not record that pid (`handledPids`),
-  low memory only when visible (never asks). Other exit reasons (`EXIT_SELF` incl. the environment switch,
+  only sets it, so old history is never reported), the app's own process only (WebView renderers are the package's
+  too): ANR (text dump), native crash (Tombstone protobuf as base64 from API 31, decoded off the phone; without one,
+  `tombstoneNote` says why in `exitDescription`: none from Android, unreadable, or over the limit), `REASON_CRASH`
+  only when the handler did not record that pid (`handledPids`) and no native crash of that pid is in the list
+  (Samsung, Android 17, records a native crash twice), low memory only when visible (never asks). Other exit reasons (`EXIT_SELF` incl. the environment switch,
   `USER_REQUESTED`, updates) are ignored.
 - Consent (`CrashConsent`, own prefs `crash-reports`, a device setting): `UNASKED` (files kept, the dialog may ask,
   at most once a day), `ALWAYS` (dialog "Wysyłaj zawsze" or the Settings switch), `NEVER` ("Nie wysyłaj" or the switch

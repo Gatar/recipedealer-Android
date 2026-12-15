@@ -173,8 +173,12 @@ object CrashReporter {
             return
         }
         if (consent.current != CrashConsent.State.NEVER) {
-            val handled = consent.handledPids()
-            infos.filter { it.timestamp > since }.sortedBy { it.timestamp }.forEach { info ->
+            // the app's own process only (WebView's sandboxed renderers are the package's too)
+            val fresh = infos.filter { it.timestamp > since && it.processName == context.packageName }
+            // some phones (Samsung, Android 17) also record a native crash as REASON_CRASH of the same pid
+            val handled = consent.handledPids() +
+                fresh.filter { it.reason == ApplicationExitInfo.REASON_CRASH_NATIVE }.map { it.pid }
+            fresh.sortedBy { it.timestamp }.forEach { info ->
                 report(info, handled)?.let { store.write(it) }
             }
         }
@@ -200,15 +204,34 @@ object CrashReporter {
                 CrashText.middle(it.decodeToString(), CrashText.MAX_DUMP_BYTES)
             })
             CrashKinds.NATIVE_CRASH -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                report = report.copy(nativeTombstone = trace(info)?.takeIf { it.size <= MAX_TOMBSTONE_BYTES }
-                    ?.let { Base64.encodeToString(it, Base64.NO_WRAP) })
+                val read = readTrace(info)
+                val tombstone = read.getOrNull()?.takeIf { it.size <= MAX_TOMBSTONE_BYTES }
+                report = report.copy(
+                    nativeTombstone = tombstone?.let { Base64.encodeToString(it, Base64.NO_WRAP) },
+                    exitDescription = listOfNotNull(info.description, tombstoneNote(read))
+                        .joinToString("; ").ifEmpty { null }?.let { CrashText.middle(it, 1024) },
+                )
             }
         }
         return StoredCrash(environment.name, info.pid, askable = kind != CrashKinds.LOW_MEMORY, report = report)
     }
 
-    private fun trace(info: ApplicationExitInfo): ByteArray? =
-        runCatching { info.traceInputStream?.use { it.readUpTo(MAX_TRACE_READ) } }.getOrNull()
+    private fun readTrace(info: ApplicationExitInfo): Result<ByteArray?> =
+        runCatching { info.traceInputStream?.use { it.readUpTo(MAX_TRACE_READ) } }
+
+    private fun trace(info: ApplicationExitInfo): ByteArray? = readTrace(info).getOrNull()
+
+    /**
+     * Why a native crash report carries no tombstone (null when it carries one), in its exit description: the
+     * dashboard shows whether Android gave none, it could not be read, or it was over the server's limit.
+     */
+    internal fun tombstoneNote(read: Result<ByteArray?>): String? {
+        read.exceptionOrNull()?.let { return "tombstone unreadable: ${it.javaClass.name}" }
+        val bytes = read.getOrNull() ?: return "no tombstone from Android"
+        if (bytes.size <= MAX_TOMBSTONE_BYTES) return null
+        val size = if (bytes.size >= MAX_TRACE_READ) "at least ${bytes.size}" else "${bytes.size}"
+        return "tombstone of $size bytes left out (limit $MAX_TOMBSTONE_BYTES)"
+    }
 
     /** `readNBytes` needs API 33. */
     private fun InputStream.readUpTo(max: Int): ByteArray {

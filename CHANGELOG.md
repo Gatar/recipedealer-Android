@@ -165,8 +165,15 @@ History moved out of `CLAUDE.md` (2026-11-30). New releases are added here (`rel
   (API 37) against production: 4 reports arrived (main thread, background thread, native, out of memory; obfuscated,
   readable with `scripts/retrace-crash.sh`), the ANR test recovered without being killed there (no report, by design)
   and the native report carried no tombstone (the emulator linked none); then 2.8.0 installed over it: list,
-  detail, all settings tabs, a share (local only, deleted), no crash. The release APK itself is not installed on the
-  household's devices yet.
+  detail, all settings tabs, a share (local only, deleted), no crash. The release APK itself is installed on the user's
+  phone (Samsung S25, Android 17) on 2026-12-15: all five crash tests arrived.
+- 2.8.1 (versionCode 23, 2026-12-15): crash reports fixes from the S25 test: a native crash is no longer also
+  reported as an empty "crash" (Samsung records both for one pid), only the app's own process is read (not WebView
+  renderers), and a native report without a tombstone says why in `exitDescription` (none from Android, unreadable,
+  or its size over the limit). Mapping: `../apk/RecipeDealer-2.8.1-mapping.txt`. Verified: JVM tests (222), lint;
+  release on the emulator (API 37) against production, installed over 2.8.0: list, detail, native crash test →
+  report "tombstone of 460256 bytes left out (limit 196592)", no other crash. The release APK itself is not installed
+  on the household's devices yet.
 - M1 skeleton: done (share target + routing, capture model + schema + contract tests, local sender, capture list).
 - M2 web capture: done. Verified on the emulator: kwestiasmaku (timeout trigger, heuristic groups), recipetineats
   (WPRM groups + JSON-LD), allrecipes, aniagotuje (microdata), ChatGPT / Gemini / Claude share links, 6 shares at

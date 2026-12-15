@@ -99,6 +99,17 @@ class CrashReportingTest {
         assertNull(CrashContext.parseSummary(null))
     }
 
+    @Test fun tombstoneNoteSaysWhyANativeReportHasNoTombstone() {
+        assertNull(CrashReporter.tombstoneNote(Result.success(ByteArray(1000))))
+        assertEquals("no tombstone from Android", CrashReporter.tombstoneNote(Result.success(null)))
+        assertEquals("tombstone unreadable: java.lang.SecurityException",
+            CrashReporter.tombstoneNote(Result.failure(SecurityException("denied"))))
+        assertTrue(CrashReporter.tombstoneNote(Result.success(ByteArray(300_000)))!!
+            .startsWith("tombstone of 300000 bytes left out (limit "))
+        assertTrue(CrashReporter.tombstoneNote(Result.success(ByteArray(1024 * 1024)))!!
+            .startsWith("tombstone of at least 1048576 bytes"))
+    }
+
     /** SharedPreferences in memory (no Robolectric in the JVM tests). */
     private class MemoryPrefs : SharedPreferences {
         val map = mutableMapOf<String, Any?>()
