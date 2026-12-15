@@ -180,6 +180,15 @@ History moved out of `CLAUDE.md` (2026-11-30). New releases are added here (`rel
   Verified: JVM tests (223), lint; release on the emulator (API 37) against production, installed over 2.8.1: list,
   detail, native crash test → report with a 103,948-character tombstone (460,679 bytes unpacked, SIGSEGV, app
   frames), no other crash. The release APK itself is not installed on the household's devices yet.
+- 2.9.0 (versionCode 25, 2026-12-15): "Zgłoś ilustrację" in the recipe detail footer for recipes with an AI sketch
+  (dialog with an optional comment, `POST /v1/recipes/{id}/dish-image/report`; backend 18207c9, on stage, production
+  waits for the user's promotion; an older backend gives "server does not support reports yet"); a recipe list layout
+  never chosen = 2-column grid on a phone, 3 on a tablet. Texts in all languages. Mapping:
+  `../apk/RecipeDealer-2.9.0-mapping.txt`. Verified: JVM tests (223), lint; debug build on the emulator (API 37)
+  against stage (fresh install: grid default, preview gate, report "apple pie" twice → 202, layout toggle); release
+  re-signed with the debug key against stage: list, detail, report "potato pancakes", settings, layout toggle, URL
+  share → capture accepted, no R8 errors in logcat. Not on production yet; the release APK itself is not installed
+  on the household's devices yet.
 - M1 skeleton: done (share target + routing, capture model + schema + contract tests, local sender, capture list).
 - M2 web capture: done. Verified on the emulator: kwestiasmaku (timeout trigger, heuristic groups), recipetineats
   (WPRM groups + JSON-LD), allrecipes, aniagotuje (microdata), ChatGPT / Gemini / Claude share links, 6 shares at
