@@ -36,10 +36,14 @@ android {
             "\"362260217134-h3p2vpbud1peq0gnq940447v3v0cfusc.apps.googleusercontent.com\"")
     }
 
-    // Release key outside both repos (`../signing/`, see CLAUDE.md "Release APK"); without it the release stays unsigned.
+    // Keys outside both repos (`../signing/`, see CLAUDE.md "Release APK"); without them the release stays unsigned.
+    // The APK handed out as a file is signed with the app signing key; the App Bundle for Play Console with the
+    // separate upload key (Google re-signs it with the app signing key, Play App Signing).
     val signingDir = rootProject.file("../signing")
     val releaseKeystore = File(signingDir, "recipedealer-release.jks")
     val releasePassword = File(signingDir, "store-password.txt")
+    val uploadKeystore = File(signingDir, "recipedealer-upload.jks")
+    val uploadPassword = File(signingDir, "upload-password.txt")
     signingConfigs {
         if (releaseKeystore.exists() && releasePassword.exists()) {
             create("release") {
@@ -50,7 +54,18 @@ android {
                 keyPassword = storePassword
             }
         }
+        if (uploadKeystore.exists() && uploadPassword.exists()) {
+            create("upload") {
+                storeFile = uploadKeystore
+                storeType = "pkcs12"
+                storePassword = uploadPassword.readText().trim()
+                keyAlias = "upload"
+                keyPassword = storePassword
+            }
+        }
     }
+    // An App Bundle build (`bundleRelease`) in this Gradle invocation: build the APK and the AAB in separate runs.
+    val buildingBundle = gradle.startParameter.taskNames.any { it.contains("bundle", ignoreCase = true) }
 
     buildTypes {
         // test builds keep the last release's number: the suffix tells them apart in the system's app info
@@ -61,11 +76,12 @@ android {
             (project.findProperty("serverUrl") as String?)?.let { buildConfigField("String", "SERVER_URL_STAGE", "\"$it\"") }
         }
         release {
-            signingConfigs.findByName("release")?.let { signingConfig = it }
+            // Never the app signing key for a bundle: Play Console rejects an AAB not signed with the upload key.
+            signingConfigs.findByName(if (buildingBundle) "upload" else "release")?.let { signingConfig = it }
             // The APK handed out as a file carries only arm64 (phones, tablet SM-X200, the emulators): the OCR
             // library is ~11 MB per architecture. An App Bundle (`bundleRelease`) keeps every architecture: Play
             // sends each phone only its own, including 32-bit armeabi-v7a phones.
-            if (gradle.startParameter.taskNames.none { it.contains("bundle", ignoreCase = true) }) {
+            if (!buildingBundle) {
                 ndk { abiFilters += "arm64-v8a" }
             }
             // R8 over the whole app (code and resources). Never limit it with `packageScope`: optimizing only

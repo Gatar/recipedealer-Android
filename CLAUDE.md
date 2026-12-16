@@ -104,6 +104,12 @@ in "Czeka na Ciebie"). An unusable one stays on the phone as failed. Instrumente
 - Signing key outside both repos: `../signing/recipedealer-release.jks` (PKCS12, alias `recipedealer`) + its password
   in `../signing/store-password.txt`; `app/build.gradle.kts` picks them up, without them the release is unsigned.
   Losing the key = no updates (uninstall + new login). The user keeps a backup. Never commit or print the password.
+  Play Store AABs are signed with a separate upload key, `../signing/recipedealer-upload.jks` (alias `upload`,
+  password in `upload-password.txt`); Google re-signs them with the release key (Play App Signing,
+  `../docs/play-store-app.md` §3). `app/build.gradle.kts` picks the upload key when the Gradle run names a
+  `bundle*` task: build the AAB and the APK in separate runs, or the APK gets the upload key too. In the sandbox
+  `bundleRelease` fails in `packageReleaseBundle` ("ZipBuilder-….zip.tmp: Operation not permitted", bundletool uses
+  the system temp dir): add `"-Dorg.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8 -Djava.io.tmpdir=$TMPDIR"`.
 - Build: `./gradlew :app:assembleRelease` (in the sandbox add `-x lintVitalAnalyzeRelease -x lintVitalReportRelease
   -x lintVitalRelease`: lint downloads its deps). Copy to `../apk/RecipeDealer-<versionName>.apk`.
 - The release runs R8 (code + resources, obfuscated; rules in `app/src/main/keepRules/*.keep`) and carries only
