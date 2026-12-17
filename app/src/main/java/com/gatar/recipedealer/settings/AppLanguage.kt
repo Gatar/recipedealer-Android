@@ -77,6 +77,8 @@ object AppLanguage {
 
     private fun configured(base: Configuration, tag: String?): Configuration = Configuration(base).apply {
         setLocales(if (tag == null) LocaleList(systemLocale()) else LocaleList.forLanguageTags(tag))
+        // setLocales leaves the layout direction as it was: Arabic stayed left-to-right on Android 11-12 (D5-11)
+        setLayoutDirection(locales[0])
     }
 
     private fun systemLocale(): Locale = android.content.res.Resources.getSystem().configuration.locales[0]

@@ -1,5 +1,8 @@
 package com.gatar.recipedealer.ui
 
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.ui.focus.onFocusChanged
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -151,6 +154,8 @@ fun EmailCodeLogin(
     }
 
     val wrong = email.isNotBlank() && !Emails.valid(email)
+    // small screens: the keyboard covered "Send code" until the user scrolled (D5-6)
+    val sendButton = remember { BringIntoViewRequester() }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedTextField(
             value = email, onValueChange = { email = it; if (sentTo != null && it.trim() != sentTo) sentTo = null },
@@ -160,10 +165,13 @@ fun EmailCodeLogin(
             singleLine = true,
             enabled = enabled && !busy,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, autoCorrectEnabled = false),
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().onFocusChanged {
+                if (it.isFocused) scope.launch { delay(KEYBOARD_SETTLE_MS); sendButton.bringIntoView() }
+            },
         )
         if (sentTo == null) {
-            Button(onClick = ::send, enabled = enabled && !busy && Emails.valid(email), modifier = Modifier.fillMaxWidth()) {
+            Button(onClick = ::send, enabled = enabled && !busy && Emails.valid(email),
+                modifier = Modifier.fillMaxWidth().bringIntoViewRequester(sendButton)) {
                 Text(stringResource(if (busy) R.string.login_working else R.string.email_send_code))
             }
         } else {
@@ -198,6 +206,8 @@ fun EmailCodeLogin(
 
 private const val CODE_LENGTH = 6
 private const val RESEND_SECONDS = 60
+/** The keyboard animates in for ~250 ms; scrolling earlier uses the old height. */
+private const val KEYBOARD_SETTLE_MS = 400L
 
 /** [apiErrorText] with the address's domain for `email_domain_invalid`. */
 fun accountErrorFor(context: Context, r: ApiResult<*>, email: String? = null): String? =

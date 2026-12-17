@@ -1,5 +1,7 @@
 package com.gatar.recipedealer.ui
 
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.foundation.text.KeyboardActions
 import android.content.Context
 import android.net.Uri
 import android.provider.DocumentsContract
@@ -560,6 +562,11 @@ fun AccountDialogs(state: AccountState) {
     }
     state.rename?.let { r ->
         var name by remember(r) { mutableStateOf(r.initial) }
+        val canSave = name.isNotBlank() && name.trim() != r.initial
+        fun save() {
+            state.rename = null
+            state.run({ c -> r.save(c, name.trim()) })
+        }
         AlertDialog(
             onDismissRequest = { state.rename = null },
             title = { Text(r.title) },
@@ -568,14 +575,13 @@ fun AccountDialogs(state: AccountState) {
                     value = name, onValueChange = { if (it.length <= r.maxLength) name = it },
                     label = { Text(r.label) },
                     singleLine = true,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                    // with a large font the keyboard covers the dialog's buttons (D5-6): the keyboard's ✓ saves
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { if (canSave) save() }),
                 )
             },
             confirmButton = {
-                TextButton(enabled = name.isNotBlank() && name.trim() != r.initial, onClick = {
-                    state.rename = null
-                    state.run({ c -> r.save(c, name.trim()) })
-                }) { Text(stringResource(R.string.save)) }
+                TextButton(enabled = canSave, onClick = ::save) { Text(stringResource(R.string.save)) }
             },
             dismissButton = { TextButton(onClick = { state.rename = null }) { Text(stringResource(R.string.cancel)) } },
         )

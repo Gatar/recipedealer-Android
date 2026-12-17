@@ -156,7 +156,8 @@ private fun metaStyle(large: Boolean): TextStyle {
 
 @Composable
 private fun metaLines(recipe: Recipe) = listOfNotNull(
-    recipe.servings?.text?.let { stringResource(R.string.meta_servings, it) },
+    // isolated: "2 porcje" after an Arabic label read "porcje 2"
+    recipe.servings?.text?.let { stringResource(R.string.meta_servings, "\u2068$it\u2069") },
     recipe.times.prepMinutes?.let { stringResource(R.string.meta_prep, it) },
     recipe.times.cookMinutes?.let { stringResource(R.string.meta_cook, it) },
     recipe.times.totalMinutes?.let { stringResource(R.string.meta_total, it) },
@@ -178,7 +179,8 @@ private fun titleFits(cached: CachedRecipe, recipe: Recipe, large: Boolean, widt
 @Composable
 private fun TitleCard(cached: CachedRecipe, recipe: Recipe, large: Boolean, modifier: Modifier, marks: List<IntRange>) {
     Card(modifier) {
-        Text(marked(cached.title ?: stringResource(R.string.untitled), marks), style = titleStyle(large).byContent(), color = Ink)
+        Text(marked(cached.title ?: stringResource(R.string.untitled), marks), style = titleStyle(large).byContent(), color = Ink,
+            modifier = Modifier.fillMaxWidth())
         val metaStyle = metaStyle(large)
         metaLines(recipe).forEach { Text(it, style = metaStyle, color = InkMuted) }
     }
@@ -228,7 +230,8 @@ private fun Groups(groups: List<Group>, marks: List<List<IntRange>>?, line: (Int
     var flat = 0
     groups.forEach { g ->
         g.name?.let {
-            Text(it, style = MaterialTheme.typography.titleLarge.byContent(), color = Ink, modifier = Modifier.padding(top = 6.dp))
+            Text(it, style = MaterialTheme.typography.titleLarge.byContent(), color = Ink,
+                modifier = Modifier.fillMaxWidth().padding(top = 6.dp))
         }
         g.items.forEachIndexed { i, item ->
             val full = line(i, item)
@@ -240,12 +243,15 @@ private fun Groups(groups: List<Group>, marks: List<List<IntRange>>?, line: (Int
 
 @Composable
 private fun MarkedText(prefix: String, text: String, marks: List<IntRange>) {
-    Text(marked(text, marks, prefix), style = MaterialTheme.typography.bodyLarge.byContent(), color = Ink)
+    Text(marked(text, marks, prefix), style = MaterialTheme.typography.bodyLarge.byContent(), color = Ink,
+        modifier = Modifier.fillMaxWidth())
 }
 
 /**
  * The recipe's own text runs in its own direction, not the app's: a Polish ingredient in the Arabic UI read
- * "g mielonej wieprzowiny 300 – 250 •" (D1-9). Compose's default follows the layout direction.
+ * "g mielonej wieprzowiny 300 – 250 •" (D1-9). Compose's default follows the layout direction. Such texts fill the
+ * width, so every line of a recipe aligns the same way (a short line sat at the layout's start, a wrapped one at
+ * the text's).
  */
 private fun TextStyle.byContent() = copy(textDirection = TextDirection.Content)
 
