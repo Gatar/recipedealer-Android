@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -50,6 +51,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalUriHandler
@@ -91,6 +96,11 @@ fun SettingsScreen(onBack: () -> Unit, onTags: () -> Unit, onLogin: () -> Unit) 
             state.error = null
         } else if (tab != 0 && (state.me == null || tab == HOUSEHOLD_TAB) && !state.busy) state.reload()
     }
+    // back from another app or screen: a handover proposed meanwhile shows without restarting the app (PAIR-1)
+    val resumeScope = rememberCoroutineScope()
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        if (tab != 0 && !account.needsLogin && !state.busy && state.me != null) resumeScope.launch { state.reload() }
+    }
 
     AccountDialogs(state)
 
@@ -112,7 +122,7 @@ fun SettingsScreen(onBack: () -> Unit, onTags: () -> Unit, onLogin: () -> Unit) 
                     }
             }
             Column(
-                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+                Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 when {
@@ -134,13 +144,16 @@ private fun LegalLinks() {
     val uri = LocalUriHandler.current
     HorizontalDivider()
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        TextButton(onClick = { uri.openUri(PRIVACY_URL) }) { Text(stringResource(R.string.legal_privacy)) }
-        TextButton(onClick = { uri.openUri(TERMS_URL) }) { Text(stringResource(R.string.legal_terms)) }
+        TextButton(onClick = { uri.openUri(legalUrl(PRIVACY_URL)) }) { Text(stringResource(R.string.legal_privacy)) }
+        TextButton(onClick = { uri.openUri(legalUrl(TERMS_URL)) }) { Text(stringResource(R.string.legal_terms)) }
     }
 }
 
 private const val PRIVACY_URL = "https://recipedealer.com/privacy.html"
 private const val TERMS_URL = "https://recipedealer.com/terms.html"
+
+/** The pages are Polish with an English section (`#en`): every language but Polish opens the English one (D5-5). */
+private fun legalUrl(url: String) = if (java.util.Locale.getDefault().language == "pl") url else "$url#en"
 
 @Composable
 private fun LoggedOut(rejected: Boolean, onLogin: () -> Unit) {
@@ -251,7 +264,7 @@ private fun ServerSection(account: AppSettings) {
     health?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
     if (!allowed) return
     EnvironmentSwitch()
-    CrashTests()
+    if (environments.productionAllowed) CrashTests()
 }
 
 /** Every kind of crash the reports know, for testing them in any build (debug builds report only on stage). */
@@ -385,12 +398,14 @@ private tailrec fun android.content.Context.findActivity(): android.app.Activity
 
 @Composable
 private fun SwitchRow(title: String, desc: String, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    // the whole row is the switch: TalkBack reads the title with it (D2-7), and a tap on the text toggles too
+    Row(Modifier.fillMaxWidth().toggleable(value = checked, role = Role.Switch, onValueChange = onChange),
+        verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyLarge)
             Text(desc, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Switch(checked = checked, onCheckedChange = onChange)
+        Switch(checked = checked, onCheckedChange = null)
     }
 }
 

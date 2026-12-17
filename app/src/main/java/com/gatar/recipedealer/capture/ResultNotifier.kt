@@ -18,6 +18,11 @@ object ResultNotifier {
      * server decides; one it cannot place waits in "Czeka na Ciebie"). An unusable one stays here as failed.
      */
     fun finish(context: Context, entry: CaptureEntry, send: (String) -> Unit) {
+        if (entry.state.waitingForNetwork) {
+            Notifications.failed(context, entry, context.getString(R.string.notif_waiting_network))
+            NetworkRetry.schedule(context)
+            return
+        }
         val sending = entry.capture?.let(::isUsable) ?: false
         notify(context, entry)
         if (sending) send(entry.id)

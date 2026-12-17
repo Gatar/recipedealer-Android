@@ -49,7 +49,10 @@ class ShareActivity : ComponentActivity() {
         }
         lifecycleScope.launch {
             when (val it = CaptureLauncher.launch(this@ShareActivity, request, inApp = false)) {
-                CaptureLauncher.Outcome.BACKGROUND -> Toast.makeText(this@ShareActivity, R.string.share_toast, Toast.LENGTH_SHORT).show()
+                // several photos are read as pages of one recipe (D4-3): say so, the other dishes would vanish silently
+                CaptureLauncher.Outcome.BACKGROUND -> if (request.files.count { f -> f.mimeType?.startsWith("image/") == true } > 1)
+                    Toast.makeText(this@ShareActivity, R.string.share_toast_photos, Toast.LENGTH_LONG).show()
+                    else Toast.makeText(this@ShareActivity, R.string.share_toast, Toast.LENGTH_SHORT).show()
                 CaptureLauncher.Outcome.NOTHING -> Toast.makeText(this@ShareActivity, R.string.share_nothing, Toast.LENGTH_LONG).show()
                 CaptureLauncher.Outcome.OPENED -> Unit
                 is CaptureLauncher.Outcome.Refused -> Toast.makeText(this@ShareActivity, it.message, Toast.LENGTH_LONG).show()

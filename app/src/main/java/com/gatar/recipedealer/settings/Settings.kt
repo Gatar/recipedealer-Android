@@ -47,6 +47,8 @@ data class AppSettings(
      * default household). A login into another household empties the cache.
      */
     val householdId: String = "",
+    /** The household's recipe limit from the last `GET /v1/me` (samples not counted); null = no limit or not known. */
+    val recipeLimit: Int? = null,
     /** The server rejected [token] (401): the welcome screen opens until a new login. */
     val authRejected: Boolean = false,
     /** With [authRejected]: the reason of a 401 `device_revoked` ([com.gatar.recipedealer.api.RevokeReasons]); blank otherwise. */
@@ -140,6 +142,7 @@ class SettingsRepository(context: Context, private val environment: AppEnvironme
             putString(RESTORABLE_UNTIL, s.restorableUntil)
             putString(DEVICE_NAME, s.deviceName.trim())
             putString(HOUSEHOLD_ID, s.householdId)
+            s.recipeLimit?.let { putInt(RECIPE_LIMIT, it) } ?: remove(RECIPE_LIMIT)
             putBoolean(AUTH_REJECTED, s.authRejected)
             putBoolean(WELCOME_SKIPPED, s.welcomeSkipped)
             putBoolean(RESTORE_CHECKED, s.restoreChecked)
@@ -169,6 +172,7 @@ class SettingsRepository(context: Context, private val environment: AppEnvironme
         restorableUntil = session.getString(RESTORABLE_UNTIL, "").orEmpty(),
         deviceName = session.getString(DEVICE_NAME, "").orEmpty(),
         householdId = session.getString(HOUSEHOLD_ID, "").orEmpty(),
+        recipeLimit = if (session.contains(RECIPE_LIMIT)) session.getInt(RECIPE_LIMIT, 0) else null,
         authRejected = session.getBoolean(AUTH_REJECTED, false),
         welcomeSkipped = session.getBoolean(WELCOME_SKIPPED, false),
         restoreChecked = session.getBoolean(RESTORE_CHECKED, false),
@@ -195,6 +199,7 @@ class SettingsRepository(context: Context, private val environment: AppEnvironme
         const val RESTORABLE_UNTIL = "restorableUntil"
         const val DEVICE_NAME = "deviceName"
         const val HOUSEHOLD_ID = "householdId"
+        const val RECIPE_LIMIT = "recipeLimit"
         const val AUTH_REJECTED = "authRejected"
         const val WELCOME_SKIPPED = "welcomeSkipped"
         const val RESTORE_CHECKED = "restoreChecked"

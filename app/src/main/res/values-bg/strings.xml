@@ -339,7 +339,7 @@
     </plurals>
     <string name="api_llm_budget_exceeded">ИИ не може да прочете това споделяне сега: домакинството е изчерпало лимита си за ИИ (Настройки → Моето домакинство).</string>
     <string name="api_capture_id_taken">Сървърът вече има споделяне с този идентификатор от друго домакинство.</string>
-    <string name="reason_recipe_limit_reached">Новата рецепта чака: домакинството е достигнало лимита си на рецепти. Изтрий рецепта и избери отново „Нова рецепта“, или актуализирай съществуваща.</string>
+    <string name="reason_recipe_limit_reached">Новата рецепта чака: домакинството е достигнало лимита си на рецепти. Ще бъде запазена сама, щом изтриеш рецепта.</string>
     <string name="reason_llm_budget_exceeded">Домакинството е изчерпало лимита си за ИИ, а рецептата не можа да се прочете без ИИ. Четенето ще започне само, щом лимитът го позволи.</string>
     <string name="env_desc">Stage е тестов сървър с отделни профили, рецепти и споделяния. Превключването рестартира приложението.</string>
     <string name="env_prod">Продукция</string>
@@ -599,4 +599,15 @@
     <string name="capture_timeout">Обработката отне твърде дълго</string>
     <string name="settings_language">Език на приложението</string>
     <string name="language_system">Език на устройството</string>
+    <string name="limit_recipes_full_title">Няма място за нови рецепти</string>
+    <string name="limit_recipes_full">Домакинството е достигнало лимита на рецепти (%1$d). Изтрий рецепта, за да добавиш нова.</string>
+    <string name="share_toast_photos">Рецептата се запазва… Няколко снимки се четат като страници на една рецепта.</string>
+    <string name="new_recipe_gallery_hint">По една рецепта наведнъж: няколко снимки се четат като страници на същата рецепта.</string>
+    <string name="household_default_name">Дом</string>
+    <string name="notif_waiting_network">Няма интернет връзка. Страницата ще бъде прочетена, щом телефонът е онлайн.</string>
+    <string name="shares_waiting_network">При споделянето нямаше интернет връзка. Четенето и изпращането ще започнат сами, щом телефонът е онлайн.</string>
+    <string name="status_waiting_network">Чака интернет</string>
+    <string name="status_not_read">Не е прочетено</string>
+    <string name="api_no_connection">Няма връзка със сървъра. Провери интернет връзката.</string>
+    <string name="auth_too_many_codes">Изпратени са твърде много кодове. Опитай отново след час или използвай кода от имейл, който вече имаш.</string>
 </resources>

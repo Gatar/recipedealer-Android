@@ -344,7 +344,7 @@
     </plurals>
     <string name="api_llm_budget_exceeded">AI sada ne može pročitati ovo dijeljenje: kućanstvo je iskoristilo svoje ograničenje AI-ja (Postavke → Moje kućanstvo).</string>
     <string name="api_capture_id_taken">Poslužitelj već ima dijeljenje s ovim identifikatorom iz drugog kućanstva.</string>
-    <string name="reason_recipe_limit_reached">Novi recept čeka: kućanstvo je dosegnulo ograničenje recepata. Izbriši recept i ponovno odaberi „Novi recept” ili ažuriraj postojeći.</string>
+    <string name="reason_recipe_limit_reached">Novi recept čeka: kućanstvo je dosegnulo ograničenje recepata. Spremit će se sam čim izbrišeš neki recept.</string>
     <string name="reason_llm_budget_exceeded">Kućanstvo je iskoristilo ograničenje AI-ja, a recept nije bilo moguće pročitati bez AI-ja. Čitanje će početi samo kad ograničenje to dopusti.</string>
     <string name="env_desc">Stage je testni poslužitelj s odvojenim računima, receptima i dijeljenjima. Prebacivanje ponovno pokreće aplikaciju.</string>
     <string name="env_prod">Produkcija</string>
@@ -605,4 +605,15 @@
     <string name="capture_timeout">Obrada je trajala predugo</string>
     <string name="settings_language">Jezik aplikacije</string>
     <string name="language_system">Jezik uređaja</string>
+    <string name="limit_recipes_full_title">Nema mjesta za nove recepte</string>
+    <string name="limit_recipes_full">Kućanstvo je dosegnulo ograničenje recepata (%1$d). Izbriši neki recept i dodaj novi.</string>
+    <string name="share_toast_photos">Spremanje recepta… Više fotografija čita se kao stranice jednog recepta.</string>
+    <string name="new_recipe_gallery_hint">Jedan po jedan recept: više fotografija čita se kao stranice istog recepta.</string>
+    <string name="household_default_name">Dom</string>
+    <string name="notif_waiting_network">Nema internetske veze. Stranica će biti pročitana čim telefon bude online.</string>
+    <string name="shares_waiting_network">Pri dijeljenju nije bilo internetske veze. Čitanje i slanje počet će same čim telefon bude online.</string>
+    <string name="status_waiting_network">Čeka internet</string>
+    <string name="status_not_read">Nije pročitano</string>
+    <string name="api_no_connection">Nema veze s poslužiteljem. Provjeri internetsku vezu.</string>
+    <string name="auth_too_many_codes">Poslano je previše kodova. Pokušaj ponovno za sat vremena ili upotrijebi kod iz e-pošte koju već imaš.</string>
 </resources>

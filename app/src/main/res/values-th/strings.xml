@@ -334,7 +334,7 @@
     </plurals>
     <string name="api_llm_budget_exceeded">ตอนนี้ AI อ่านรายการแชร์นี้ไม่ได้ ครัวเรือนใช้โควตา AI หมดแล้ว (การตั้งค่า → ครัวเรือนของฉัน)</string>
     <string name="api_capture_id_taken">เซิร์ฟเวอร์มีรายการแชร์ที่ใช้ตัวระบุนี้จากครัวเรือนอื่นอยู่แล้ว</string>
-    <string name="reason_recipe_limit_reached">สูตรใหม่กำลังรออยู่ ครัวเรือนมีสูตรครบขีดจำกัดแล้ว ลบสูตรแล้วเลือก “สูตรใหม่” อีกครั้ง หรืออัปเดตสูตรที่มีอยู่</string>
+    <string name="reason_recipe_limit_reached">สูตรใหม่กำลังรออยู่ ครัวเรือนมีสูตรครบขีดจำกัดแล้ว สูตรจะถูกบันทึกเองทันทีที่คุณลบสูตรหนึ่ง</string>
     <string name="reason_llm_budget_exceeded">ครัวเรือนใช้โควตา AI หมดแล้ว และอ่านสูตรโดยไม่ใช้ AI ไม่ได้ การอ่านจะเริ่มเองเมื่อโควตาเปิดให้</string>
     <string name="env_desc">Stage คือเซิร์ฟเวอร์ทดสอบที่มีบัญชี สูตร และรายการแชร์แยกต่างหาก การสลับจะรีสตาร์ตแอป</string>
     <string name="env_prod">Production</string>
@@ -593,4 +593,15 @@
     <string name="capture_timeout">การประมวลผลใช้เวลานานเกินไป</string>
     <string name="settings_language">ภาษาของแอป</string>
     <string name="language_system">ภาษาของอุปกรณ์</string>
+    <string name="limit_recipes_full_title">ไม่มีที่ว่างสำหรับสูตรใหม่</string>
+    <string name="limit_recipes_full">ครัวเรือนมีสูตรครบขีดจำกัดแล้ว (%1$d) ลบสูตรหนึ่งเพื่อเพิ่มสูตรใหม่</string>
+    <string name="share_toast_photos">กำลังบันทึกสูตร… รูปหลายรูปจะถูกอ่านเป็นหน้าของสูตรเดียวกัน</string>
+    <string name="new_recipe_gallery_hint">ทีละหนึ่งสูตร: รูปหลายรูปจะถูกอ่านเป็นหน้าของสูตรเดียวกัน</string>
+    <string name="household_default_name">บ้าน</string>
+    <string name="notif_waiting_network">ไม่มีการเชื่อมต่ออินเทอร์เน็ต หน้านี้จะถูกอ่านทันทีที่โทรศัพท์ออนไลน์</string>
+    <string name="shares_waiting_network">ตอนแชร์ไม่มีการเชื่อมต่ออินเทอร์เน็ต การอ่านและการส่งจะเริ่มเองทันทีที่โทรศัพท์ออนไลน์</string>
+    <string name="status_waiting_network">รออินเทอร์เน็ต</string>
+    <string name="status_not_read">ยังไม่ได้อ่าน</string>
+    <string name="api_no_connection">เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต</string>
+    <string name="auth_too_many_codes">ส่งรหัสมากเกินไปแล้ว ลองใหม่ในอีกหนึ่งชั่วโมง หรือใช้รหัสจากอีเมลที่มีอยู่แล้ว</string>
 </resources>

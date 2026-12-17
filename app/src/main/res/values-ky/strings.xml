@@ -339,7 +339,7 @@
     </plurals>
     <string name="api_llm_budget_exceeded">ЖИ бул бөлүшүүнү азыр окуй албайт: үй-бүлө ЖИ лимитин толук колдонду (Жөндөөлөр → Менин үй-бүлөм).</string>
     <string name="api_capture_id_taken">Серверде башка үй-бүлөдөн келген ушундай идентификаторлуу бөлүшүү мурунтан бар.</string>
-    <string name="reason_recipe_limit_reached">Жаңы рецепт күтүүдө: үй-бүлө рецепт лимитине жетти. Рецептти өчүрүп, «Жаңы рецепт» баскычын кайра тандаңыз же бар рецептти жаңыртыңыз.</string>
+    <string name="reason_recipe_limit_reached">Жаңы рецепт күтүүдө: үй-бүлө рецепт лимитине жетти. Рецептти өчүрүшүңүз менен ал өзү сакталат.</string>
     <string name="reason_llm_budget_exceeded">Үй-бүлө ЖИ лимитин толук колдонду, ал эми рецептти ЖИ\'сиз окуу мүмкүн болгон жок. Лимит уруксат бергенде окуу өзү башталат.</string>
     <string name="env_desc">Stage – өзүнчө аккаунттары, рецепттери жана бөлүшүүлөрү бар сыноо сервери. Которгондо колдонмо кайра ишке кирет.</string>
     <string name="env_prod">Production</string>
@@ -599,4 +599,15 @@
     <string name="capture_timeout">Иштетүү өтө узакка созулду</string>
     <string name="settings_language">Колдонмонун тили</string>
     <string name="language_system">Түзмөктүн тили</string>
+    <string name="limit_recipes_full_title">Жаңы рецепттерге орун жок</string>
+    <string name="limit_recipes_full">Үй-бүлө рецепт лимитине жетти (%1$d). Жаңысын кошуу үчүн рецептти өчүрүңүз.</string>
+    <string name="share_toast_photos">Рецепт сакталууда… Бир нече сүрөт бир рецепттин беттери катары окулат.</string>
+    <string name="new_recipe_gallery_hint">Бир убакта бир рецепт: бир нече сүрөт ошол эле рецепттин беттери катары окулат.</string>
+    <string name="household_default_name">Үй</string>
+    <string name="notif_waiting_network">Интернет жок. Телефон тармакка туташысымен барак окулат.</string>
+    <string name="shares_waiting_network">Бөлүшүүдө интернет жок болгон. Телефон тармакка туташысымен окуу жана жөнөтүү өзү башталат.</string>
+    <string name="status_waiting_network">Интернетти күтүүдө</string>
+    <string name="status_not_read">Окулган жок</string>
+    <string name="api_no_connection">Серверге байланыш жок. Интернет байланышыңызды текшериңиз.</string>
+    <string name="auth_too_many_codes">Өтө көп код жөнөтүлдү. Бир сааттан кийин кайра аракет кылыңыз же сизде бар каттагы кодду колдонуңуз.</string>
 </resources>

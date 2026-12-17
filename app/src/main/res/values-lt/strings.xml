@@ -349,7 +349,7 @@
     </plurals>
     <string name="api_llm_budget_exceeded">DI dabar šio bendrinimo perskaityti negali: namų ūkis išnaudojo DI limitą (Nustatymai → Mano namų ūkis).</string>
     <string name="api_capture_id_taken">Serveryje jau yra bendrinimas su šiuo identifikatoriumi iš kito namų ūkio.</string>
-    <string name="reason_recipe_limit_reached">Naujas receptas laukia: namų ūkis pasiekė receptų limitą. Ištrink receptą ir vėl pasirink „Naujas receptas“ arba atnaujink esamą.</string>
+    <string name="reason_recipe_limit_reached">Naujas receptas laukia: namų ūkis pasiekė receptų limitą. Jis bus išsaugotas pats, kai ištrinsi receptą.</string>
     <string name="reason_llm_budget_exceeded">Namų ūkis išnaudojo DI limitą, o recepto be DI perskaityti nepavyko. Skaitymas prasidės pats, kai limitas leis.</string>
     <string name="env_desc">Stage yra bandomasis serveris su atskiromis paskyromis, receptais ir bendrinimais. Perjungus programa paleidžiama iš naujo.</string>
     <string name="env_prod">Production</string>
@@ -611,4 +611,15 @@
     <string name="capture_timeout">Apdorojimas užtruko per ilgai</string>
     <string name="settings_language">Programos kalba</string>
     <string name="language_system">Įrenginio kalba</string>
+    <string name="limit_recipes_full_title">Naujiems receptams vietos nebėra</string>
+    <string name="limit_recipes_full">Namų ūkis pasiekė receptų limitą (%1$d). Ištrink receptą, kad galėtum pridėti naują.</string>
+    <string name="share_toast_photos">Saugomas receptas… Kelios nuotraukos skaitomos kaip vieno recepto puslapiai.</string>
+    <string name="new_recipe_gallery_hint">Po vieną receptą: kelios nuotraukos skaitomos kaip to paties recepto puslapiai.</string>
+    <string name="household_default_name">Namai</string>
+    <string name="notif_waiting_network">Nėra interneto ryšio. Puslapis bus perskaitytas, kai tik telefonas prisijungs prie interneto.</string>
+    <string name="shares_waiting_network">Dalijantis nebuvo interneto ryšio. Skaitymas ir siuntimas prasidės patys, kai tik telefonas prisijungs prie interneto.</string>
+    <string name="status_waiting_network">Laukiama interneto</string>
+    <string name="status_not_read">Neperskaityta</string>
+    <string name="api_no_connection">Nėra ryšio su serveriu. Patikrink interneto ryšį.</string>
+    <string name="auth_too_many_codes">Išsiųsta per daug kodų. Pabandyk dar kartą po valandos arba naudok kodą iš el. laiško, kurį jau turi.</string>
 </resources>

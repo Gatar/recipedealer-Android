@@ -60,6 +60,7 @@ import com.gatar.recipedealer.api.CaptureStates
 import com.gatar.recipedealer.api.RecipeMatch
 import com.gatar.recipedealer.api.Resolution
 import com.gatar.recipedealer.capture.CaptureService
+import com.gatar.recipedealer.capture.ResultNotifier
 import com.gatar.recipedealer.container
 import com.gatar.recipedealer.inbox.Inbox
 import com.gatar.recipedealer.inbox.Shares
@@ -310,6 +311,7 @@ private fun LocalRow(w: Waiting.Local, enabled: Boolean, open: ShareNavigation) 
     val container = context.container
     val e = w.entry
     val note = if (e.state.needsAuth) stringResource(R.string.shares_needs_account)
+        else if (e.state.waitingForNetwork) stringResource(R.string.shares_waiting_network)
         else e.state.error ?: stringResource(if (w.usable) R.string.shares_not_sent else R.string.shares_not_read)
     WaitingRow(sourceIcon(e.type), e.title ?: stringResource(R.string.untitled),
         formatInstant(e.capturedAt) + " · " + statusText(e), attention = true, note = note, onClick = { open.capture(e.id) }) {
@@ -385,7 +387,12 @@ fun sourceIcon(type: SourceType?) = when (type) {
 @Composable
 fun statusText(entry: CaptureEntry): String = when (entry.state.status) {
     CaptureStatus.EXTRACTING -> stringResource(R.string.status_extracting)
-    CaptureStatus.DRAFT -> stringResource(R.string.status_draft)
+    // a draft the phone could not read is never sent (D1-5): not "To send"
+    CaptureStatus.DRAFT -> stringResource(when {
+        entry.state.waitingForNetwork -> R.string.status_waiting_network
+        entry.capture?.let(ResultNotifier::isUsable) == false -> R.string.status_not_read
+        else -> R.string.status_draft
+    })
     CaptureStatus.QUEUED -> stringResource(if (entry.state.needsAuth) R.string.status_needs_account else R.string.status_queued)
     CaptureStatus.SENT -> if (entry.state.destination == "local") stringResource(R.string.status_sent_local)
         else stringResource(R.string.status_sent) + (entry.state.backendStatus?.let {

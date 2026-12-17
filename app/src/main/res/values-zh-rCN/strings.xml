@@ -327,7 +327,7 @@
     </plurals>
     <string name="api_llm_budget_exceeded">AI 目前无法读取此分享：家庭已用完 AI 额度（设置 → 我的家庭）。</string>
     <string name="api_capture_id_taken">服务器上已有另一个家庭使用此标识符的分享。</string>
-    <string name="reason_recipe_limit_reached">新食谱在等待中：家庭已达食谱数量上限。请删除一份食谱后再选择“新食谱”，或更新现有食谱。</string>
+    <string name="reason_recipe_limit_reached">新食谱在等待中：家庭已达食谱数量上限。删除一份食谱后将自动保存。</string>
     <string name="reason_llm_budget_exceeded">家庭已用完 AI 额度，没有 AI 无法读取这份食谱。额度恢复后将自动开始读取。</string>
     <string name="env_desc">Stage 是测试服务器，拥有独立的账号、食谱和分享。切换后应用会重新启动。</string>
     <string name="env_prod">Production</string>
@@ -586,4 +586,15 @@
     <string name="capture_timeout">处理耗时过长</string>
     <string name="settings_language">应用语言</string>
     <string name="language_system">设备语言</string>
+    <string name="limit_recipes_full_title">没有空间添加新食谱了</string>
+    <string name="limit_recipes_full">家庭的食谱数量已达上限（%1$d）。删除一份食谱后才能添加新的。</string>
+    <string name="share_toast_photos">正在保存食谱… 多张照片会被当作同一份食谱的多页来读取。</string>
+    <string name="new_recipe_gallery_hint">一次一份食谱：多张照片会被当作同一份食谱的多页来读取。</string>
+    <string name="household_default_name">家</string>
+    <string name="notif_waiting_network">没有网络连接。手机一联网，就会读取这个页面。</string>
+    <string name="shares_waiting_network">分享时没有网络连接。手机一联网，就会自动读取并发送。</string>
+    <string name="status_waiting_network">等待网络</string>
+    <string name="status_not_read">未读取</string>
+    <string name="api_no_connection">无法连接服务器。请检查网络连接。</string>
+    <string name="auth_too_many_codes">已发送的代码过多。请一小时后再试，或使用你已收到的邮件中的代码。</string>
 </resources>

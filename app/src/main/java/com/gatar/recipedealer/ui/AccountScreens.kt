@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -163,7 +164,7 @@ fun LoginScreen(gate: String? = null, onBack: () -> Unit, onDone: () -> Unit) {
         },
     ) { padding ->
         Column(
-            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
+            Modifier.fillMaxSize().padding(padding).imePadding().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             when (val s = step) {
@@ -327,6 +328,7 @@ private fun NewHouseholdStep(ticket: Ticket, onDone: (Session) -> Unit, onExpire
     var name by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    val householdName = stringResource(R.string.household_default_name)
     Text(stringResource(R.string.welcome_your_name), style = MaterialTheme.typography.titleMedium)
     Text(stringResource(R.string.welcome_new_household_desc), style = MaterialTheme.typography.bodyMedium)
     NameField(name, { name = it }, enabled = !busy)
@@ -336,8 +338,10 @@ private fun NewHouseholdStep(ticket: Ticket, onDone: (Session) -> Unit, onExpire
             busy = true
             error = null
             scope.launch {
+                // the server's default name is Polish ("Dom"): name the new household in the app's language (D5-4)
                 val r = container.anonymousBackend().createSession(SessionRequest(ticket.ticket, deviceName(container),
-                    deviceModel(), personName = name.trim()))
+                    deviceModel(), personName = name.trim(),
+                    householdName = householdName))
                 busy = false
                 when {
                     r is ApiResult.Ok -> onDone(r.value)

@@ -344,7 +344,7 @@
     </plurals>
     <string name="api_llm_budget_exceeded">IA nu poate citi acum această distribuire: gospodăria și-a epuizat limita IA (Setări → Gospodăria mea).</string>
     <string name="api_capture_id_taken">Serverul are deja o distribuire cu acest identificator din altă gospodărie.</string>
-    <string name="reason_recipe_limit_reached">Rețeta nouă așteaptă: gospodăria a atins limita de rețete. Șterge o rețetă și alege din nou „Rețetă nouă”, sau actualizează una existentă.</string>
+    <string name="reason_recipe_limit_reached">Rețeta nouă așteaptă: gospodăria a atins limita de rețete. Se va salva singură imediat ce ștergi o rețetă.</string>
     <string name="reason_llm_budget_exceeded">Gospodăria și-a epuizat limita IA, iar rețeta nu a putut fi citită fără IA. Citirea va începe singură când limita o va permite.</string>
     <string name="env_desc">Stage este un server de test cu conturi, rețete și distribuiri separate. Schimbarea repornește aplicația.</string>
     <string name="env_prod">Producție</string>
@@ -605,4 +605,15 @@
     <string name="capture_timeout">Procesarea a durat prea mult</string>
     <string name="settings_language">Limba aplicației</string>
     <string name="language_system">Limba dispozitivului</string>
+    <string name="limit_recipes_full_title">Nu mai e loc pentru rețete noi</string>
+    <string name="limit_recipes_full">Gospodăria a atins limita de rețete (%1$d). Șterge o rețetă ca să adaugi una nouă.</string>
+    <string name="share_toast_photos">Se salvează rețeta… Mai multe fotografii sunt citite ca pagini ale aceleiași rețete.</string>
+    <string name="new_recipe_gallery_hint">O rețetă pe rând: mai multe fotografii sunt citite ca pagini ale aceleiași rețete.</string>
+    <string name="household_default_name">Acasă</string>
+    <string name="notif_waiting_network">Nu ai conexiune la internet. Pagina va fi citită imediat ce telefonul se conectează.</string>
+    <string name="shares_waiting_network">Nu a fost conexiune la internet la trimitere. Citirea și trimiterea vor porni singure imediat ce telefonul se conectează.</string>
+    <string name="status_waiting_network">Așteaptă internetul</string>
+    <string name="status_not_read">Necitită</string>
+    <string name="api_no_connection">Nu există conexiune cu serverul. Verifică conexiunea la internet.</string>
+    <string name="auth_too_many_codes">Au fost trimise prea multe coduri. Încearcă din nou peste o oră sau folosește codul dintr-un e-mail pe care îl ai deja.</string>
 </resources>

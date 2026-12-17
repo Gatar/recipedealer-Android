@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -36,7 +37,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.gatar.recipedealer.R
 import com.gatar.recipedealer.model.Group
@@ -92,19 +98,21 @@ fun TabletRecipeView(
     ) {
         banners()
         when (layout) {
-            DetailLayout.TITLE_BESIDE_PHOTO -> {
-                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(Gap)) {
-                    // a narrow column (this layout on a phone) would break the title inside words
-                    TitleCard(cached, recipe, large = wide, Modifier.weight(1f).fillMaxHeight(), marks?.title.orEmpty())
-                    PhotoCard(cached, Modifier.weight(2f))
+            DetailLayout.TITLE_BESIDE_PHOTO -> BoxWithConstraints(Modifier.fillMaxWidth()) {
+                // the 1/3 column (narrow on a phone) must hold every word of the title and the times whole: when one
+                // does not fit, the title goes above the photo instead of breaking inside the word
+                val column = (maxWidth - Gap) / 3 - CardPadding * 2
+                if (titleFits(cached, recipe, large = wide, column)) Column(verticalArrangement = Arrangement.spacedBy(Gap)) {
+                    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(Gap)) {
+                        TitleCard(cached, recipe, large = wide, Modifier.weight(1f).fillMaxHeight(), marks?.title.orEmpty())
+                        PhotoCard(cached, Modifier.weight(2f))
+                    }
+                    IngredientsCard(recipe, Modifier.fillMaxWidth(), marks?.ingredients)
+                } else Column(verticalArrangement = Arrangement.spacedBy(Gap)) {
+                    TitleAbovePhoto(cached, recipe, marks)
                 }
-                IngredientsCard(recipe, Modifier.fillMaxWidth(), marks?.ingredients)
             }
-            DetailLayout.TITLE_ABOVE_PHOTO -> {
-                TitleCard(cached, recipe, large = true, Modifier.fillMaxWidth(), marks?.title.orEmpty())
-                PhotoCard(cached, Modifier.fillMaxWidth())
-                IngredientsCard(recipe, Modifier.fillMaxWidth(), marks?.ingredients)
-            }
+            DetailLayout.TITLE_ABOVE_PHOTO -> TitleAbovePhoto(cached, recipe, marks)
         }
         if (recipe.stepGroups.isNotEmpty()) {
             Card(Modifier.fillMaxWidth()) {
@@ -122,26 +130,57 @@ fun TabletRecipeView(
     } }
 }
 
+@Composable
+private fun ColumnScope.TitleAbovePhoto(cached: CachedRecipe, recipe: Recipe, marks: RecipeDiff.Marks?) {
+    TitleCard(cached, recipe, large = true, Modifier.fillMaxWidth(), marks?.title.orEmpty())
+    PhotoCard(cached, Modifier.fillMaxWidth())
+    IngredientsCard(recipe, Modifier.fillMaxWidth(), marks?.ingredients)
+}
+
+@Composable
+private fun titleStyle(large: Boolean): TextStyle {
+    val wide = windowSizeDp().width >= 600.dp
+    return when {
+        large && wide -> MaterialTheme.typography.headlineLarge
+        large -> MaterialTheme.typography.headlineSmall
+        else -> MaterialTheme.typography.titleMedium
+    }.copy(fontWeight = FontWeight.SemiBold)
+}
+
+@Composable
+private fun metaStyle(large: Boolean): TextStyle {
+    val wide = windowSizeDp().width >= 600.dp
+    return if (wide) MaterialTheme.typography.titleMedium
+        else if (large) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodySmall
+}
+
+@Composable
+private fun metaLines(recipe: Recipe) = listOfNotNull(
+    recipe.servings?.text?.let { stringResource(R.string.meta_servings, it) },
+    recipe.times.prepMinutes?.let { stringResource(R.string.meta_prep, it) },
+    recipe.times.cookMinutes?.let { stringResource(R.string.meta_cook, it) },
+    recipe.times.totalMinutes?.let { stringResource(R.string.meta_total, it) },
+)
+
+/** Every word of the title and of the meta lines fits [width] on one line (no break inside a word). */
+@Composable
+private fun titleFits(cached: CachedRecipe, recipe: Recipe, large: Boolean, width: Dp): Boolean {
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val limit = with(density) { width.toPx() }
+    fun fits(lines: List<String>, style: TextStyle) = lines.flatMap { it.split(Regex("\\s+")) }.filter { it.isNotEmpty() }
+        .all { measurer.measure(it, style, softWrap = false, maxLines = 1).size.width <= limit }
+    return fits(listOf(cached.title ?: stringResource(R.string.untitled)), titleStyle(large)) &&
+        fits(metaLines(recipe), metaStyle(large))
+}
+
 /** [large]: the tablet's big title; small in the narrow 1/3 column on a phone. */
 @Composable
 private fun TitleCard(cached: CachedRecipe, recipe: Recipe, large: Boolean, modifier: Modifier, marks: List<IntRange>) {
     Card(modifier) {
-        val wide = windowSizeDp().width >= 600.dp
-        val titleStyle = when {
-            large && wide -> MaterialTheme.typography.headlineLarge
-            large -> MaterialTheme.typography.headlineSmall
-            else -> MaterialTheme.typography.titleMedium
-        }
-        Text(marked(cached.title ?: stringResource(R.string.untitled), marks), style = titleStyle, fontWeight = FontWeight.SemiBold, color = Ink)
-        val meta = listOfNotNull(
-            recipe.servings?.text?.let { "Porcje: $it" },
-            recipe.times.prepMinutes?.let { "Przygotowanie: $it min" },
-            recipe.times.cookMinutes?.let { "Gotowanie: $it min" },
-            recipe.times.totalMinutes?.let { "Razem: $it min" },
-        )
-        val metaStyle = if (wide) MaterialTheme.typography.titleMedium
-            else if (large) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodySmall
-        meta.forEach { Text(it, style = metaStyle, color = InkMuted) }
+        Text(marked(cached.title ?: stringResource(R.string.untitled), marks), style = titleStyle(large).byContent(), color = Ink)
+        val metaStyle = metaStyle(large)
+        metaLines(recipe).forEach { Text(it, style = metaStyle, color = InkMuted) }
     }
 }
 
@@ -189,7 +228,7 @@ private fun Groups(groups: List<Group>, marks: List<List<IntRange>>?, line: (Int
     var flat = 0
     groups.forEach { g ->
         g.name?.let {
-            Text(it, style = MaterialTheme.typography.titleLarge, color = Ink, modifier = Modifier.padding(top = 6.dp))
+            Text(it, style = MaterialTheme.typography.titleLarge.byContent(), color = Ink, modifier = Modifier.padding(top = 6.dp))
         }
         g.items.forEachIndexed { i, item ->
             val full = line(i, item)
@@ -201,8 +240,14 @@ private fun Groups(groups: List<Group>, marks: List<List<IntRange>>?, line: (Int
 
 @Composable
 private fun MarkedText(prefix: String, text: String, marks: List<IntRange>) {
-    Text(marked(text, marks, prefix), style = MaterialTheme.typography.bodyLarge, color = Ink)
+    Text(marked(text, marks, prefix), style = MaterialTheme.typography.bodyLarge.byContent(), color = Ink)
 }
+
+/**
+ * The recipe's own text runs in its own direction, not the app's: a Polish ingredient in the Arabic UI read
+ * "g mielonej wieprzowiny 300 – 250 •" (D1-9). Compose's default follows the layout direction.
+ */
+private fun TextStyle.byContent() = copy(textDirection = TextDirection.Content)
 
 /** [text] after [prefix], with the [marks] (ranges in [text]) on the mark color. */
 @Composable

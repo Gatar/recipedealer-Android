@@ -344,7 +344,7 @@
     </plurals>
     <string name="api_llm_budget_exceeded">L’IA ne peut pas lire ce partage maintenant : le foyer a atteint sa limite IA (Réglages → Mon foyer).</string>
     <string name="api_capture_id_taken">Le serveur a déjà un partage avec cet identifiant provenant d’un autre foyer.</string>
-    <string name="reason_recipe_limit_reached">La nouvelle recette est en attente : le foyer a atteint sa limite de recettes. Supprime une recette et choisis de nouveau « Nouvelle recette », ou mets à jour une recette existante.</string>
+    <string name="reason_recipe_limit_reached">La nouvelle recette est en attente : le foyer a atteint sa limite de recettes. Elle sera enregistrée d’elle-même dès que tu supprimeras une recette.</string>
     <string name="reason_llm_budget_exceeded">Le foyer a atteint sa limite IA, et la recette n’a pas pu être lue sans IA. La lecture démarrera automatiquement dès que la limite le permettra.</string>
     <string name="env_desc">Stage est un serveur de test avec des comptes, des recettes et des partages séparés. Le changement redémarre l’application.</string>
     <string name="env_prod">Production</string>
@@ -605,4 +605,15 @@
     <string name="capture_timeout">Le traitement a pris trop de temps</string>
     <string name="settings_language">Langue de l’application</string>
     <string name="language_system">Langue de l’appareil</string>
+    <string name="limit_recipes_full_title">Plus de place pour de nouvelles recettes</string>
+    <string name="limit_recipes_full">Le foyer a atteint sa limite de recettes (%1$d). Supprime une recette pour en ajouter une nouvelle.</string>
+    <string name="share_toast_photos">Enregistrement de la recette… Plusieurs photos sont lues comme les pages d’une même recette.</string>
+    <string name="new_recipe_gallery_hint">Une recette à la fois : plusieurs photos sont lues comme les pages d’une même recette.</string>
+    <string name="household_default_name">Maison</string>
+    <string name="notif_waiting_network">Pas de connexion internet. La page sera lue dès que le téléphone sera en ligne.</string>
+    <string name="shares_waiting_network">Pas de connexion internet au moment du partage. La lecture et l’envoi démarreront d’eux-mêmes dès que le téléphone sera en ligne.</string>
+    <string name="status_waiting_network">En attente d’internet</string>
+    <string name="status_not_read">Non lu</string>
+    <string name="api_no_connection">Pas de connexion au serveur. Vérifie ta connexion internet.</string>
+    <string name="auth_too_many_codes">Trop de codes ont été envoyés. Réessaie dans une heure ou utilise le code d’un e-mail que tu as déjà reçu.</string>
 </resources>

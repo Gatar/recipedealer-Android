@@ -57,6 +57,9 @@ object CaptureLauncher {
      * in the source app then). Returns [Outcome.NOTHING] when the request holds nothing usable.
      */
     suspend fun launch(context: Context, original: ShareRequest, inApp: Boolean): Outcome {
+        context.container.recipeLimitReached()?.let { limit ->
+            return Outcome.Refused(context.getString(R.string.limit_recipes_full, limit))
+        }
         val request = withContext(Dispatchers.IO) { wordToText(context, original) }
         val route = ShareRouter.route(request) ?: return Outcome.NOTHING
         if (route.type == SourceType.PDF) {

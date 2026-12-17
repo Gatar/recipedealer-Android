@@ -339,7 +339,7 @@
     </plurals>
     <string name="api_llm_budget_exceeded">ҲМ ҳоло ин фиристодро хонда наметавонад: оила маҳдудияти ҲМ-ро пурра истифода бурд (Танзимот → Оилаи ман).</string>
     <string name="api_capture_id_taken">Дар сервер фиристоди дорои ин шиносагар аз оилаи дигар аллакай ҳаст.</string>
-    <string name="reason_recipe_limit_reached">Дастури нав интизор аст: оила ба маҳдудияти дастурҳо расид. Дастурро нест кунед ва «Дастури нав»-ро бори дигар интихоб намоед, ё дастури мавҷударо навсозӣ кунед.</string>
+    <string name="reason_recipe_limit_reached">Дастури нав интизор аст: оила ба маҳдудияти дастурҳо расид. Ҳамин ки дастурро нест кунед, он худаш захира мешавад.</string>
     <string name="reason_llm_budget_exceeded">Оила маҳдудияти ҲМ-ро пурра истифода бурд ва дастурро бе ҲМ хондан муяссар нашуд. Ҳангоме ки маҳдудият иҷозат диҳад, хондан худаш оғоз мешавад.</string>
     <string name="env_desc">Stage – сервери озмоишӣ бо ҳисобҳо, дастурҳо ва фиристодҳои алоҳида. Ҳангоми иваз кардан барнома аз нав оғоз мешавад.</string>
     <string name="env_prod">Production</string>
@@ -599,4 +599,15 @@
     <string name="capture_timeout">Коркард хеле тӯл кашид</string>
     <string name="settings_language">Забони барнома</string>
     <string name="language_system">Забони дастгоҳ</string>
+    <string name="limit_recipes_full_title">Барои дастурҳои нав ҷой нест</string>
+    <string name="limit_recipes_full">Оила ба маҳдудияти дастурҳо расид (%1$d). Барои илова кардани дастури нав як дастурро нест кунед.</string>
+    <string name="share_toast_photos">Дастур захира мешавад… Якчанд акс ҳамчун саҳифаҳои як дастур хонда мешаванд.</string>
+    <string name="new_recipe_gallery_hint">Як дастур дар як вақт: якчанд акс ҳамчун саҳифаҳои ҳамон дастур хонда мешаванд.</string>
+    <string name="household_default_name">Хона</string>
+    <string name="notif_waiting_network">Интернет нест. Саҳифа ҳамин ки телефон ба шабака пайваст шавад, хонда мешавад.</string>
+    <string name="shares_waiting_network">Ҳангоми мубодила интернет набуд. Хондан ва фиристодан ҳамин ки телефон ба шабака пайваст шавад, худаш оғоз мешавад.</string>
+    <string name="status_waiting_network">Мунтазири интернет</string>
+    <string name="status_not_read">Хонда нашуд</string>
+    <string name="api_no_connection">Пайвастшавӣ ба сервер нест. Пайвасти интернетро санҷед.</string>
+    <string name="auth_too_many_codes">Кодҳои аз ҳад зиёд фиристода шуданд. Пас аз як соат бори дигар кӯшиш кунед ё коди номаи электронии аллакай доштаатонро истифода баред.</string>
 </resources>

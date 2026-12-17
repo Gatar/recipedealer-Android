@@ -339,7 +339,7 @@
     </plurals>
     <string name="api_llm_budget_exceeded">Az MI most nem tudja elolvasni ezt a megosztást: a háztartás felhasználta az MI-keretét (Beállítások → Háztartásom).</string>
     <string name="api_capture_id_taken">A szerveren már van ilyen azonosítójú megosztás egy másik háztartásból.</string>
-    <string name="reason_recipe_limit_reached">Az új recept vár: a háztartás elérte a receptkeretet. Törölj egy receptet, és válaszd újra az „Új recept” lehetőséget, vagy frissíts egy meglévőt.</string>
+    <string name="reason_recipe_limit_reached">Az új recept vár: a háztartás elérte a receptkeretet. Magától mentődik, amint törölsz egy receptet.</string>
     <string name="reason_llm_budget_exceeded">A háztartás felhasználta az MI-keretét, és a receptet MI nélkül nem lehetett elolvasni. Az olvasás magától elindul, amint a keret engedi.</string>
     <string name="env_desc">A Stage egy tesztszerver külön fiókokkal, receptekkel és megosztásokkal. Váltáskor az alkalmazás újraindul.</string>
     <string name="env_prod">Production</string>
@@ -599,4 +599,15 @@
     <string name="capture_timeout">A feldolgozás túl sokáig tartott</string>
     <string name="settings_language">Az alkalmazás nyelve</string>
     <string name="language_system">Az eszköz nyelve</string>
+    <string name="limit_recipes_full_title">Nincs hely új receptnek</string>
+    <string name="limit_recipes_full">A háztartás elérte a receptkeretet (%1$d). Törölj egy receptet, hogy újat adhass hozzá.</string>
+    <string name="share_toast_photos">Recept mentése… Több fotó egyetlen recept oldalainak számít.</string>
+    <string name="new_recipe_gallery_hint">Egyszerre egy recept: több fotó ugyanannak a receptnek az oldalainak számít.</string>
+    <string name="household_default_name">Otthon</string>
+    <string name="notif_waiting_network">Nincs internetkapcsolat. Az oldal beolvasása megtörténik, amint a telefon online lesz.</string>
+    <string name="shares_waiting_network">Megosztáskor nem volt internetkapcsolat. A beolvasás és a küldés magától elindul, amint a telefon online lesz.</string>
+    <string name="status_waiting_network">Internetre vár</string>
+    <string name="status_not_read">Nincs beolvasva</string>
+    <string name="api_no_connection">Nincs kapcsolat a szerverrel. Ellenőrizd az internetkapcsolatot.</string>
+    <string name="auth_too_many_codes">Túl sok kódot küldtünk. Próbáld újra egy óra múlva, vagy használd egy már meglévő e-mailben kapott kódot.</string>
 </resources>

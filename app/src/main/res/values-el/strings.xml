@@ -332,7 +332,7 @@
     </plurals>
     <string name="api_llm_budget_exceeded">Το AI δεν μπορεί να διαβάσει αυτή την κοινοποίηση τώρα: το νοικοκυριό έχει εξαντλήσει το όριο AI (Ρυθμίσεις → Το νοικοκυριό μου).</string>
     <string name="api_capture_id_taken">Ο διακομιστής έχει ήδη μια κοινοποίηση με αυτό το αναγνωριστικό από άλλο νοικοκυριό.</string>
-    <string name="reason_recipe_limit_reached">Η νέα συνταγή περιμένει: το νοικοκυριό έφτασε το όριο συνταγών. Διέγραψε μια συνταγή και διάλεξε ξανά «Νέα συνταγή», ή ενημέρωσε μια υπάρχουσα.</string>
+    <string name="reason_recipe_limit_reached">Η νέα συνταγή περιμένει: το νοικοκυριό έφτασε το όριο συνταγών. Θα αποθηκευτεί μόνη της μόλις διαγράψεις μια συνταγή.</string>
     <string name="reason_llm_budget_exceeded">Το νοικοκυριό έχει εξαντλήσει το όριο AI και η συνταγή δεν μπορούσε να διαβαστεί χωρίς AI. Η ανάγνωση θα ξεκινήσει μόνη της μόλις το επιτρέψει το όριο.</string>
     <string name="env_desc">Το Stage είναι διακομιστής δοκιμών με χωριστούς λογαριασμούς, συνταγές και κοινοποιήσεις. Η εναλλαγή επανεκκινεί την εφαρμογή.</string>
     <string name="env_prod">Παραγωγή</string>
@@ -592,4 +592,15 @@
     <string name="capture_timeout">Η επεξεργασία κράτησε πολύ</string>
     <string name="settings_language">Γλώσσα εφαρμογής</string>
     <string name="language_system">Γλώσσα συσκευής</string>
+    <string name="limit_recipes_full_title">Δεν υπάρχει χώρος για νέες συνταγές</string>
+    <string name="limit_recipes_full">Το νοικοκυριό έφτασε το όριο συνταγών (%1$d). Διέγραψε μια συνταγή για να προσθέσεις νέα.</string>
+    <string name="share_toast_photos">Αποθήκευση συνταγής… Πολλές φωτογραφίες διαβάζονται ως σελίδες της ίδιας συνταγής.</string>
+    <string name="new_recipe_gallery_hint">Μία συνταγή τη φορά: πολλές φωτογραφίες διαβάζονται ως σελίδες της ίδιας συνταγής.</string>
+    <string name="household_default_name">Σπίτι</string>
+    <string name="notif_waiting_network">Δεν υπάρχει σύνδεση στο ίντερνετ. Η σελίδα θα διαβαστεί μόλις το τηλέφωνο συνδεθεί.</string>
+    <string name="shares_waiting_network">Δεν υπήρχε σύνδεση στο ίντερνετ κατά την κοινοποίηση. Η ανάγνωση και η αποστολή θα ξεκινήσουν μόνες τους μόλις το τηλέφωνο συνδεθεί.</string>
+    <string name="status_waiting_network">Αναμονή για ίντερνετ</string>
+    <string name="status_not_read">Δεν διαβάστηκε</string>
+    <string name="api_no_connection">Δεν υπάρχει σύνδεση με τον διακομιστή. Έλεγξε τη σύνδεσή σου στο ίντερνετ.</string>
+    <string name="auth_too_many_codes">Έχουν σταλεί πάρα πολλοί κωδικοί. Δοκίμασε ξανά σε μία ώρα ή χρησιμοποίησε τον κωδικό από ένα e-mail που έχεις ήδη.</string>
 </resources>

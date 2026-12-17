@@ -339,7 +339,7 @@
     </plurals>
     <string name="api_llm_budget_exceeded">AI hozir bu ulashishni o‘qiy olmaydi: oila AI limitini to‘liq ishlatdi (Sozlamalar → Oilam).</string>
     <string name="api_capture_id_taken">Serverda boshqa oilaning shu identifikatorli ulashishi allaqachon bor.</string>
-    <string name="reason_recipe_limit_reached">Yangi retsept kutmoqda: oila retseptlar limitiga yetdi. Retseptni o‘chirib, “Yangi retsept”ni qayta tanlang yoki mavjudini yangilang.</string>
+    <string name="reason_recipe_limit_reached">Yangi retsept kutmoqda: oila retseptlar limitiga yetdi. Retseptni o‘chirishingiz bilan u o‘zi saqlanadi.</string>
     <string name="reason_llm_budget_exceeded">Oila AI limitini to‘liq ishlatdi, retseptni AIsiz o‘qib bo‘lmadi. Limit imkon bergach, o‘qish o‘zi boshlanadi.</string>
     <string name="env_desc">Stage – alohida hisoblar, retseptlar va ulashishlarga ega sinov serveri. Almashtirish ilovani qayta ishga tushiradi.</string>
     <string name="env_prod">Production</string>
@@ -599,4 +599,15 @@
     <string name="capture_timeout">Qayta ishlash juda uzoq cho‘zildi</string>
     <string name="settings_language">Ilova tili</string>
     <string name="language_system">Qurilma tili</string>
+    <string name="limit_recipes_full_title">Yangi retseptlar uchun joy yo‘q</string>
+    <string name="limit_recipes_full">Oila retseptlar limitiga yetdi (%1$d). Yangisini qo‘shish uchun retseptni o‘chiring.</string>
+    <string name="share_toast_photos">Retsept saqlanmoqda… Bir nechta rasm bitta retseptning sahifalari sifatida o‘qiladi.</string>
+    <string name="new_recipe_gallery_hint">Bir vaqtda bitta retsept: bir nechta rasm bir xil retseptning sahifalari sifatida o‘qiladi.</string>
+    <string name="household_default_name">Uy</string>
+    <string name="notif_waiting_network">Internet yo‘q. Telefon tarmoqqa ulanishi bilan sahifa o‘qiladi.</string>
+    <string name="shares_waiting_network">Ulashishda internet yo‘q edi. Telefon tarmoqqa ulanishi bilan o‘qish va yuborish o‘zi boshlanadi.</string>
+    <string name="status_waiting_network">Internet kutilmoqda</string>
+    <string name="status_not_read">O‘qilmadi</string>
+    <string name="api_no_connection">Server bilan aloqa yo‘q. Internet aloqasini tekshiring.</string>
+    <string name="auth_too_many_codes">Juda ko‘p kod yuborildi. Bir soatdan keyin qayta urinib ko‘ring yoki sizda allaqachon bor xatdagi koddan foydalaning.</string>
 </resources>

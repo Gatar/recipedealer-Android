@@ -613,6 +613,16 @@ fun RecipeDetailScreen(
             else -> note = apiErrorText(context, r)
         }
     }
+    // While someone edits, look again now and then (without the ETag: the lock is not part of it), so the banner goes
+    // when the other device saves or gives up (PAIR-2).
+    val locked = cached?.lock != null
+    LaunchedEffect(recipeId, locked) {
+        while (locked) {
+            delay(LOCK_RECHECK_MS)
+            val client = container.backend() ?: return@LaunchedEffect
+            (client.recipe(recipeId, null) as? ApiResult.Ok)?.let { container.recipes.putDetail(it.value) }
+        }
+    }
     Scaffold(
         topBar = {
             TopAppBar(
@@ -651,7 +661,7 @@ fun RecipeDetailScreen(
             if (cached == null && note == null && mergedInto == null) Text(stringResource(R.string.loading))
             if (cached?.bundled == true) Banner(stringResource(R.string.sample_bundled_note))
             if (cached?.needsReview == true) Banner(stringResource(R.string.recipe_needs_review))
-            cached?.lock?.lockedBy?.let { Banner(stringResource(R.string.edit_locked_by, it)) }
+            cached?.lock?.takeUnless { lockExpired(it) }?.lockedBy?.let { Banner(stringResource(R.string.edit_locked_by, it)) }
             if (cached != null) TagChips(cached.tags, catalog)
         }
         // [color]: the recipe cards' text color (fixed light colors in the kitchen look, also in the dark theme)
@@ -727,3 +737,9 @@ fun Banner(text: String) {
         Text(text, Modifier.padding(12.dp), color = MaterialTheme.colorScheme.onTertiaryContainer, style = MaterialTheme.typography.bodyMedium)
     }
 }
+
+private const val LOCK_RECHECK_MS = 20_000L
+
+/** The lease ended (the server keeps no expired lock; the cache may). */
+private fun lockExpired(lock: com.gatar.recipedealer.api.LockInfo) =
+    lock.expiresAt?.let { runCatching { java.time.Instant.parse(it).isBefore(java.time.Instant.now()) }.getOrNull() } == true

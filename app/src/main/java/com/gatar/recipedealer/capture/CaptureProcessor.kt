@@ -86,6 +86,11 @@ class CaptureProcessor(
 
     private fun finish(job: CaptureJob, extraction: Extraction): CaptureEntry {
         val capture = CaptureBuilder.build(job.request, job.route, extraction, clientInfo())
+        if (job.route.type == SourceType.WEB && !ResultNotifier.isUsable(capture) && !NetworkRetry.online(context)) {
+            // offline: the page never loaded. The job stays, so the capture is read again once online (A2-05).
+            store.saveCapture(capture, CaptureStatus.DRAFT)
+            return store.updateState(job.id) { it.copy(waitingForNetwork = true) }!!
+        }
         // The copied originals are not needed any more unless an extractor kept them as attachments.
         File(job.filesDir, INCOMING).deleteRecursively()
         File(store.dir(job.id), JOB).delete()

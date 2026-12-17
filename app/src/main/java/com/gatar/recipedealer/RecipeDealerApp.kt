@@ -13,6 +13,7 @@ import com.gatar.recipedealer.api.RevokeReasons
 import com.gatar.recipedealer.api.Me
 import com.gatar.recipedealer.api.Session
 import com.gatar.recipedealer.api.TagCatalog
+import com.gatar.recipedealer.settings.AppEnvironment
 import com.gatar.recipedealer.settings.AppSettings
 import com.gatar.recipedealer.capture.CaptureProcessor
 import com.gatar.recipedealer.crash.CrashReporter
@@ -57,6 +58,7 @@ class RecipeDealerApp : Application() {
         WebView.enableSlowWholeDocumentDraw()
         container = AppContainer(this)
         UploadQueue.resume(this, includeAuthFailures = false)
+        com.gatar.recipedealer.capture.NetworkRetry.resume(this)
         SyncWorker.schedulePeriodic(this)
         Notifications.createChannels(this)
         container.appScope.launch(Dispatchers.IO) {
@@ -210,13 +212,31 @@ class AppContainer(val context: Context) {
 
     /** The names this device shows while offline and after its token died. */
     fun remember(me: Me) {
+        // production says per login whether the household may switch (default household); another household's
+        // login must not keep an earlier yes (D4-6: crash tests seen in another household)
+        if (environment == AppEnvironment.PROD && environments.productionAllowed != me.environmentSwitch) {
+            environments.switchAllowed = me.environmentSwitch
+        }
         val s = settings.current
+        val limit = me.household.limits?.recipes
         if (s.personName == me.personName && s.deviceName == me.deviceName && s.householdName == me.household.name &&
-            s.householdId == me.household.householdId) return
+            s.householdId == me.household.householdId && s.recipeLimit == limit) return
         settings.update {
             it.copy(personName = me.personName, deviceName = me.deviceName, householdName = me.household.name,
-                householdId = me.household.householdId)
+                householdId = me.household.householdId, recipeLimit = limit)
         }
+    }
+
+    /**
+     * The household's recipe limit when it is reached (D5-20: then no new recipe can be added, every source says so),
+     * else null. Counts the cached recipes without samples, like the server's `usage.recipes`; the limit comes from
+     * the last `GET /v1/me`. The server still holds a capture back at the limit when this count is out of date.
+     */
+    fun recipeLimitReached(): Int? {
+        val s = settings.current
+        val limit = s.recipeLimit?.takeIf { s.signedIn } ?: return null
+        val count = recipes.recipes.value.count { !it.sample && !it.bundled }
+        return limit.takeIf { count >= it }
     }
 
     /**

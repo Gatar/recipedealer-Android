@@ -332,7 +332,7 @@
     </plurals>
     <string name="api_llm_budget_exceeded">Yapay zekâ bu paylaşımı şimdi okuyamaz: hane yapay zekâ sınırını tüketti (Ayarlar → Hanem).</string>
     <string name="api_capture_id_taken">Sunucuda başka bir haneden bu tanımlayıcıya sahip bir paylaşım zaten var.</string>
-    <string name="reason_recipe_limit_reached">Yeni tarif bekliyor: hane tarif sınırına ulaştı. Bir tarifi sil ve yeniden “Yeni tarif”i seç ya da mevcut birini güncelle.</string>
+    <string name="reason_recipe_limit_reached">Yeni tarif bekliyor: hane tarif sınırına ulaştı. Bir tarifi sildiğinde kendiliğinden kaydedilecek.</string>
     <string name="reason_llm_budget_exceeded">Hane yapay zekâ sınırını tüketti ve tarif yapay zekâ olmadan okunamadı. Sınır izin verdiğinde okuma kendiliğinden başlayacak.</string>
     <string name="env_desc">Stage; ayrı hesapları, tarifleri ve paylaşımları olan bir test sunucusudur. Geçiş uygulamayı yeniden başlatır.</string>
     <string name="env_prod">Üretim</string>
@@ -592,4 +592,15 @@
     <string name="capture_timeout">İşleme çok uzun sürdü</string>
     <string name="settings_language">Uygulama dili</string>
     <string name="language_system">Cihaz dili</string>
+    <string name="limit_recipes_full_title">Yeni tarifler için yer yok</string>
+    <string name="limit_recipes_full">Hane tarif sınırına ulaştı (%1$d). Yeni bir tarif eklemek için bir tarifi sil.</string>
+    <string name="share_toast_photos">Tarif kaydediliyor… Birden fazla fotoğraf tek bir tarifin sayfaları olarak okunur.</string>
+    <string name="new_recipe_gallery_hint">Her seferinde tek tarif: birden fazla fotoğraf aynı tarifin sayfaları olarak okunur.</string>
+    <string name="household_default_name">Ev</string>
+    <string name="notif_waiting_network">İnternet bağlantısı yok. Telefon çevrimiçi olur olmaz sayfa okunacak.</string>
+    <string name="shares_waiting_network">Paylaşım sırasında internet bağlantısı yoktu. Telefon çevrimiçi olur olmaz okuma ve gönderme kendiliğinden başlayacak.</string>
+    <string name="status_waiting_network">İnternet bekleniyor</string>
+    <string name="status_not_read">Okunmadı</string>
+    <string name="api_no_connection">Sunucuyla bağlantı yok. İnternet bağlantını kontrol et.</string>
+    <string name="auth_too_many_codes">Çok fazla kod gönderildi. Bir saat sonra tekrar dene ya da zaten elinde olan bir e-postadaki kodu kullan.</string>
 </resources>

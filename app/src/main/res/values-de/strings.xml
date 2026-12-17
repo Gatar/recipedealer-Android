@@ -339,7 +339,7 @@
     </plurals>
     <string name="api_llm_budget_exceeded">Die KI kann diesen Beitrag jetzt nicht lesen: Der Haushalt hat sein KI-Limit aufgebraucht (Einstellungen → Mein Haushalt).</string>
     <string name="api_capture_id_taken">Der Server hat bereits einen Beitrag mit dieser Kennung von einem anderen Haushalt.</string>
-    <string name="reason_recipe_limit_reached">Das neue Rezept wartet: Der Haushalt hat sein Rezeptlimit erreicht. Lösche ein Rezept und wähle erneut „Neues Rezept“ oder aktualisiere ein bestehendes.</string>
+    <string name="reason_recipe_limit_reached">Das neue Rezept wartet: Der Haushalt hat sein Rezeptlimit erreicht. Es wird von selbst gespeichert, sobald du ein Rezept löschst.</string>
     <string name="reason_llm_budget_exceeded">Der Haushalt hat sein KI-Limit aufgebraucht, und das Rezept konnte ohne KI nicht gelesen werden. Das Lesen beginnt von selbst, sobald das Limit es erlaubt.</string>
     <string name="env_desc">Stage ist ein Testserver mit getrennten Konten, Rezepten und Beiträgen. Beim Wechsel startet die App neu.</string>
     <string name="env_prod">Produktion</string>
@@ -599,4 +599,15 @@
     <string name="capture_timeout">Die Verarbeitung hat zu lange gedauert</string>
     <string name="settings_language">App-Sprache</string>
     <string name="language_system">Gerätesprache</string>
+    <string name="limit_recipes_full_title">Kein Platz für neue Rezepte</string>
+    <string name="limit_recipes_full">Der Haushalt hat sein Rezeptlimit erreicht (%1$d). Lösche ein Rezept, um ein neues hinzuzufügen.</string>
+    <string name="share_toast_photos">Rezept wird gespeichert … Mehrere Fotos werden als Seiten eines Rezepts gelesen.</string>
+    <string name="new_recipe_gallery_hint">Ein Rezept nach dem anderen: Mehrere Fotos werden als Seiten desselben Rezepts gelesen.</string>
+    <string name="household_default_name">Zuhause</string>
+    <string name="notif_waiting_network">Keine Internetverbindung. Die Seite wird gelesen, sobald das Handy online ist.</string>
+    <string name="shares_waiting_network">Beim Teilen gab es keine Internetverbindung. Lesen und Senden starten von selbst, sobald das Handy online ist.</string>
+    <string name="status_waiting_network">Wartet auf Internet</string>
+    <string name="status_not_read">Nicht gelesen</string>
+    <string name="api_no_connection">Keine Verbindung zum Server. Prüfe deine Internetverbindung.</string>
+    <string name="auth_too_many_codes">Es wurden zu viele Codes gesendet. Versuche es in einer Stunde erneut oder nutze den Code aus einer E-Mail, die du schon hast.</string>
 </resources>

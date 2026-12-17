@@ -334,7 +334,7 @@
     </plurals>
     <string name="api_llm_budget_exceeded">AI hiện không đọc được lượt chia sẻ này: hộ gia đình đã dùng hết hạn mức AI (Cài đặt → Gia đình tôi).</string>
     <string name="api_capture_id_taken">Máy chủ đã có một lượt chia sẻ với mã định danh này từ hộ gia đình khác.</string>
-    <string name="reason_recipe_limit_reached">Công thức mới đang chờ: hộ gia đình đã đạt giới hạn công thức. Hãy xóa một công thức rồi chọn lại “Công thức mới”, hoặc cập nhật công thức có sẵn.</string>
+    <string name="reason_recipe_limit_reached">Công thức mới đang chờ: hộ gia đình đã đạt giới hạn công thức. Công thức sẽ tự được lưu ngay khi bạn xóa một công thức.</string>
     <string name="reason_llm_budget_exceeded">Hộ gia đình đã dùng hết hạn mức AI, và không thể đọc công thức nếu không có AI. Việc đọc sẽ tự bắt đầu khi hạn mức cho phép.</string>
     <string name="env_desc">Stage là máy chủ thử nghiệm với tài khoản, công thức và lượt chia sẻ riêng. Chuyển đổi sẽ khởi động lại ứng dụng.</string>
     <string name="env_prod">Production</string>
@@ -593,4 +593,15 @@
     <string name="capture_timeout">Việc xử lý mất quá nhiều thời gian</string>
     <string name="settings_language">Ngôn ngữ ứng dụng</string>
     <string name="language_system">Ngôn ngữ thiết bị</string>
+    <string name="limit_recipes_full_title">Không còn chỗ cho công thức mới</string>
+    <string name="limit_recipes_full">Hộ gia đình đã đạt giới hạn công thức (%1$d). Hãy xóa một công thức để thêm công thức mới.</string>
+    <string name="share_toast_photos">Đang lưu công thức… Nhiều ảnh được đọc như các trang của cùng một công thức.</string>
+    <string name="new_recipe_gallery_hint">Mỗi lần một công thức: nhiều ảnh được đọc như các trang của cùng một công thức.</string>
+    <string name="household_default_name">Nhà</string>
+    <string name="notif_waiting_network">Không có kết nối internet. Trang sẽ được đọc ngay khi điện thoại trực tuyến.</string>
+    <string name="shares_waiting_network">Lúc chia sẻ không có kết nối internet. Việc đọc và gửi sẽ tự bắt đầu ngay khi điện thoại trực tuyến.</string>
+    <string name="status_waiting_network">Đang chờ internet</string>
+    <string name="status_not_read">Chưa đọc</string>
+    <string name="api_no_connection">Không có kết nối với máy chủ. Hãy kiểm tra kết nối internet.</string>
+    <string name="auth_too_many_codes">Đã gửi quá nhiều mã. Hãy thử lại sau một giờ hoặc dùng mã từ email bạn đã có.</string>
 </resources>

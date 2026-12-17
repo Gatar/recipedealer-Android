@@ -350,7 +350,7 @@
     </plurals>
     <string name="api_llm_budget_exceeded">AI nie może teraz odczytać tego udostępnienia: dom wykorzystał limit AI (Ustawienia → Mój dom).</string>
     <string name="api_capture_id_taken">Serwer ma już udostępnienie o tym identyfikatorze z innego domu.</string>
-    <string name="reason_recipe_limit_reached">Nowy przepis czeka: dom osiągnął limit przepisów. Usuń jakiś przepis i wybierz ponownie „Nowy przepis”, albo zaktualizuj istniejący.</string>
+    <string name="reason_recipe_limit_reached">Nowy przepis czeka: dom osiągnął limit przepisów. Zapisze się sam, gdy usuniesz jakiś przepis.</string>
     <string name="reason_llm_budget_exceeded">Dom wykorzystał limit AI, a bez AI nie udało się odczytać przepisu. Odczyt ruszy sam, gdy limit na to pozwoli.</string>
     <!-- environment switch (production / stage), only for the default household -->
     <string name="env_desc">Stage to serwer testowy z osobnymi kontami, przepisami i udostępnieniami. Przełączenie uruchamia aplikację ponownie.</string>
@@ -616,4 +616,15 @@
     <!-- language picker -->
     <string name="settings_language">Język aplikacji</string>
     <string name="language_system">Język urządzenia</string>
+    <string name="limit_recipes_full_title">Brak miejsca na nowe przepisy</string>
+    <string name="limit_recipes_full">Dom osiągnął limit przepisów (%1$d). Usuń jakiś przepis, żeby dodać nowy.</string>
+    <string name="share_toast_photos">Zapisuję przepis… Kilka zdjęć to strony jednego przepisu.</string>
+    <string name="new_recipe_gallery_hint">Jeden przepis naraz: kilka zdjęć to strony tego samego przepisu.</string>
+    <string name="household_default_name">Dom</string>
+    <string name="notif_waiting_network">Brak internetu. Strona zostanie odczytana, gdy telefon połączy się z siecią.</string>
+    <string name="shares_waiting_network">Udostępniono bez internetu. Odczyt i wysłanie ruszą same, gdy telefon połączy się z siecią.</string>
+    <string name="status_waiting_network">Czeka na internet</string>
+    <string name="status_not_read">Nie odczytano</string>
+    <string name="api_no_connection">Brak połączenia z serwerem. Sprawdź połączenie z internetem.</string>
+    <string name="auth_too_many_codes">Wysłano już zbyt wiele kodów. Spróbuj ponownie za godzinę albo użyj kodu z maila, który już przyszedł.</string>
 </resources>

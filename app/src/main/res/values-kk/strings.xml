@@ -339,7 +339,7 @@
     </plurals>
     <string name="api_llm_budget_exceeded">ЖИ бұл бөлісуді қазір оқи алмайды: отбасы ЖИ лимитін түгел пайдаланды (Баптаулар → Менің отбасым).</string>
     <string name="api_capture_id_taken">Серверде басқа отбасынан келген осындай идентификаторлы бөлісу бұрыннан бар.</string>
-    <string name="reason_recipe_limit_reached">Жаңа рецепт күтуде: отбасы рецепт лимитіне жетті. Рецептті жойып, «Жаңа рецепт» түймесін қайта таңдаңыз немесе бар рецептті жаңартыңыз.</string>
+    <string name="reason_recipe_limit_reached">Жаңа рецепт күтуде: отбасы рецепт лимитіне жетті. Рецептті жойысымен, ол өзі сақталады.</string>
     <string name="reason_llm_budget_exceeded">Отбасы ЖИ лимитін түгел пайдаланды, ал рецептті ЖИ-сіз оқу мүмкін болмады. Лимит рұқсат етісімен оқу өзі басталады.</string>
     <string name="env_desc">Stage – жеке аккаунттары, рецептері және бөлісулері бар тест сервері. Ауыстырғанда қолданба қайта іске қосылады.</string>
     <string name="env_prod">Production</string>
@@ -599,4 +599,15 @@
     <string name="capture_timeout">Өңдеу тым ұзаққа созылды</string>
     <string name="settings_language">Қолданба тілі</string>
     <string name="language_system">Құрылғы тілі</string>
+    <string name="limit_recipes_full_title">Жаңа рецептерге орын жоқ</string>
+    <string name="limit_recipes_full">Отбасы рецепт лимитіне жетті (%1$d). Жаңасын қосу үшін рецептті жойыңыз.</string>
+    <string name="share_toast_photos">Рецепт сақталуда… Бірнеше фото бір рецептің беттері ретінде оқылады.</string>
+    <string name="new_recipe_gallery_hint">Бір мезетте бір рецепт: бірнеше фото сол рецептің беттері ретінде оқылады.</string>
+    <string name="household_default_name">Үй</string>
+    <string name="notif_waiting_network">Интернет жоқ. Телефон желіге қосылысымен бет оқылады.</string>
+    <string name="shares_waiting_network">Бөлісу кезінде интернет болмады. Телефон желіге қосылысымен оқу мен жіберу өзі басталады.</string>
+    <string name="status_waiting_network">Интернетті күтуде</string>
+    <string name="status_not_read">Оқылмады</string>
+    <string name="api_no_connection">Серверге қосылым жоқ. Интернет байланысын тексеріңіз.</string>
+    <string name="auth_too_many_codes">Тым көп код жіберілді. Бір сағаттан кейін қайталап көріңіз немесе қолыңызда бар хаттағы кодты пайдаланыңыз.</string>
 </resources>

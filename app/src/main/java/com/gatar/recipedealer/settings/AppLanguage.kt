@@ -52,8 +52,14 @@ object AppLanguage {
         val app = activity.applicationContext
         @Suppress("DEPRECATION")
         app.resources.updateConfiguration(configured(app.resources.configuration, tag), app.resources.displayMetrics)
-        activity.recreate()
+        // Not at once: the picker's dropdown is still closing. Recreated during its exit animation, the popup window
+        // stayed EXITING and kept the window focus, so the next touch or Back ended in an ANR (Android 12, D5-7).
+        activity.window.decorView.postDelayed({
+            if (!activity.isFinishing && !activity.isDestroyed) activity.recreate()
+        }, RECREATE_DELAY_MS)
     }
+
+    private const val RECREATE_DELAY_MS = 400L
 
     /** Android 11–12: the context with the chosen language (activities' and the application's `attachBaseContext`). */
     fun wrap(base: Context): Context {

@@ -339,7 +339,7 @@
     </plurals>
     <string name="api_llm_budget_exceeded">هوش مصنوعی اکنون نمی‌تواند این اشتراک را بخواند: خانه سقف هوش مصنوعی خود را مصرف کرده است (تنظیمات ← خانه من).</string>
     <string name="api_capture_id_taken">سرور از قبل اشتراکی با این شناسه از خانه دیگری دارد.</string>
-    <string name="reason_recipe_limit_reached">دستور پخت جدید منتظر است: خانه به سقف دستورهای پخت رسیده است. یک دستور پخت را حذف کنید و دوباره «دستور پخت جدید» را بزنید، یا یکی از موجودها را به‌روزرسانی کنید.</string>
+    <string name="reason_recipe_limit_reached">دستور پخت جدید منتظر است: خانه به سقف دستورهای پخت رسیده است. به‌محض اینکه یک دستور پخت را حذف کنید، خودکار ذخیره می‌شود.</string>
     <string name="reason_llm_budget_exceeded">خانه سقف هوش مصنوعی را مصرف کرده و دستور پخت بدون هوش مصنوعی خوانده نشد. وقتی سقف اجازه دهد، خواندن خودکار شروع می‌شود.</string>
     <string name="env_desc">Stage یک سرور آزمایشی با حساب‌ها، دستورهای پخت و اشتراک‌های جداگانه است. تغییر آن برنامه را دوباره راه‌اندازی می‌کند.</string>
     <string name="env_prod">Production</string>
@@ -599,4 +599,15 @@
     <string name="capture_timeout">پردازش بیش از حد طول کشید</string>
     <string name="settings_language">زبان برنامه</string>
     <string name="language_system">زبان دستگاه</string>
+    <string name="limit_recipes_full_title">جایی برای دستور پخت جدید نیست</string>
+    <string name="limit_recipes_full">خانه به سقف دستورهای پخت رسیده است (%1$d). برای افزودن دستور پخت جدید، یکی را حذف کنید.</string>
+    <string name="share_toast_photos">در حال ذخیره دستور پخت… چند عکس به‌عنوان صفحه‌های یک دستور پخت خوانده می‌شوند.</string>
+    <string name="new_recipe_gallery_hint">هر بار یک دستور پخت: چند عکس به‌عنوان صفحه‌های همان دستور پخت خوانده می‌شوند.</string>
+    <string name="household_default_name">خانه</string>
+    <string name="notif_waiting_network">اینترنت وصل نیست. به‌محض اینکه تلفن آنلاین شود، صفحه خوانده می‌شود.</string>
+    <string name="shares_waiting_network">هنگام اشتراک‌گذاری اینترنت وصل نبود. به‌محض اینکه تلفن آنلاین شود، خواندن و ارسال خودکار شروع می‌شود.</string>
+    <string name="status_waiting_network">در انتظار اینترنت</string>
+    <string name="status_not_read">خوانده نشد</string>
+    <string name="api_no_connection">اتصال به سرور برقرار نیست. اتصال اینترنت خود را بررسی کنید.</string>
+    <string name="auth_too_many_codes">تعداد زیادی کد ارسال شده است. یک ساعت دیگر دوباره امتحان کنید یا از کد ایمیلی که از قبل دارید استفاده کنید.</string>
 </resources>

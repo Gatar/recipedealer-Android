@@ -33,8 +33,14 @@ class EnvironmentStore(private val context: Context) {
 
     /** The production server said this user may switch (`environmentSwitch`); remembered for the settings screen. */
     var switchAllowed: Boolean
-        get() = current == AppEnvironment.STAGE || prefs.getBoolean(KEY_ALLOWED, false)
+        get() = current == AppEnvironment.STAGE || productionAllowed
         set(value) { prefs.edit { putBoolean(KEY_ALLOWED, value) } }
+
+    /**
+     * Production's own verdict (the default household), without the "always on stage": the crash tests follow it,
+     * so no other household sees them, not even on stage (D4-6).
+     */
+    val productionAllowed: Boolean get() = prefs.getBoolean(KEY_ALLOWED, false)
 
     /**
      * The environment whose server holds this phone's restore key (one key per app on a phone, accounts plan §6):

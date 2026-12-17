@@ -339,7 +339,7 @@
     </plurals>
     <string name="api_llm_budget_exceeded">AI ei saa seda jagamist praegu lugeda: leibkond on kasutanud oma AI limiidi ära (Seaded → Minu leibkond).</string>
     <string name="api_capture_id_taken">Serveris on juba selle tunnusega jagamine teisest leibkonnast.</string>
-    <string name="reason_recipe_limit_reached">Uus retsept ootab: leibkond on jõudnud retseptide limiidini. Kustuta retsept ja vali uuesti „Uus retsept“ või uuenda olemasolevat.</string>
+    <string name="reason_recipe_limit_reached">Uus retsept ootab: leibkond on jõudnud retseptide limiidini. See salvestatakse ise, kui kustutad retsepti.</string>
     <string name="reason_llm_budget_exceeded">Leibkond on kasutanud oma AI limiidi ära ja retsepti ei saanud ilma AI-ta lugeda. Lugemine algab ise, kui limiit seda lubab.</string>
     <string name="env_desc">Stage on testserver eraldi kontode, retseptide ja jagamistega. Vahetamine taaskäivitab rakenduse.</string>
     <string name="env_prod">Toodang</string>
@@ -599,4 +599,15 @@
     <string name="capture_timeout">Töötlemine võttis liiga kaua aega</string>
     <string name="settings_language">Rakenduse keel</string>
     <string name="language_system">Seadme keel</string>
+    <string name="limit_recipes_full_title">Uutele retseptidele pole ruumi</string>
+    <string name="limit_recipes_full">Leibkond on jõudnud retseptide limiidini (%1$d). Kustuta retsept, et uus lisada.</string>
+    <string name="share_toast_photos">Retsepti salvestamine… Mitut fotot loetakse ühe retsepti lehekülgedena.</string>
+    <string name="new_recipe_gallery_hint">Üks retsept korraga: mitut fotot loetakse sama retsepti lehekülgedena.</string>
+    <string name="household_default_name">Kodu</string>
+    <string name="notif_waiting_network">Internetiühendus puudub. Leht loetakse, kui telefon on jälle võrgus.</string>
+    <string name="shares_waiting_network">Jagamisel puudus internetiühendus. Lugemine ja saatmine algavad ise, kui telefon on võrgus.</string>
+    <string name="status_waiting_network">Ootab internetti</string>
+    <string name="status_not_read">Lugemata</string>
+    <string name="api_no_connection">Serveriga puudub ühendus. Kontrolli internetiühendust.</string>
+    <string name="auth_too_many_codes">Liiga palju koode on saadetud. Proovi tunni aja pärast uuesti või kasuta koodi e-kirjast, mis sul juba on.</string>
 </resources>

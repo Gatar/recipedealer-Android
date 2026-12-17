@@ -344,7 +344,7 @@
     </plurals>
     <string name="api_llm_budget_exceeded">АИ сада не може да прочита ово дељење: домаћинство је искористило своје ограничење за АИ (Подешавања → Моје домаћинство).</string>
     <string name="api_capture_id_taken">Сервер већ има дељење са овим идентификатором из другог домаћинства.</string>
-    <string name="reason_recipe_limit_reached">Нови рецепт чека: домаћинство је достигло ограничење рецепата. Обриши рецепт и поново изабери „Нови рецепт“ или ажурирај постојећи.</string>
+    <string name="reason_recipe_limit_reached">Нови рецепт чека: домаћинство је достигло ограничење рецепата. Сачуваће се сам чим обришеш неки рецепт.</string>
     <string name="reason_llm_budget_exceeded">Домаћинство је искористило ограничење за АИ, а рецепт није било могуће прочитати без АИ. Читање ће почети само када ограничење то дозволи.</string>
     <string name="env_desc">Stage је тестни сервер са одвојеним налозима, рецептима и дељењима. Пребацивање поново покреће апликацију.</string>
     <string name="env_prod">Продукција</string>
@@ -605,4 +605,15 @@
     <string name="capture_timeout">Обрада је трајала предуго</string>
     <string name="settings_language">Језик апликације</string>
     <string name="language_system">Језик уређаја</string>
+    <string name="limit_recipes_full_title">Нема места за нове рецепте</string>
+    <string name="limit_recipes_full">Домаћинство је достигло ограничење рецепата (%1$d). Обриши неки рецепт и додај нови.</string>
+    <string name="share_toast_photos">Чување рецепта… Више фотографија чита се као странице једног рецепта.</string>
+    <string name="new_recipe_gallery_hint">Један по један рецепт: више фотографија чита се као странице истог рецепта.</string>
+    <string name="household_default_name">Дом</string>
+    <string name="notif_waiting_network">Нема интернет везе. Страница ће бити прочитана чим телефон буде онлајн.</string>
+    <string name="shares_waiting_network">Приликом дељења није било интернет везе. Читање и слање почеће саме чим телефон буде онлајн.</string>
+    <string name="status_waiting_network">Чека интернет</string>
+    <string name="status_not_read">Није прочитано</string>
+    <string name="api_no_connection">Нема везе са сервером. Провери интернет везу.</string>
+    <string name="auth_too_many_codes">Послато је превише кодова. Покушај поново за сат времена или употреби код из е-поште коју већ имаш.</string>
 </resources>

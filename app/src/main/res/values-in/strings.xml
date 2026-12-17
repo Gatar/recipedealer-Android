@@ -327,7 +327,7 @@
     </plurals>
     <string name="api_llm_budget_exceeded">AI tidak bisa membaca kiriman ini sekarang: rumah tangga telah menghabiskan batas AI-nya (Pengaturan → Rumah tangga saya).</string>
     <string name="api_capture_id_taken">Server sudah memiliki kiriman dengan pengenal ini dari rumah tangga lain.</string>
-    <string name="reason_recipe_limit_reached">Resep baru menunggu: rumah tangga telah mencapai batas resep. Hapus satu resep dan pilih “Resep baru” lagi, atau perbarui resep yang ada.</string>
+    <string name="reason_recipe_limit_reached">Resep baru sedang menunggu: rumah tangga telah mencapai batas resep. Resep akan tersimpan sendiri begitu kamu menghapus satu resep.</string>
     <string name="reason_llm_budget_exceeded">Rumah tangga telah menghabiskan batas AI, dan resep tidak bisa dibaca tanpa AI. Pembacaan akan dimulai sendiri begitu batasnya mengizinkan.</string>
     <string name="env_desc">Stage adalah server uji dengan akun, resep, dan kiriman terpisah. Berpindah akan memulai ulang aplikasi.</string>
     <string name="env_prod">Production</string>
@@ -586,4 +586,15 @@
     <string name="capture_timeout">Pemrosesan terlalu lama</string>
     <string name="settings_language">Bahasa aplikasi</string>
     <string name="language_system">Bahasa perangkat</string>
+    <string name="limit_recipes_full_title">Tidak ada ruang untuk resep baru</string>
+    <string name="limit_recipes_full">Rumah tangga telah mencapai batas resep (%1$d). Hapus satu resep untuk menambah resep baru.</string>
+    <string name="share_toast_photos">Menyimpan resep… Beberapa foto dibaca sebagai halaman dari satu resep.</string>
+    <string name="new_recipe_gallery_hint">Satu resep dalam satu waktu: beberapa foto dibaca sebagai halaman dari resep yang sama.</string>
+    <string name="household_default_name">Rumah</string>
+    <string name="notif_waiting_network">Tidak ada koneksi internet. Halaman akan dibaca begitu ponsel online.</string>
+    <string name="shares_waiting_network">Tidak ada koneksi internet saat dibagikan. Pembacaan dan pengiriman akan mulai sendiri begitu ponsel online.</string>
+    <string name="status_waiting_network">Menunggu internet</string>
+    <string name="status_not_read">Belum dibaca</string>
+    <string name="api_no_connection">Tidak ada koneksi ke server. Periksa koneksi internet kamu.</string>
+    <string name="auth_too_many_codes">Terlalu banyak kode telah dikirim. Coba lagi satu jam lagi atau gunakan kode dari email yang sudah kamu terima.</string>
 </resources>

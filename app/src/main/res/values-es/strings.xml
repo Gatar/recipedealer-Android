@@ -344,7 +344,7 @@
     </plurals>
     <string name="api_llm_budget_exceeded">La IA no puede leer ahora este contenido compartido: el hogar ha agotado su límite de IA (Ajustes → Mi hogar).</string>
     <string name="api_capture_id_taken">El servidor ya tiene un contenido compartido con este identificador de otro hogar.</string>
-    <string name="reason_recipe_limit_reached">La receta nueva está esperando: el hogar ha alcanzado su límite de recetas. Elimina una receta y elige de nuevo “Nueva receta”, o actualiza una existente.</string>
+    <string name="reason_recipe_limit_reached">La receta nueva está esperando: el hogar ha alcanzado su límite de recetas. Se guardará sola en cuanto elimines una receta.</string>
     <string name="reason_llm_budget_exceeded">El hogar ha agotado su límite de IA y la receta no se pudo leer sin IA. La lectura empezará sola cuando el límite lo permita.</string>
     <string name="env_desc">Stage es un servidor de pruebas con cuentas, recetas y contenidos compartidos independientes. Al cambiar, la aplicación se reinicia.</string>
     <string name="env_prod">Producción</string>
@@ -605,4 +605,15 @@
     <string name="capture_timeout">El procesamiento ha tardado demasiado</string>
     <string name="settings_language">Idioma de la aplicación</string>
     <string name="language_system">Idioma del dispositivo</string>
+    <string name="limit_recipes_full_title">No hay espacio para más recetas</string>
+    <string name="limit_recipes_full">El hogar ha alcanzado su límite de recetas (%1$d). Elimina una receta para añadir una nueva.</string>
+    <string name="share_toast_photos">Guardando la receta… Varias fotos se leen como páginas de una misma receta.</string>
+    <string name="new_recipe_gallery_hint">Una receta cada vez: varias fotos se leen como páginas de la misma receta.</string>
+    <string name="household_default_name">Hogar</string>
+    <string name="notif_waiting_network">Sin conexión a internet. La página se leerá en cuanto el teléfono tenga conexión.</string>
+    <string name="shares_waiting_network">Sin conexión a internet al compartir. Se leerá y se enviará sola en cuanto el teléfono tenga conexión.</string>
+    <string name="status_waiting_network">Esperando internet</string>
+    <string name="status_not_read">Sin leer</string>
+    <string name="api_no_connection">Sin conexión con el servidor. Comprueba tu conexión a internet.</string>
+    <string name="auth_too_many_codes">Se han enviado demasiados códigos. Inténtalo de nuevo dentro de una hora o usa el código de un correo que ya tengas.</string>
 </resources>

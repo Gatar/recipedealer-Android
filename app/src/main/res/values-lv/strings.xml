@@ -344,7 +344,7 @@
     </plurals>
     <string name="api_llm_budget_exceeded">MI šobrīd nevar nolasīt šo kopīgojumu: mājsaimniecība ir izmantojusi savu MI limitu (Iestatījumi → Mana mājsaimniecība).</string>
     <string name="api_capture_id_taken">Serverī jau ir kopīgojums ar šo identifikatoru no citas mājsaimniecības.</string>
-    <string name="reason_recipe_limit_reached">Jaunā recepte gaida: mājsaimniecība ir sasniegusi recepšu limitu. Izdzēs recepti un vēlreiz izvēlies „Jauna recepte“ vai atjaunini esošu.</string>
+    <string name="reason_recipe_limit_reached">Jaunā recepte gaida: mājsaimniecība ir sasniegusi recepšu limitu. Tā tiks saglabāta pati, tiklīdz izdzēsīsi recepti.</string>
     <string name="reason_llm_budget_exceeded">Mājsaimniecība ir izmantojusi savu MI limitu, un recepti nevarēja nolasīt bez MI. Nolasīšana sāksies pati, kad limits to atļaus.</string>
     <string name="env_desc">Stage ir testa serveris ar atsevišķiem kontiem, receptēm un kopīgojumiem. Pārslēdzot lietotne tiks restartēta.</string>
     <string name="env_prod">Produkcija</string>
@@ -605,4 +605,15 @@
     <string name="capture_timeout">Apstrāde ilga pārāk ilgi</string>
     <string name="settings_language">Lietotnes valoda</string>
     <string name="language_system">Ierīces valoda</string>
+    <string name="limit_recipes_full_title">Jaunām receptēm vairs nav vietas</string>
+    <string name="limit_recipes_full">Mājsaimniecība ir sasniegusi recepšu limitu (%1$d). Izdzēs recepti, lai pievienotu jaunu.</string>
+    <string name="share_toast_photos">Saglabā recepti… Vairākas fotogrāfijas tiek nolasītas kā vienas receptes lappuses.</string>
+    <string name="new_recipe_gallery_hint">Pa vienai receptei: vairākas fotogrāfijas tiek nolasītas kā vienas receptes lappuses.</string>
+    <string name="household_default_name">Mājas</string>
+    <string name="notif_waiting_network">Nav interneta savienojuma. Lapa tiks nolasīta, tiklīdz tālrunis būs tiešsaistē.</string>
+    <string name="shares_waiting_network">Kopīgojot nebija interneta savienojuma. Nolasīšana un nosūtīšana sāksies pati, tiklīdz tālrunis būs tiešsaistē.</string>
+    <string name="status_waiting_network">Gaida internetu</string>
+    <string name="status_not_read">Nenolasīts</string>
+    <string name="api_no_connection">Nav savienojuma ar serveri. Pārbaudi interneta savienojumu.</string>
+    <string name="auth_too_many_codes">Ir nosūtīts pārāk daudz kodu. Mēģini vēlreiz pēc stundas vai izmanto kodu no e-pasta, kas tev jau ir.</string>
 </resources>

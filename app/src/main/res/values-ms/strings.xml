@@ -334,7 +334,7 @@
     </plurals>
     <string name="api_llm_budget_exceeded">AI tidak dapat membaca perkongsian ini sekarang: isi rumah telah menggunakan had AI (Tetapan → Isi rumah saya).</string>
     <string name="api_capture_id_taken">Pelayan sudah mempunyai perkongsian dengan pengecam ini daripada isi rumah lain.</string>
-    <string name="reason_recipe_limit_reached">Resipi baharu sedang menunggu: isi rumah telah mencapai had resipi. Padam resipi dan pilih “Resipi baharu” semula, atau kemas kini resipi sedia ada.</string>
+    <string name="reason_recipe_limit_reached">Resipi baharu sedang menunggu: isi rumah telah mencapai had resipi. Resipi akan disimpan dengan sendirinya sebaik sahaja anda memadam satu resipi.</string>
     <string name="reason_llm_budget_exceeded">Isi rumah telah menggunakan had AI, dan resipi tidak dapat dibaca tanpa AI. Bacaan akan bermula dengan sendirinya apabila had membenarkan.</string>
     <string name="env_desc">Stage ialah pelayan ujian dengan akaun, resipi dan perkongsian yang berasingan. Menukar akan memulakan semula aplikasi.</string>
     <string name="env_prod">Production</string>
@@ -593,4 +593,15 @@
     <string name="capture_timeout">Pemprosesan mengambil masa terlalu lama</string>
     <string name="settings_language">Bahasa aplikasi</string>
     <string name="language_system">Bahasa peranti</string>
+    <string name="limit_recipes_full_title">Tiada ruang untuk resipi baharu</string>
+    <string name="limit_recipes_full">Isi rumah telah mencapai had resipi (%1$d). Padam satu resipi untuk menambah resipi baharu.</string>
+    <string name="share_toast_photos">Menyimpan resipi… Beberapa foto dibaca sebagai halaman bagi satu resipi.</string>
+    <string name="new_recipe_gallery_hint">Satu resipi pada satu masa: beberapa foto dibaca sebagai halaman bagi resipi yang sama.</string>
+    <string name="household_default_name">Rumah</string>
+    <string name="notif_waiting_network">Tiada sambungan internet. Halaman akan dibaca sebaik sahaja telefon berada dalam talian.</string>
+    <string name="shares_waiting_network">Tiada sambungan internet semasa perkongsian. Pembacaan dan penghantaran akan bermula sendiri sebaik sahaja telefon berada dalam talian.</string>
+    <string name="status_waiting_network">Menunggu internet</string>
+    <string name="status_not_read">Belum dibaca</string>
+    <string name="api_no_connection">Tiada sambungan ke pelayan. Semak sambungan internet anda.</string>
+    <string name="auth_too_many_codes">Terlalu banyak kod telah dihantar. Cuba lagi dalam masa sejam atau gunakan kod daripada e-mel yang sudah anda ada.</string>
 </resources>

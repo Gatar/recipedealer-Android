@@ -12,8 +12,11 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import com.gatar.recipedealer.container
 import com.gatar.recipedealer.ui.icons.Description
 import androidx.compose.material.icons.filled.Edit
 import com.gatar.recipedealer.ui.icons.Link
@@ -66,6 +69,7 @@ fun rememberNewRecipePicker(onManual: () -> Unit, onDictate: () -> Unit): () -> 
     val scope = rememberCoroutineScope()
     var open by rememberSaveable { mutableStateOf(false) }
     var askUrl by rememberSaveable { mutableStateOf(false) }
+    var fullAt by rememberSaveable { mutableStateOf<Int?>(null) }
     var cameraFile by rememberSaveable { mutableStateOf<String?>(null) }
 
     fun start(request: ShareRequest, afterwards: () -> Unit = {}) = scope.launch {
@@ -102,9 +106,10 @@ fun rememberNewRecipePicker(onManual: () -> Unit, onDictate: () -> Unit): () -> 
             onDismissRequest = { open = false },
             title = { Text(stringResource(R.string.new_recipe)) },
             text = {
-                Column {
+                // large fonts and display size: the six sources do not fit, so the list scrolls (A2-04)
+                Column(Modifier.verticalScroll(rememberScrollState())) {
                     Source(Icons.Default.Edit, R.string.new_recipe_manual) { open = false; onManual() }
-                    Source(Icons.Default.PhotoLibrary, R.string.new_recipe_gallery) {
+                    Source(Icons.Default.PhotoLibrary, R.string.new_recipe_gallery, R.string.new_recipe_gallery_hint) {
                         open = false
                         gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                     }
@@ -131,19 +136,31 @@ fun rememberNewRecipePicker(onManual: () -> Unit, onDictate: () -> Unit): () -> 
             dismissButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.cancel)) } },
         )
     }
+    fullAt?.let { limit ->
+        AlertDialog(
+            onDismissRequest = { fullAt = null },
+            title = { Text(stringResource(R.string.limit_recipes_full_title)) },
+            text = { Text(stringResource(R.string.limit_recipes_full, limit)) },
+            confirmButton = { TextButton(onClick = { fullAt = null }) { Text(stringResource(R.string.close)) } },
+        )
+    }
     if (askUrl) {
         UrlDialog(onDismiss = { askUrl = false }) { url ->
             askUrl = false
             start(CaptureLauncher.inAppRequest("app:url", text = url))
         }
     }
-    return { open = true }
+    return {
+        val full = context.container.recipeLimitReached()
+        if (full != null) fullAt = full else open = true
+    }
 }
 
 @Composable
-private fun Source(icon: ImageVector, label: Int, onClick: () -> Unit) {
+private fun Source(icon: ImageVector, label: Int, hint: Int? = null, onClick: () -> Unit) {
     ListItem(
         headlineContent = { Text(stringResource(label)) },
+        supportingContent = hint?.let { { Text(stringResource(it)) } },
         leadingContent = { Icon(icon, null) },
         colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
         modifier = Modifier.clickable(onClick = onClick),

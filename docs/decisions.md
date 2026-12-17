@@ -104,3 +104,12 @@ a decision matters. Releases and what was verified when: `CHANGELOG.md`. Added h
   first OCR (a sideloaded APK gets it on first use, so a first offline photo fails), leave phones without Play
   services with no OCR, and let Google change the model outside our releases. Revisit if store statistics show the
   size puts people off.
+
+## Release tests 2026-12-16 (`../release-tests/runs/2026-12-16/raport.md`)
+- 2026-12-17: recipe limit enforced in the app (user's choice over the server rejecting captures, which would also
+  stop updates of existing recipes): every source refuses with "delete a recipe"; the server's queue stays as the
+  fallback for a stale count.
+- 2026-12-17: an offline web share waits and is read again automatically once online (user), instead of a failed
+  draft. Several photos stay one recipe (user: tell it on screen, no multi-recipe split).
+- 2026-12-17: the beside-photo title column never breaks inside a word unless the word alone is wider than the
+  screen: the layout falls back to the title above the photo.

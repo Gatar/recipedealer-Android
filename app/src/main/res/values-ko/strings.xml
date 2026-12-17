@@ -334,7 +334,7 @@
     </plurals>
     <string name="api_llm_budget_exceeded">지금은 AI가 이 공유를 읽을 수 없어요. 가구가 AI 한도를 모두 사용했어요(설정 → 내 가구).</string>
     <string name="api_capture_id_taken">다른 가구에서 보낸 같은 식별자의 공유가 서버에 이미 있어요.</string>
-    <string name="reason_recipe_limit_reached">새 레시피가 대기 중이에요. 가구가 레시피 한도에 도달했어요. 레시피를 삭제한 뒤 “새 레시피”를 다시 선택하거나 기존 레시피를 업데이트하세요.</string>
+    <string name="reason_recipe_limit_reached">새 레시피가 대기 중이에요. 가구가 레시피 한도에 도달했어요. 레시피를 삭제하면 자동으로 저장돼요.</string>
     <string name="reason_llm_budget_exceeded">가구가 AI 한도를 모두 사용했고, AI 없이는 레시피를 읽을 수 없었어요. 한도가 허용되면 읽기가 자동으로 시작돼요.</string>
     <string name="env_desc">Stage는 계정, 레시피, 공유가 따로 있는 테스트 서버예요. 전환하면 앱이 다시 시작돼요.</string>
     <string name="env_prod">Production</string>
@@ -593,4 +593,15 @@
     <string name="capture_timeout">처리 시간이 너무 오래 걸렸어요</string>
     <string name="settings_language">앱 언어</string>
     <string name="language_system">기기 언어</string>
+    <string name="limit_recipes_full_title">새 레시피를 넣을 공간이 없어요</string>
+    <string name="limit_recipes_full">가구가 레시피 한도(%1$d)에 도달했어요. 새 레시피를 추가하려면 레시피를 하나 삭제하세요.</string>
+    <string name="share_toast_photos">레시피를 저장하는 중이에요… 사진 여러 장은 한 레시피의 페이지로 읽어요.</string>
+    <string name="new_recipe_gallery_hint">한 번에 레시피 하나씩: 사진 여러 장은 같은 레시피의 페이지로 읽어요.</string>
+    <string name="household_default_name">우리 집</string>
+    <string name="notif_waiting_network">인터넷에 연결되어 있지 않아요. 휴대폰이 온라인이 되는 대로 페이지를 읽어요.</string>
+    <string name="shares_waiting_network">공유할 때 인터넷에 연결되어 있지 않았어요. 휴대폰이 온라인이 되면 읽기와 전송이 자동으로 시작돼요.</string>
+    <string name="status_waiting_network">인터넷 대기 중</string>
+    <string name="status_not_read">읽지 않음</string>
+    <string name="api_no_connection">서버에 연결되지 않아요. 인터넷 연결을 확인하세요.</string>
+    <string name="auth_too_many_codes">코드가 너무 많이 전송됐어요. 1시간 뒤에 다시 시도하거나 이미 받은 이메일의 코드를 사용하세요.</string>
 </resources>

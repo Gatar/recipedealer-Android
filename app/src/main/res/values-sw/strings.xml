@@ -332,7 +332,7 @@
     </plurals>
     <string name="api_llm_budget_exceeded">AI haiwezi kusoma ushirikiano huu sasa: kaya imemaliza kikomo chake cha AI (Mipangilio → Kaya yangu).</string>
     <string name="api_capture_id_taken">Seva tayari ina ushirikiano wenye kitambulisho hiki kutoka kaya nyingine.</string>
-    <string name="reason_recipe_limit_reached">Mapishi mapya yanasubiri: kaya imefikia kikomo cha mapishi. Futa mapishi na uchague “Mapishi mapya” tena, au sasisha yaliyopo.</string>
+    <string name="reason_recipe_limit_reached">Mapishi mapya yanasubiri: kaya imefikia kikomo cha mapishi. Yatahifadhiwa yenyewe mara utakapofuta mapishi.</string>
     <string name="reason_llm_budget_exceeded">Kaya imemaliza kikomo chake cha AI, na mapishi hayakuweza kusomwa bila AI. Usomaji utaanza wenyewe kikomo kitakaporuhusu.</string>
     <string name="env_desc">Stage ni seva ya majaribio yenye akaunti, mapishi na ushirikiano tofauti. Kubadilisha kunaanzisha upya programu.</string>
     <string name="env_prod">Production</string>
@@ -592,4 +592,15 @@
     <string name="capture_timeout">Uchakataji ulichukua muda mrefu mno</string>
     <string name="settings_language">Lugha ya programu</string>
     <string name="language_system">Lugha ya kifaa</string>
+    <string name="limit_recipes_full_title">Hakuna nafasi ya mapishi mapya</string>
+    <string name="limit_recipes_full">Kaya imefikia kikomo cha mapishi (%1$d). Futa mapishi fulani ili uongeze mapya.</string>
+    <string name="share_toast_photos">Inahifadhi mapishi… Picha kadhaa husomwa kama kurasa za mapishi moja.</string>
+    <string name="new_recipe_gallery_hint">Mapishi moja kwa wakati: picha kadhaa husomwa kama kurasa za mapishi yaleyale.</string>
+    <string name="household_default_name">Nyumbani</string>
+    <string name="notif_waiting_network">Hakuna muunganisho wa intaneti. Ukurasa utasomwa mara simu itakapokuwa mtandaoni.</string>
+    <string name="shares_waiting_network">Hapakuwa na muunganisho wa intaneti wakati wa kushiriki. Kusoma na kutuma kutaanza wenyewe mara simu itakapokuwa mtandaoni.</string>
+    <string name="status_waiting_network">Inasubiri intaneti</string>
+    <string name="status_not_read">Haijasomwa</string>
+    <string name="api_no_connection">Hakuna muunganisho na seva. Angalia muunganisho wako wa intaneti.</string>
+    <string name="auth_too_many_codes">Misimbo mingi mno imetumwa. Jaribu tena baada ya saa moja au tumia msimbo kutoka barua pepe uliyo nayo tayari.</string>
 </resources>

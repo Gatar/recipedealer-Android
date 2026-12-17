@@ -114,7 +114,8 @@ class RecipeCache(private val file: File) {
                 sample = item.sample,
                 urls = old?.urls.orEmpty(),
                 origin = old?.origin,
-                lock = old?.lock,
+                // a new head means the editor saved and its lock is gone (PAIR-2: the banner stayed until reopened)
+                lock = old?.lock?.takeIf { old.headRevisionId == item.headRevisionId },
                 detailRevisionId = old?.detailRevisionId,
             )
             if (new != old) changed++

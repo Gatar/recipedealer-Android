@@ -23,16 +23,21 @@ object WebResult {
     fun extraction(output: JsonObject, load: LoadInfo): Extraction {
         val merged = ExtractorMerge.merge(output)
         val lang = output.str("lang")
-        val recipe = merged.recipe.copy(language = LanguageGuess.of(merged.recipe, lang))
         val canonical = output.str("canonicalUrl")?.takeIf { it.startsWith("http") }
         val final = output.str("finalUrl")?.takeIf { it.startsWith("http") }
+        // an AI chat's page image is the site's logo or a preview card, never the dish (D3-7): no photo, so the
+        // server gives the recipe a dish sketch
+        val chat = AiChat.isChat(canonical ?: final ?: load.sharedUrl)
+        val recipe = merged.recipe.copy(language = LanguageGuess.of(merged.recipe, lang))
+            .let { if (chat) it.copy(images = emptyList()) else it }
+        val provenance = if (chat) merged.provenance - "images" else merged.provenance
         val extractorTimings = (output["timingsMs"] as? JsonObject)?.mapNotNull { (k, v) ->
             (v as? JsonPrimitive)?.longOrNull?.let { "extractor.$k" to it }
         }.orEmpty().toMap()
         val extractorErrors = output["errors"].array().mapNotNull { (it as? JsonPrimitive)?.content }.map { "extractor: $it" }
         return Extraction(
             recipe = recipe,
-            provenance = merged.provenance,
+            provenance = provenance,
             raw = Raw(
                 web = WebRaw(
                     finalUrl = final,

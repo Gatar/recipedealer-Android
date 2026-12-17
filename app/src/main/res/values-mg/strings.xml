@@ -332,7 +332,7 @@
     </plurals>
     <string name="api_llm_budget_exceeded">Tsy afaka mamaky ity fizarana ity ny AI izao: efa lany ny fetran\'ny AI ao amin\'ny tokantrano (Fandrindrana → Ny tokantranoko).</string>
     <string name="api_capture_id_taken">Efa misy fizarana manana ity mari-pamantarana ity avy amin\'ny tokantrano hafa ao amin\'ny serivera.</string>
-    <string name="reason_recipe_limit_reached">Miandry ny fomba fanaovana vaovao: tonga amin\'ny fetra ny tokantrano. Fafao ny fomba fanaovana iray ary fidio indray ny “Fomba fanaovana vaovao”, na havaozy ny efa misy.</string>
+    <string name="reason_recipe_limit_reached">Miandry ny fomba fanaovana vaovao: tonga amin\'ny fetra ny tokantrano. Hotehirizina ho azy raha vao mamafa fomba fanaovana ianao.</string>
     <string name="reason_llm_budget_exceeded">Efa lany ny fetran\'ny AI ao amin\'ny tokantrano, ary tsy azo vakiana raha tsy misy AI ny fomba fanaovana. Hanomboka ho azy ny famakiana rehefa avela ny fetra.</string>
     <string name="env_desc">Ny Stage dia serivera fitsapana misy kaonty, fomba fanaovana ary fizarana hafa. Hanomboka indray ny rindrambaiko rehefa mifindra.</string>
     <string name="env_prod">Production</string>
@@ -592,4 +592,15 @@
     <string name="capture_timeout">Naharitra loatra ny fanodinana</string>
     <string name="settings_language">Fiteny amin\'ny rindrambaiko</string>
     <string name="language_system">Fiteny amin\'ny fitaovana</string>
+    <string name="limit_recipes_full_title">Tsy misy toerana ho an\'ny fomba fanaovana vaovao</string>
+    <string name="limit_recipes_full">Tonga amin\'ny fetran\'ny fomba fanaovana ny tokantrano (%1$d). Fafao ny fomba fanaovana iray mba hanampiana vaovao.</string>
+    <string name="share_toast_photos">Mitahiry ny fomba fanaovana… Ny sary maromaro dia vakiana ho pejin\'ny fomba fanaovana iray.</string>
+    <string name="new_recipe_gallery_hint">Iray isaky ny mandeha: ny sary maromaro dia vakiana ho pejin\'ny fomba fanaovana iray ihany.</string>
+    <string name="household_default_name">Trano</string>
+    <string name="notif_waiting_network">Tsy misy internet. Hovakiana ny pejy raha vao mifandray amin\'ny internet ny finday.</string>
+    <string name="shares_waiting_network">Tsy nisy internet tamin\'ny fizarana. Hanomboka ho azy ny famakiana sy ny fandefasana raha vao mifandray amin\'ny internet ny finday.</string>
+    <string name="status_waiting_network">Miandry internet</string>
+    <string name="status_not_read">Tsy voavaky</string>
+    <string name="api_no_connection">Tsy misy fifandraisana amin\'ny serivera. Jereo ny fifandraisanao amin\'ny internet.</string>
+    <string name="auth_too_many_codes">Be loatra ny kaody nalefa. Andramo indray afaka adiny iray, na ampiasao ny kaody avy amin\'ny mailaka efa azonao.</string>
 </resources>

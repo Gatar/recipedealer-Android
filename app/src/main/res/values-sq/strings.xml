@@ -332,7 +332,7 @@
     </plurals>
     <string name="api_llm_budget_exceeded">AI nuk e lexon dot këtë ndarje tani: familja e ka shfrytëzuar kufirin e saj të AI (Cilësimet → Familja ime).</string>
     <string name="api_capture_id_taken">Serveri ka tashmë një ndarje me këtë identifikues nga një familje tjetër.</string>
-    <string name="reason_recipe_limit_reached">Receta e re po pret: familja ka arritur kufirin e recetave. Fshi një recetë dhe zgjidh përsëri „Recetë e re“, ose përditëso një ekzistuese.</string>
+    <string name="reason_recipe_limit_reached">Receta e re po pret: familja ka arritur kufirin e recetave. Do të ruhet vetë sapo të fshish një recetë.</string>
     <string name="reason_llm_budget_exceeded">Familja e ka shfrytëzuar kufirin e AI, dhe receta nuk u lexua dot pa AI. Leximi do të nisë vetë sapo kufiri ta lejojë.</string>
     <string name="env_desc">Stage është një server testimi me llogari, receta dhe ndarje të veçanta. Ndërrimi e rinis aplikacionin.</string>
     <string name="env_prod">Prodhimi</string>
@@ -592,4 +592,15 @@
     <string name="capture_timeout">Përpunimi zgjati shumë</string>
     <string name="settings_language">Gjuha e aplikacionit</string>
     <string name="language_system">Gjuha e pajisjes</string>
+    <string name="limit_recipes_full_title">Nuk ka vend për receta të reja</string>
+    <string name="limit_recipes_full">Familja ka arritur kufirin e recetave (%1$d). Fshi një recetë për të shtuar një të re.</string>
+    <string name="share_toast_photos">Receta po ruhet… Disa foto lexohen si faqe të së njëjtës recetë.</string>
+    <string name="new_recipe_gallery_hint">Një recetë në herë: disa foto lexohen si faqe të së njëjtës recetë.</string>
+    <string name="household_default_name">Shtëpi</string>
+    <string name="notif_waiting_network">Nuk ka lidhje me internetin. Faqja do të lexohet sapo telefoni të lidhet.</string>
+    <string name="shares_waiting_network">Gjatë ndarjes nuk kishte lidhje me internetin. Leximi dhe dërgimi do të nisin vetë sapo telefoni të lidhet.</string>
+    <string name="status_waiting_network">Po pret internetin</string>
+    <string name="status_not_read">Nuk është lexuar</string>
+    <string name="api_no_connection">Nuk ka lidhje me serverin. Kontrollo lidhjen me internetin.</string>
+    <string name="auth_too_many_codes">Janë dërguar shumë kode. Provo përsëri pas një ore ose përdor kodin nga një email që e ke tashmë.</string>
 </resources>

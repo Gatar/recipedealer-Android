@@ -339,7 +339,7 @@
     </plurals>
     <string name="api_llm_budget_exceeded">Tekoäly ei voi nyt lukea tätä jakoa: talous on käyttänyt tekoälyrajansa (Asetukset → Oma talous).</string>
     <string name="api_capture_id_taken">Palvelimella on jo jako tällä tunnisteella toisesta taloudesta.</string>
-    <string name="reason_recipe_limit_reached">Uusi resepti odottaa: talous on saavuttanut reseptirajansa. Poista resepti ja valitse ”Uusi resepti” uudelleen tai päivitä olemassa oleva.</string>
+    <string name="reason_recipe_limit_reached">Uusi resepti odottaa: talous on saavuttanut reseptirajansa. Se tallentuu itsestään, kun poistat reseptin.</string>
     <string name="reason_llm_budget_exceeded">Talous on käyttänyt tekoälyrajansa, eikä reseptiä voitu lukea ilman tekoälyä. Lukeminen alkaa itsestään, kun raja sallii sen.</string>
     <string name="env_desc">Stage on testipalvelin, jolla on erilliset tilit, reseptit ja jaot. Vaihtaminen käynnistää sovelluksen uudelleen.</string>
     <string name="env_prod">Tuotanto</string>
@@ -599,4 +599,15 @@
     <string name="capture_timeout">Käsittely kesti liian kauan</string>
     <string name="settings_language">Sovelluksen kieli</string>
     <string name="language_system">Laitteen kieli</string>
+    <string name="limit_recipes_full_title">Uusille resepteille ei ole tilaa</string>
+    <string name="limit_recipes_full">Talous on saavuttanut reseptirajansa (%1$d). Poista resepti, jotta voit lisätä uuden.</string>
+    <string name="share_toast_photos">Tallennetaan reseptiä… Useita kuvia luetaan saman reseptin sivuina.</string>
+    <string name="new_recipe_gallery_hint">Yksi resepti kerrallaan: useita kuvia luetaan saman reseptin sivuina.</string>
+    <string name="household_default_name">Koti</string>
+    <string name="notif_waiting_network">Ei internetyhteyttä. Sivu luetaan heti, kun puhelin on verkossa.</string>
+    <string name="shares_waiting_network">Ei internetyhteyttä jaettaessa. Lukeminen ja lähetys alkavat itsestään, kun puhelin on verkossa.</string>
+    <string name="status_waiting_network">Odottaa internetiä</string>
+    <string name="status_not_read">Ei luettu</string>
+    <string name="api_no_connection">Ei yhteyttä palvelimeen. Tarkista internetyhteytesi.</string>
+    <string name="auth_too_many_codes">Liian monta koodia on lähetetty. Yritä tunnin kuluttua uudelleen tai käytä koodia sähköpostista, jonka sait jo.</string>
 </resources>

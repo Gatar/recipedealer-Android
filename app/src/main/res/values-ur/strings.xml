@@ -332,7 +332,7 @@
     </plurals>
     <string name="api_llm_budget_exceeded">AI ابھی یہ شیئر نہیں پڑھ سکتا: گھرانہ اپنی AI حد استعمال کر چکا ہے (سیٹنگز → میرا گھرانہ)۔</string>
     <string name="api_capture_id_taken">سرور پر اس شناخت والا شیئر پہلے سے کسی دوسرے گھرانے کا ہے۔</string>
-    <string name="reason_recipe_limit_reached">نئی ترکیب انتظار میں ہے: گھرانہ اپنی ترکیبوں کی حد تک پہنچ گیا ہے۔ کوئی ترکیب حذف کریں اور پھر “نئی ترکیب” چنیں، یا موجودہ کو اپ ڈیٹ کریں۔</string>
+    <string name="reason_recipe_limit_reached">نئی ترکیب انتظار میں ہے: گھرانہ اپنی ترکیبوں کی حد تک پہنچ گیا ہے۔ کوئی ترکیب حذف کرتے ہی یہ خود محفوظ ہو جائے گی۔</string>
     <string name="reason_llm_budget_exceeded">گھرانہ اپنی AI حد استعمال کر چکا ہے، اور ترکیب AI کے بغیر نہیں پڑھی جا سکی۔ حد اجازت دیتے ہی ریڈنگ خود شروع ہو جائے گی۔</string>
     <string name="env_desc">Stage ایک ٹیسٹ سرور ہے جس میں الگ اکاؤنٹس، ترکیبیں اور شیئر ہیں۔ بدلنے پر ایپ دوبارہ شروع ہوتی ہے۔</string>
     <string name="env_prod">Production</string>
@@ -592,4 +592,15 @@
     <string name="capture_timeout">پروسیسنگ میں بہت وقت لگا</string>
     <string name="settings_language">ایپ کی زبان</string>
     <string name="language_system">ڈیوائس کی زبان</string>
+    <string name="limit_recipes_full_title">نئی ترکیبوں کے لیے جگہ نہیں ہے</string>
+    <string name="limit_recipes_full">گھرانہ ترکیبوں کی حد (%1$d) تک پہنچ گیا ہے۔ نئی ترکیب شامل کرنے کے لیے کوئی ترکیب حذف کریں۔</string>
+    <string name="share_toast_photos">ترکیب محفوظ ہو رہی ہے… کئی تصاویر کو ایک ہی ترکیب کے صفحات کے طور پر پڑھا جاتا ہے۔</string>
+    <string name="new_recipe_gallery_hint">ایک وقت میں ایک ترکیب: کئی تصاویر کو اسی ترکیب کے صفحات کے طور پر پڑھا جاتا ہے۔</string>
+    <string name="household_default_name">گھر</string>
+    <string name="notif_waiting_network">انٹرنیٹ کنکشن نہیں ہے۔ فون آن لائن ہوتے ہی صفحہ پڑھ لیا جائے گا۔</string>
+    <string name="shares_waiting_network">شیئر کرتے وقت انٹرنیٹ کنکشن نہیں تھا۔ فون آن لائن ہوتے ہی پڑھنا اور بھیجنا خود شروع ہو جائے گا۔</string>
+    <string name="status_waiting_network">انٹرنیٹ کا انتظار</string>
+    <string name="status_not_read">پڑھا نہیں گیا</string>
+    <string name="api_no_connection">سرور سے کنکشن نہیں ہے۔ اپنا انٹرنیٹ کنکشن چیک کریں۔</string>
+    <string name="auth_too_many_codes">بہت زیادہ کوڈ بھیجے جا چکے ہیں۔ ایک گھنٹے بعد دوبارہ کوشش کریں یا ای میل میں پہلے سے موجود کوڈ استعمال کریں۔</string>
 </resources>

@@ -19,7 +19,9 @@ fun isMissingRoute(r: ApiResult<*>) = r is ApiResult.Failed && r.code == 404 && 
 fun apiErrorText(context: Context, r: ApiResult<*>): String? = when (r) {
     is ApiResult.Ok, ApiResult.NotModified -> null
     is ApiResult.Unauthorized -> context.getString(R.string.health_unauthorized)
-    is ApiResult.Retry -> context.getString(R.string.api_offline, r.reason)
+    // no exception names on screen (D5-9): an exception is a connection problem; an HTTP status stays
+    is ApiResult.Retry -> if (r.reason.startsWith("HTTP")) context.getString(R.string.api_offline, r.reason)
+        else context.getString(R.string.api_no_connection)
     is ApiResult.Locked -> context.getString(R.string.edit_locked_by, r.lockedBy ?: "?")
     is ApiResult.Failed -> accountErrorText(context, r) ?: limitErrorText(context, r) ?: when (r.error) {
         Inbox.NO_BACKEND.error -> context.getString(R.string.api_no_backend)
@@ -62,6 +64,8 @@ private fun aiLimitText(context: Context, message: String?): String? = when {
 private const val AI_LIMIT_MESSAGE = "The household used the AI recipes of its plan"
 private const val MISS_LIMIT_MESSAGE = "Too many AI readings found no recipe"
 private const val BUDGET_MESSAGE = "The household used its monthly budget"
+/** `EmailCodes.tooMany` on the server: too many code mails, not wrong attempts. */
+private const val TOO_MANY_CODES = "too many codes"
 private const val RECIPE_LIMIT_MESSAGE = "The household has reached its recipe limit"
 
 /**
@@ -84,7 +88,9 @@ private fun accountErrorText(context: Context, r: ApiResult.Failed): String? = w
         ?: context.getString(R.string.export_limit_no_date)
     ApiErrors.EXPORT_RUNNING -> context.getString(R.string.export_running)
     ApiErrors.DEFAULT_HOUSEHOLD -> context.getString(R.string.api_default_household)
-    ApiErrors.TOO_MANY_REQUESTS -> context.getString(R.string.auth_too_many_requests)
+    // the server's details tell the limit on code mails ("too many codes") from the one on wrong codes (D3-5)
+    ApiErrors.TOO_MANY_REQUESTS -> context.getString(
+        if (r.details.any { it.startsWith(TOO_MANY_CODES) }) R.string.auth_too_many_codes else R.string.auth_too_many_requests)
     ApiErrors.GOOGLE_DISABLED -> context.getString(R.string.auth_google_disabled)
     ApiErrors.INVALID_GOOGLE_TOKEN -> context.getString(R.string.auth_invalid_google_token)
     GOOGLE_FAILED -> context.getString(R.string.auth_google_failed, r.details.firstOrNull() ?: "?")

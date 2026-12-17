@@ -349,7 +349,7 @@
     </plurals>
     <string name="api_llm_budget_exceeded">AI teď toto sdílení nemůže přečíst: domácnost vyčerpala limit AI (Nastavení → Moje domácnost).</string>
     <string name="api_capture_id_taken">Server už má sdílení s tímto identifikátorem z jiné domácnosti.</string>
-    <string name="reason_recipe_limit_reached">Nový recept čeká: domácnost dosáhla limitu receptů. Smaž recept a znovu zvol „Nový recept“, nebo aktualizuj existující.</string>
+    <string name="reason_recipe_limit_reached">Nový recept čeká: domácnost dosáhla limitu receptů. Uloží se sám, jakmile smažeš nějaký recept.</string>
     <string name="reason_llm_budget_exceeded">Domácnost vyčerpala limit AI a recept nešlo přečíst bez AI. Čtení se spustí samo, jakmile to limit dovolí.</string>
     <string name="env_desc">Stage je testovací server s oddělenými účty, recepty a sdíleními. Přepnutí aplikaci restartuje.</string>
     <string name="env_prod">Production</string>
@@ -611,4 +611,15 @@
     <string name="capture_timeout">Zpracování trvalo příliš dlouho</string>
     <string name="settings_language">Jazyk aplikace</string>
     <string name="language_system">Jazyk zařízení</string>
+    <string name="limit_recipes_full_title">Pro nové recepty už není místo</string>
+    <string name="limit_recipes_full">Domácnost dosáhla limitu receptů (%1$d). Smaž nějaký recept a přidej nový.</string>
+    <string name="share_toast_photos">Ukládám recept… Více fotek se čte jako stránky jednoho receptu.</string>
+    <string name="new_recipe_gallery_hint">Jeden recept najednou: více fotek se čte jako stránky téhož receptu.</string>
+    <string name="household_default_name">Domov</string>
+    <string name="notif_waiting_network">Žádné připojení k internetu. Stránka se přečte, jakmile bude telefon online.</string>
+    <string name="shares_waiting_network">Při sdílení nebylo připojení k internetu. Čtení a odeslání se spustí samy, jakmile bude telefon online.</string>
+    <string name="status_waiting_network">Čeká na internet</string>
+    <string name="status_not_read">Nepřečteno</string>
+    <string name="api_no_connection">Bez spojení se serverem. Zkontroluj připojení k internetu.</string>
+    <string name="auth_too_many_codes">Bylo odesláno příliš mnoho kódů. Zkus to znovu za hodinu nebo použij kód z e-mailu, který už máš.</string>
 </resources>

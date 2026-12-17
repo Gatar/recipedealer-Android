@@ -349,7 +349,7 @@
     </plurals>
     <string name="api_llm_budget_exceeded">AI teraz toto zdieľanie nemôže prečítať: domácnosť vyčerpala limit AI (Nastavenia → Moja domácnosť).</string>
     <string name="api_capture_id_taken">Server už má zdieľanie s týmto identifikátorom z inej domácnosti.</string>
-    <string name="reason_recipe_limit_reached">Nový recept čaká: domácnosť dosiahla limit receptov. Vymaž recept a znova zvoľ „Nový recept“, alebo aktualizuj existujúci.</string>
+    <string name="reason_recipe_limit_reached">Nový recept čaká: domácnosť dosiahla limit receptov. Uloží sa sám, hneď ako vymažeš nejaký recept.</string>
     <string name="reason_llm_budget_exceeded">Domácnosť vyčerpala limit AI a recept sa nedal prečítať bez AI. Čítanie sa spustí samo, hneď ako to limit dovolí.</string>
     <string name="env_desc">Stage je testovací server s oddelenými účtami, receptami a zdieľaniami. Prepnutie aplikáciu reštartuje.</string>
     <string name="env_prod">Production</string>
@@ -611,4 +611,15 @@
     <string name="capture_timeout">Spracovanie trvalo príliš dlho</string>
     <string name="settings_language">Jazyk aplikácie</string>
     <string name="language_system">Jazyk zariadenia</string>
+    <string name="limit_recipes_full_title">Pre nové recepty už nie je miesto</string>
+    <string name="limit_recipes_full">Domácnosť dosiahla limit receptov (%1$d). Vymaž nejaký recept a pridaj nový.</string>
+    <string name="share_toast_photos">Ukladám recept… Viac fotiek sa číta ako stránky jedného receptu.</string>
+    <string name="new_recipe_gallery_hint">Jeden recept naraz: viac fotiek sa číta ako stránky toho istého receptu.</string>
+    <string name="household_default_name">Domov</string>
+    <string name="notif_waiting_network">Žiadne pripojenie na internet. Stránka sa prečíta, hneď ako bude telefón online.</string>
+    <string name="shares_waiting_network">Pri zdieľaní nebolo pripojenie na internet. Čítanie a odoslanie sa spustia samy, hneď ako bude telefón online.</string>
+    <string name="status_waiting_network">Čaká na internet</string>
+    <string name="status_not_read">Neprečítané</string>
+    <string name="api_no_connection">Bez spojenia so serverom. Skontroluj pripojenie na internet.</string>
+    <string name="auth_too_many_codes">Bolo odoslaných príliš veľa kódov. Skús to znova o hodinu alebo použi kód z e-mailu, ktorý už máš.</string>
 </resources>

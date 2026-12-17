@@ -342,7 +342,7 @@
     </plurals>
     <string name="api_llm_budget_exceeded">ШІ зараз не може прочитати це поширення: родина вичерпала свій ліміт ШІ (Налаштування → Моя родина).</string>
     <string name="api_capture_id_taken">На сервері вже є поширення з таким ідентифікатором з іншої родини.</string>
-    <string name="reason_recipe_limit_reached">Новий рецепт чекає: родина досягла ліміту рецептів. Видали рецепт і знову вибери «Новий рецепт» або онови наявний.</string>
+    <string name="reason_recipe_limit_reached">Новий рецепт чекає: родина досягла ліміту рецептів. Він збережеться сам, щойно ти видалиш рецепт.</string>
     <string name="reason_llm_budget_exceeded">Родина вичерпала ліміт ШІ, а рецепт не вдалося прочитати без ШІ. Читання почнеться саме, щойно ліміт це дозволить.</string>
     <string name="env_desc">Stage – це тестовий сервер з окремими акаунтами, рецептами й поширеннями. Перемикання перезапускає застосунок.</string>
     <string name="env_prod">Продакшн</string>
@@ -604,4 +604,15 @@
     <string name="capture_timeout">Обробка тривала занадто довго</string>
     <string name="settings_language">Мова застосунку</string>
     <string name="language_system">Мова пристрою</string>
+    <string name="limit_recipes_full_title">Немає місця для нових рецептів</string>
+    <string name="limit_recipes_full">Родина досягла ліміту рецептів (%1$d). Видали рецепт, щоб додати новий.</string>
+    <string name="share_toast_photos">Зберігаю рецепт… Кілька фото читаються як сторінки одного рецепта.</string>
+    <string name="new_recipe_gallery_hint">По одному рецепту: кілька фото читаються як сторінки того самого рецепта.</string>
+    <string name="household_default_name">Дім</string>
+    <string name="notif_waiting_network">Немає інтернету. Сторінку буде прочитано, щойно телефон з’єднається з мережею.</string>
+    <string name="shares_waiting_network">Під час надсилання не було інтернету. Читання й відправлення почнуться самі, щойно телефон з’єднається з мережею.</string>
+    <string name="status_waiting_network">Чекає на інтернет</string>
+    <string name="status_not_read">Не прочитано</string>
+    <string name="api_no_connection">Немає з’єднання із сервером. Перевір підключення до інтернету.</string>
+    <string name="auth_too_many_codes">Надіслано забагато кодів. Спробуй ще раз за годину або скористайся кодом з електронного листа, який у тебе вже є.</string>
 </resources>

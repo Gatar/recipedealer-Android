@@ -332,7 +332,7 @@
     </plurals>
     <string name="api_llm_budget_exceeded">Hindi mabasa ng AI ang share na ito ngayon: naubos na ng sambahayan ang limitasyon nito sa AI (Mga setting → Aking sambahayan).</string>
     <string name="api_capture_id_taken">May share na sa server na may ganitong identifier mula sa ibang sambahayan.</string>
-    <string name="reason_recipe_limit_reached">Naghihintay ang bagong recipe: naabot na ng sambahayan ang limitasyon ng recipe. Magbura ng recipe at piliin ulit ang “Bagong recipe”, o mag-update ng umiiral.</string>
+    <string name="reason_recipe_limit_reached">Naghihintay ang bagong recipe: naabot na ng sambahayan ang limitasyon ng recipe. Kusa itong made-save sa sandaling magbura ka ng recipe.</string>
     <string name="reason_llm_budget_exceeded">Naubos na ng sambahayan ang limitasyon nito sa AI, at hindi mabasa ang recipe nang walang AI. Kusang magsisimula ang pagbasa kapag pinapayagan na ng limitasyon.</string>
     <string name="env_desc">Ang Stage ay test server na may hiwalay na mga account, recipe at share. Magre-restart ang app kapag lumipat.</string>
     <string name="env_prod">Production</string>
@@ -592,4 +592,15 @@
     <string name="capture_timeout">Masyadong natagalan ang pagproseso</string>
     <string name="settings_language">Wika ng app</string>
     <string name="language_system">Wika ng device</string>
+    <string name="limit_recipes_full_title">Wala nang espasyo para sa mga bagong recipe</string>
+    <string name="limit_recipes_full">Naabot na ng sambahayan ang limitasyon ng recipe (%1$d). Magbura ng recipe para makapagdagdag ng bago.</string>
+    <string name="share_toast_photos">Sine-save ang recipe… Ang ilang larawan ay binabasa bilang mga pahina ng iisang recipe.</string>
+    <string name="new_recipe_gallery_hint">Isang recipe sa bawat pagkakataon: ang ilang larawan ay binabasa bilang mga pahina ng parehong recipe.</string>
+    <string name="household_default_name">Bahay</string>
+    <string name="notif_waiting_network">Walang koneksyon sa internet. Babasahin ang pahina sa sandaling online na ang telepono.</string>
+    <string name="shares_waiting_network">Walang koneksyon sa internet nang i-share. Kusang magsisimula ang pagbasa at pagpapadala sa sandaling online na ang telepono.</string>
+    <string name="status_waiting_network">Naghihintay ng internet</string>
+    <string name="status_not_read">Hindi pa nababasa</string>
+    <string name="api_no_connection">Walang koneksyon sa server. Tingnan ang iyong koneksyon sa internet.</string>
+    <string name="auth_too_many_codes">Masyadong maraming code ang naipadala. Subukan ulit pagkalipas ng isang oras o gamitin ang code mula sa e-mail na mayroon ka na.</string>
 </resources>

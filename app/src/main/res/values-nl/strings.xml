@@ -339,7 +339,7 @@
     </plurals>
     <string name="api_llm_budget_exceeded">De AI kan deze deling nu niet lezen: het huishouden heeft de AI-limiet opgebruikt (Instellingen → Mijn huishouden).</string>
     <string name="api_capture_id_taken">De server heeft al een deling met deze identificatie van een ander huishouden.</string>
-    <string name="reason_recipe_limit_reached">Het nieuwe recept wacht: het huishouden heeft de receptlimiet bereikt. Verwijder een recept en kies opnieuw “Nieuw recept”, of werk een bestaand recept bij.</string>
+    <string name="reason_recipe_limit_reached">Het nieuwe recept wacht: het huishouden heeft de receptlimiet bereikt. Het wordt vanzelf opgeslagen zodra je een recept verwijdert.</string>
     <string name="reason_llm_budget_exceeded">Het huishouden heeft de AI-limiet opgebruikt en het recept kon niet zonder AI worden gelezen. Het lezen start vanzelf zodra de limiet het toestaat.</string>
     <string name="env_desc">Stage is een testserver met aparte accounts, recepten en delingen. Wisselen start de app opnieuw.</string>
     <string name="env_prod">Productie</string>
@@ -599,4 +599,15 @@
     <string name="capture_timeout">Verwerking duurde te lang</string>
     <string name="settings_language">App-taal</string>
     <string name="language_system">Taal van het apparaat</string>
+    <string name="limit_recipes_full_title">Geen ruimte voor nieuwe recepten</string>
+    <string name="limit_recipes_full">Het huishouden heeft de receptlimiet bereikt (%1$d). Verwijder een recept om een nieuw toe te voegen.</string>
+    <string name="share_toast_photos">Recept opslaan… Meerdere foto’s worden gelezen als pagina’s van één recept.</string>
+    <string name="new_recipe_gallery_hint">Eén recept tegelijk: meerdere foto’s worden gelezen als pagina’s van hetzelfde recept.</string>
+    <string name="household_default_name">Thuis</string>
+    <string name="notif_waiting_network">Geen internetverbinding. De pagina wordt gelezen zodra de telefoon online is.</string>
+    <string name="shares_waiting_network">Geen internetverbinding bij het delen. Lezen en verzenden starten vanzelf zodra de telefoon online is.</string>
+    <string name="status_waiting_network">Wacht op internet</string>
+    <string name="status_not_read">Niet gelezen</string>
+    <string name="api_no_connection">Geen verbinding met de server. Controleer je internetverbinding.</string>
+    <string name="auth_too_many_codes">Er zijn te veel codes verstuurd. Probeer het over een uur opnieuw of gebruik de code uit een e-mail die je al hebt.</string>
 </resources>

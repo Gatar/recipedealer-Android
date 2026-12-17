@@ -359,7 +359,7 @@
     </plurals>
     <string name="api_llm_budget_exceeded">Ni all yr AI ddarllen y rhannu hwn nawr: mae’r aelwyd wedi defnyddio ei therfyn AI i gyd (Gosodiadau → Fy aelwyd).</string>
     <string name="api_capture_id_taken">Mae gan y gweinydd eisoes rannu gyda’r dynodwr hwn o aelwyd arall.</string>
-    <string name="reason_recipe_limit_reached">Mae’r rysáit newydd yn aros: mae’r aelwyd wedi cyrraedd ei therfyn rysetiau. Dilëwch rysáit a dewiswch “Rysáit newydd” eto, neu diweddarwch un sy’n bodoli.</string>
+    <string name="reason_recipe_limit_reached">Mae’r rysáit newydd yn aros: mae’r aelwyd wedi cyrraedd ei therfyn rysetiau. Caiff ei chadw ohoni’i hun cyn gynted ag y dilëwch rysáit.</string>
     <string name="reason_llm_budget_exceeded">Mae’r aelwyd wedi defnyddio ei therfyn AI i gyd, ac ni ellid darllen y rysáit heb AI. Bydd darllen yn dechrau ohono’i hun pan fydd y terfyn yn caniatáu.</string>
     <string name="env_desc">Gweinydd prawf yw Stage gyda chyfrifon, rysetiau a rhannu ar wahân. Mae newid yn ailgychwyn yr ap.</string>
     <string name="env_prod">Production</string>
@@ -623,4 +623,15 @@
     <string name="capture_timeout">Cymerodd y prosesu ormod o amser</string>
     <string name="settings_language">Iaith yr ap</string>
     <string name="language_system">Iaith y ddyfais</string>
+    <string name="limit_recipes_full_title">Dim lle i ryseitiau newydd</string>
+    <string name="limit_recipes_full">Mae’r aelwyd wedi cyrraedd ei therfyn rysetiau (%1$d). Dilëwch rysáit i ychwanegu un newydd.</string>
+    <string name="share_toast_photos">Yn cadw’r rysáit… Caiff sawl llun eu darllen fel tudalennau un rysáit.</string>
+    <string name="new_recipe_gallery_hint">Un rysáit ar y tro: caiff sawl llun eu darllen fel tudalennau’r un rysáit.</string>
+    <string name="household_default_name">Cartref</string>
+    <string name="notif_waiting_network">Dim cysylltiad â’r rhyngrwyd. Caiff y dudalen ei darllen cyn gynted ag y bydd y ffôn ar-lein.</string>
+    <string name="shares_waiting_network">Doedd dim cysylltiad â’r rhyngrwyd wrth rannu. Bydd darllen ac anfon yn cychwyn ohonynt eu hunain cyn gynted ag y bydd y ffôn ar-lein.</string>
+    <string name="status_waiting_network">Yn aros am y rhyngrwyd</string>
+    <string name="status_not_read">Heb ei ddarllen</string>
+    <string name="api_no_connection">Dim cysylltiad â’r gweinydd. Gwiriwch eich cysylltiad rhyngrwyd.</string>
+    <string name="auth_too_many_codes">Mae gormod o godau wedi’u hanfon. Rhowch gynnig arall arni ymhen awr neu defnyddiwch y cod o e-bost sydd gennych eisoes.</string>
 </resources>

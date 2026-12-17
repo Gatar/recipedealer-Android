@@ -344,7 +344,7 @@
     </plurals>
     <string name="api_llm_budget_exceeded">A IA não pode ler este envio agora: a casa usou todo o limite de IA (Configurações → Minha casa).</string>
     <string name="api_capture_id_taken">O servidor já tem um envio com este identificador de outra casa.</string>
-    <string name="reason_recipe_limit_reached">A nova receita está esperando: a casa atingiu o limite de receitas. Exclua uma receita e escolha “Nova receita” de novo, ou atualize uma existente.</string>
+    <string name="reason_recipe_limit_reached">A nova receita está esperando: a casa atingiu o limite de receitas. Ela será salva sozinha assim que você excluir uma receita.</string>
     <string name="reason_llm_budget_exceeded">A casa usou todo o limite de IA, e a receita não pôde ser lida sem IA. A leitura vai começar sozinha quando o limite permitir.</string>
     <string name="env_desc">Stage é um servidor de teste com contas, receitas e envios separados. Trocar reinicia o app.</string>
     <string name="env_prod">Produção</string>
@@ -605,4 +605,15 @@
     <string name="capture_timeout">O processamento demorou demais</string>
     <string name="settings_language">Idioma do app</string>
     <string name="language_system">Idioma do dispositivo</string>
+    <string name="limit_recipes_full_title">Sem espaço para novas receitas</string>
+    <string name="limit_recipes_full">A casa atingiu o limite de receitas (%1$d). Exclua uma receita para adicionar uma nova.</string>
+    <string name="share_toast_photos">Salvando a receita… Várias fotos são lidas como páginas de uma mesma receita.</string>
+    <string name="new_recipe_gallery_hint">Uma receita por vez: várias fotos são lidas como páginas da mesma receita.</string>
+    <string name="household_default_name">Casa</string>
+    <string name="notif_waiting_network">Sem conexão com a internet. A página será lida assim que o celular estiver online.</string>
+    <string name="shares_waiting_network">Sem conexão com a internet no momento do compartilhamento. A leitura e o envio vão começar sozinhos assim que o celular estiver online.</string>
+    <string name="status_waiting_network">Aguardando internet</string>
+    <string name="status_not_read">Não lido</string>
+    <string name="api_no_connection">Sem conexão com o servidor. Verifique sua conexão com a internet.</string>
+    <string name="auth_too_many_codes">Muitos códigos foram enviados. Tente novamente em uma hora ou use o código de um e-mail que você já tem.</string>
 </resources>

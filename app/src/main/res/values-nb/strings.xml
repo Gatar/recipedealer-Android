@@ -339,7 +339,7 @@
     </plurals>
     <string name="api_llm_budget_exceeded">KI-en kan ikke lese denne delingen nå: husholdningen har brukt opp KI-grensen sin (Innstillinger → Min husholdning).</string>
     <string name="api_capture_id_taken">Serveren har allerede en deling med denne identifikatoren fra en annen husholdning.</string>
-    <string name="reason_recipe_limit_reached">Den nye oppskriften venter: husholdningen har nådd oppskriftsgrensen. Slett en oppskrift og velg «Ny oppskrift» igjen, eller oppdater en eksisterende.</string>
+    <string name="reason_recipe_limit_reached">Den nye oppskriften venter: husholdningen har nådd oppskriftsgrensen. Den lagres av seg selv så snart du sletter en oppskrift.</string>
     <string name="reason_llm_budget_exceeded">Husholdningen har brukt opp KI-grensen sin, og oppskriften kunne ikke leses uten KI. Lesingen starter av seg selv når grensen tillater det.</string>
     <string name="env_desc">Stage er en testserver med separate kontoer, oppskrifter og delinger. Bytte starter appen på nytt.</string>
     <string name="env_prod">Produksjon</string>
@@ -599,4 +599,15 @@
     <string name="capture_timeout">Behandlingen tok for lang tid</string>
     <string name="settings_language">Appspråk</string>
     <string name="language_system">Enhetens språk</string>
+    <string name="limit_recipes_full_title">Ikke plass til nye oppskrifter</string>
+    <string name="limit_recipes_full">Husholdningen har nådd oppskriftsgrensen (%1$d). Slett en oppskrift for å legge til en ny.</string>
+    <string name="share_toast_photos">Lagrer oppskriften … Flere bilder leses som sider i samme oppskrift.</string>
+    <string name="new_recipe_gallery_hint">Én oppskrift om gangen: flere bilder leses som sider i samme oppskrift.</string>
+    <string name="household_default_name">Hjem</string>
+    <string name="notif_waiting_network">Ingen internettforbindelse. Siden leses så snart telefonen er på nett.</string>
+    <string name="shares_waiting_network">Ingen internettforbindelse da den ble delt. Lesing og sending starter av seg selv så snart telefonen er på nett.</string>
+    <string name="status_waiting_network">Venter på internett</string>
+    <string name="status_not_read">Ikke lest</string>
+    <string name="api_no_connection">Ingen forbindelse til serveren. Sjekk internettforbindelsen din.</string>
+    <string name="auth_too_many_codes">For mange koder er sendt. Prøv igjen om en time, eller bruk koden fra en e-post du allerede har.</string>
 </resources>

@@ -351,7 +351,7 @@
     </plurals>
     <string name="api_llm_budget_exceeded">The AI can\'t read this share now: the household has used up its AI limit (Settings → My household).</string>
     <string name="api_capture_id_taken">The server already has a share with this identifier from another household.</string>
-    <string name="reason_recipe_limit_reached">The new recipe is waiting: the household has reached its recipe limit. Delete a recipe and choose “New recipe” again, or update an existing one.</string>
+    <string name="reason_recipe_limit_reached">The new recipe is waiting: the household has reached its recipe limit. It will be saved by itself once you delete a recipe.</string>
     <string name="reason_llm_budget_exceeded">The household has used up its AI limit, and the recipe couldn\'t be read without AI. Reading will start by itself once the limit allows it.</string>
     <!-- environment switch (production / stage), only for the default household -->
     <string name="env_desc">Stage is a test server with separate accounts, recipes and shares. Switching restarts the app.</string>
@@ -615,4 +615,15 @@
     <!-- language picker -->
     <string name="settings_language">App language</string>
     <string name="language_system">Device language</string>
+    <string name="limit_recipes_full_title">No room for new recipes</string>
+    <string name="limit_recipes_full">The household has reached its recipe limit (%1$d). Delete a recipe to add a new one.</string>
+    <string name="share_toast_photos">Saving recipe… Several photos are read as pages of one recipe.</string>
+    <string name="new_recipe_gallery_hint">One recipe at a time: several photos are read as pages of the same recipe.</string>
+    <string name="household_default_name">Home</string>
+    <string name="notif_waiting_network">No internet connection. The page will be read as soon as the phone is online.</string>
+    <string name="shares_waiting_network">No internet connection when shared. It will be read and sent by itself once the phone is online.</string>
+    <string name="status_waiting_network">Waiting for internet</string>
+    <string name="status_not_read">Not read</string>
+    <string name="api_no_connection">No connection to the server. Check the internet connection.</string>
+    <string name="auth_too_many_codes">Too many codes have been sent. Try again in an hour or use the code from an e-mail you already have.</string>
 </resources>

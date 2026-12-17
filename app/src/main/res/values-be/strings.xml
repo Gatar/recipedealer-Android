@@ -349,7 +349,7 @@
     </plurals>
     <string name="api_llm_budget_exceeded">ШІ зараз не можа прачытаць гэта абагульванне: сям’я выкарыстала свой ліміт ШІ (Налады → Мая сям’я).</string>
     <string name="api_capture_id_taken">На серверы ўжо ёсць абагульванне з такім ідэнтыфікатарам з іншай сям’і.</string>
-    <string name="reason_recipe_limit_reached">Новы рэцэпт чакае: сям’я дасягнула ліміту рэцэптаў. Выдаліце рэцэпт і абярыце «Новы рэцэпт» зноў або абнавіце існуючы.</string>
+    <string name="reason_recipe_limit_reached">Новы рэцэпт чакае: сям’я дасягнула ліміту рэцэптаў. Ён захаваецца сам, як толькі вы выдаліце рэцэпт.</string>
     <string name="reason_llm_budget_exceeded">Сям’я выкарыстала свой ліміт ШІ, а рэцэпт не ўдалося прачытаць без ШІ. Чытанне пачнецца само, калі ліміт гэта дазволіць.</string>
     <string name="env_desc">Stage – тэставы сервер з асобнымі акаўнтамі, рэцэптамі і абагульваннямі. Пры пераключэнні дадатак перазапускаецца.</string>
     <string name="env_prod">Production</string>
@@ -611,4 +611,15 @@
     <string name="capture_timeout">Апрацоўка заняла занадта шмат часу</string>
     <string name="settings_language">Мова дадатка</string>
     <string name="language_system">Мова прылады</string>
+    <string name="limit_recipes_full_title">Няма месца для новых рэцэптаў</string>
+    <string name="limit_recipes_full">Сям’я дасягнула ліміту рэцэптаў (%1$d). Выдаліце рэцэпт, каб дадаць новы.</string>
+    <string name="share_toast_photos">Захоўваю рэцэпт… Некалькі фота чытаюцца як старонкі аднаго рэцэпта.</string>
+    <string name="new_recipe_gallery_hint">Па адным рэцэпце: некалькі фота чытаюцца як старонкі таго самага рэцэпта.</string>
+    <string name="household_default_name">Дом</string>
+    <string name="notif_waiting_network">Няма інтэрнэту. Старонка будзе прачытана, як толькі тэлефон падключыцца да сеткі.</string>
+    <string name="shares_waiting_network">Пры адпраўцы не было інтэрнэту. Чытанне і адпраўка пачнуцца самі, як толькі тэлефон падключыцца да сеткі.</string>
+    <string name="status_waiting_network">Чакае інтэрнэту</string>
+    <string name="status_not_read">Не прачытана</string>
+    <string name="api_no_connection">Няма злучэння з серверам. Праверце падключэнне да інтэрнэту.</string>
+    <string name="auth_too_many_codes">Адпраўлена занадта шмат кодаў. Паспрабуйце яшчэ раз праз гадзіну або скарыстайце код з электроннага ліста, які ў вас ужо ёсць.</string>
 </resources>

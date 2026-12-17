@@ -359,7 +359,7 @@
     </plurals>
     <string name="api_llm_budget_exceeded">لا يستطيع الذكاء الاصطناعي قراءة هذه المشاركة الآن: استنفد المنزل حد الذكاء الاصطناعي (الإعدادات ← منزلي).</string>
     <string name="api_capture_id_taken">لدى الخادم بالفعل مشاركة بهذا المعرّف من منزل آخر.</string>
-    <string name="reason_recipe_limit_reached">الوصفة الجديدة في الانتظار: بلغ المنزل حد الوصفات. احذف وصفة واختر “وصفة جديدة” مرة أخرى، أو حدّث وصفة موجودة.</string>
+    <string name="reason_recipe_limit_reached">الوصفة الجديدة في الانتظار: بلغ المنزل حد الوصفات. ستُحفظ تلقائيًا فور حذفك وصفة.</string>
     <string name="reason_llm_budget_exceeded">استنفد المنزل حد الذكاء الاصطناعي، وتعذّرت قراءة الوصفة دونه. ستبدأ القراءة تلقائيًا عندما يسمح الحد بذلك.</string>
     <string name="env_desc">Stage هو خادم تجريبي له حسابات ووصفات ومشاركات منفصلة. يؤدي التبديل إلى إعادة تشغيل التطبيق.</string>
     <string name="env_prod">Production</string>
@@ -623,4 +623,15 @@
     <string name="capture_timeout">استغرقت المعالجة وقتًا طويلًا</string>
     <string name="settings_language">لغة التطبيق</string>
     <string name="language_system">لغة الجهاز</string>
+    <string name="limit_recipes_full_title">لا توجد مساحة لوصفات جديدة</string>
+    <string name="limit_recipes_full">بلغ المنزل حد الوصفات (%1$d). احذف وصفة لإضافة وصفة جديدة.</string>
+    <string name="share_toast_photos">جارٍ حفظ الوصفة… تُقرأ عدة صور على أنها صفحات وصفة واحدة.</string>
+    <string name="new_recipe_gallery_hint">وصفة واحدة في كل مرة: تُقرأ عدة صور على أنها صفحات الوصفة نفسها.</string>
+    <string name="household_default_name">المنزل</string>
+    <string name="notif_waiting_network">لا يوجد اتصال بالإنترنت. ستُقرأ الصفحة فور اتصال الهاتف بالإنترنت.</string>
+    <string name="shares_waiting_network">لم يكن هناك اتصال بالإنترنت عند المشاركة. ستبدأ القراءة والإرسال تلقائيًا فور اتصال الهاتف بالإنترنت.</string>
+    <string name="status_waiting_network">في انتظار الإنترنت</string>
+    <string name="status_not_read">لم تُقرأ</string>
+    <string name="api_no_connection">لا يوجد اتصال بالخادم. تحقق من اتصالك بالإنترنت.</string>
+    <string name="auth_too_many_codes">أُرسل عدد كبير جدًا من الرموز. حاول مرة أخرى بعد ساعة أو استخدم الرمز من بريد إلكتروني وصلك بالفعل.</string>
 </resources>

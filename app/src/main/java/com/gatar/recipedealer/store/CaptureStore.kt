@@ -52,6 +52,8 @@ data class CaptureState(
     val candidates: List<ExtractedCandidate> = emptyList(),
     /** "Wyślij jako nowy": every extracted recipe becomes a new one, no decision asked. */
     val asNew: Boolean = false,
+    /** A web page that could not load because the phone was offline: read again once online ([com.gatar.recipedealer.capture.NetworkRetry]). */
+    val waitingForNetwork: Boolean = false,
 )
 
 data class CaptureEntry(val id: String, val capturedAt: String, val state: CaptureState, val capture: Capture?) {

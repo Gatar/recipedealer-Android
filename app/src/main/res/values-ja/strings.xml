@@ -327,7 +327,7 @@
     </plurals>
     <string name="api_llm_budget_exceeded">現在、AI はこの共有を読み取れません：世帯が AI の上限を使い切りました（設定 → 世帯）。</string>
     <string name="api_capture_id_taken">サーバーには、この識別子の共有がすでに別の世帯にあります。</string>
-    <string name="reason_recipe_limit_reached">新しいレシピは待機中です：世帯がレシピ数の上限に達しました。レシピを削除してからもう一度「新しいレシピ」を選ぶか、既存のレシピを更新してください。</string>
+    <string name="reason_recipe_limit_reached">新しいレシピは待機中です：世帯がレシピ数の上限に達しました。レシピを削除すると、自動で保存されます。</string>
     <string name="reason_llm_budget_exceeded">世帯が AI の上限を使い切ったため、AI なしではレシピを読み取れませんでした。上限が回復すると、読み取りが自動で始まります。</string>
     <string name="env_desc">Stage は、アカウント、レシピ、共有が別になっているテスト用サーバーです。切り替えるとアプリが再起動します。</string>
     <string name="env_prod">Production</string>
@@ -586,4 +586,15 @@
     <string name="capture_timeout">処理に時間がかかりすぎました</string>
     <string name="settings_language">アプリの言語</string>
     <string name="language_system">端末の言語</string>
+    <string name="limit_recipes_full_title">新しいレシピを追加する空きがありません</string>
+    <string name="limit_recipes_full">世帯のレシピ数が上限（%1$d）に達しました。新しいレシピを追加するには、レシピを1つ削除してください。</string>
+    <string name="share_toast_photos">レシピを保存しています… 複数の写真は1つのレシピのページとして読み取られます。</string>
+    <string name="new_recipe_gallery_hint">一度に1つのレシピ：複数の写真は同じレシピのページとして読み取られます。</string>
+    <string name="household_default_name">わが家</string>
+    <string name="notif_waiting_network">インターネットに接続されていません。スマートフォンがオンラインになり次第、ページを読み取ります。</string>
+    <string name="shares_waiting_network">共有時にインターネットに接続されていませんでした。スマートフォンがオンラインになり次第、読み取りと送信が自動で始まります。</string>
+    <string name="status_waiting_network">インターネット待ち</string>
+    <string name="status_not_read">未読み取り</string>
+    <string name="api_no_connection">サーバーに接続できません。インターネット接続を確認してください。</string>
+    <string name="auth_too_many_codes">送信されたコードが多すぎます。1時間後にもう一度お試しいただくか、すでに受信しているメールのコードをお使いください。</string>
 </resources>

@@ -339,7 +339,7 @@
     </plurals>
     <string name="api_llm_budget_exceeded">AI:n kan inte läsa den här delningen nu: hushållet har använt upp sin AI-gräns (Inställningar → Mitt hushåll).</string>
     <string name="api_capture_id_taken">Servern har redan en delning med den här identifieraren från ett annat hushåll.</string>
-    <string name="reason_recipe_limit_reached">Det nya receptet väntar: hushållet har nått sin receptgräns. Ta bort ett recept och välj ”Nytt recept” igen, eller uppdatera ett befintligt.</string>
+    <string name="reason_recipe_limit_reached">Det nya receptet väntar: hushållet har nått sin receptgräns. Det sparas av sig självt så snart du tar bort ett recept.</string>
     <string name="reason_llm_budget_exceeded">Hushållet har använt upp sin AI-gräns, och receptet gick inte att läsa utan AI. Läsningen startar av sig själv när gränsen tillåter det.</string>
     <string name="env_desc">Stage är en testserver med separata konton, recept och delningar. Vid byte startar appen om.</string>
     <string name="env_prod">Produktion</string>
@@ -599,4 +599,15 @@
     <string name="capture_timeout">Bearbetningen tog för lång tid</string>
     <string name="settings_language">Appens språk</string>
     <string name="language_system">Enhetens språk</string>
+    <string name="limit_recipes_full_title">Det finns inte plats för fler recept</string>
+    <string name="limit_recipes_full">Hushållet har nått sin receptgräns (%1$d). Ta bort ett recept för att lägga till ett nytt.</string>
+    <string name="share_toast_photos">Sparar receptet … Flera foton läses som sidor i samma recept.</string>
+    <string name="new_recipe_gallery_hint">Ett recept i taget: flera foton läses som sidor i samma recept.</string>
+    <string name="household_default_name">Hem</string>
+    <string name="notif_waiting_network">Ingen internetanslutning. Sidan läses så snart telefonen är online.</string>
+    <string name="shares_waiting_network">Ingen internetanslutning när den delades. Läsningen och sändningen startar av sig själva så snart telefonen är online.</string>
+    <string name="status_waiting_network">Väntar på internet</string>
+    <string name="status_not_read">Inte läst</string>
+    <string name="api_no_connection">Ingen anslutning till servern. Kontrollera din internetanslutning.</string>
+    <string name="auth_too_many_codes">För många koder har skickats. Försök igen om en timme eller använd koden från ett e-postmeddelande du redan har.</string>
 </resources>

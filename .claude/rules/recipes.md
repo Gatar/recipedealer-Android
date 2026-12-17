@@ -29,7 +29,9 @@ Dated history and minimum backend versions: `docs/decisions.md` ("Recipes").
   Grid cards: photo (3:2 in one column, square otherwise) and the title only.
 - Editing is online only: `RecipeEditSession` (GET head → POST lock → heartbeat every 2 min → POST revision with
   `Lock-Id` + `If-Match`, or DELETE recipe, or release). `RecipeEditViewModel.onCleared` releases the lock on back /
-  cancel; a killed app lets the 5 min lease expire (until then the server reports the phone itself as the editor).
+  cancel; after a killed app the same phone takes its own lock over (new lease, backend from 2026-12-17); other
+  phones wait for the 5 min lease. The detail re-fetches a locked recipe every 20 s (`LOCK_RECHECK_MS`) and hides
+  the "Edytuje…" banner once the lease has expired; the sync keeps a cached lock only for the same head.
   412 / lost lock keep the form text. Applying a revision / machine proposal = editor prefilled with it.
 - "Zatwierdzam bez zmian" (editor, `RecipeDraft.sameContentAs`) sends the normal save. Content equal to a head that
   `needsReview` gives 201 with a new USER head without `needsReview`; equal content otherwise gives 200 (no revision).

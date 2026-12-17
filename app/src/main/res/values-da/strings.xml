@@ -339,7 +339,7 @@
     </plurals>
     <string name="api_llm_budget_exceeded">AI\'en kan ikke læse denne deling nu: husstanden har brugt sin AI-grænse op (Indstillinger → Min husstand).</string>
     <string name="api_capture_id_taken">Serveren har allerede en deling med denne identifikator fra en anden husstand.</string>
-    <string name="reason_recipe_limit_reached">Den nye opskrift venter: husstanden har nået sin opskriftsgrænse. Slet en opskrift, og vælg »Ny opskrift« igen, eller opdater en eksisterende.</string>
+    <string name="reason_recipe_limit_reached">Den nye opskrift venter: husstanden har nået sin opskriftsgrænse. Den gemmes af sig selv, så snart du sletter en opskrift.</string>
     <string name="reason_llm_budget_exceeded">Husstanden har brugt sin AI-grænse op, og opskriften kunne ikke læses uden AI. Læsningen starter af sig selv, når grænsen tillader det.</string>
     <string name="env_desc">Stage er en testserver med separate konti, opskrifter og delinger. Skift genstarter appen.</string>
     <string name="env_prod">Produktion</string>
@@ -599,4 +599,15 @@
     <string name="capture_timeout">Behandlingen tog for lang tid</string>
     <string name="settings_language">Appens sprog</string>
     <string name="language_system">Enhedens sprog</string>
+    <string name="limit_recipes_full_title">Der er ikke plads til nye opskrifter</string>
+    <string name="limit_recipes_full">Husstanden har nået sin opskriftsgrænse (%1$d). Slet en opskrift for at tilføje en ny.</string>
+    <string name="share_toast_photos">Gemmer opskriften… Flere billeder læses som sider i den samme opskrift.</string>
+    <string name="new_recipe_gallery_hint">Én opskrift ad gangen: flere billeder læses som sider i den samme opskrift.</string>
+    <string name="household_default_name">Hjem</string>
+    <string name="notif_waiting_network">Ingen internetforbindelse. Siden bliver læst, så snart telefonen er online.</string>
+    <string name="shares_waiting_network">Ingen internetforbindelse, da den blev delt. Læsning og afsendelse starter af sig selv, så snart telefonen er online.</string>
+    <string name="status_waiting_network">Venter på internet</string>
+    <string name="status_not_read">Ikke læst</string>
+    <string name="api_no_connection">Ingen forbindelse til serveren. Tjek din internetforbindelse.</string>
+    <string name="auth_too_many_codes">Der er sendt for mange koder. Prøv igen om en time, eller brug koden fra en e-mail, du allerede har.</string>
 </resources>
