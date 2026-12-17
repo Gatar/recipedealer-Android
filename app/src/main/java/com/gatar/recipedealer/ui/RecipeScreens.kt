@@ -600,7 +600,8 @@ fun RecipeDetailScreen(
     }
     LaunchedEffect(recipeId) {
         val client = container.backend() ?: return@LaunchedEffect
-        when (val r = client.recipe(recipeId, container.recipes.get(recipeId)?.detailEtag)) {
+        // no ETag: it names the head revision, not the edit lock, so a 304 hid a lock taken since the last sync
+        when (val r = client.recipe(recipeId)) {
             is ApiResult.Ok -> container.recipes.putDetail(r.value)
             ApiResult.NotModified -> {}
             is ApiResult.Failed -> if (r.code == 410) {

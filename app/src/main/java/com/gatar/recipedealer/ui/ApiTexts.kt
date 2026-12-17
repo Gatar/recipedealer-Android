@@ -82,6 +82,10 @@ fun replacesMessage(context: Context, reason: String?, noRecipeReason: String?, 
     }
 
 /** Logins, sessions, households: the Polish text says it all, without the server's English details. */
+/** 429 on sending a code mail: the user may still enter a code from an earlier mail. */
+fun tooManyCodes(r: ApiResult<*>) =
+    r is ApiResult.Failed && r.error == ApiErrors.TOO_MANY_REQUESTS && r.details.any { it.startsWith(TOO_MANY_CODES) }
+
 private fun accountErrorText(context: Context, r: ApiResult.Failed): String? = when (r.error) {
     ApiErrors.HOUSEHOLD_LIMIT_REACHED -> context.getString(R.string.auth_household_limit_reached)
     ApiErrors.EXPORT_LIMIT_REACHED -> r.nextExportAt()?.let { context.getString(R.string.export_limit, longDate(it)) }
@@ -90,7 +94,7 @@ private fun accountErrorText(context: Context, r: ApiResult.Failed): String? = w
     ApiErrors.DEFAULT_HOUSEHOLD -> context.getString(R.string.api_default_household)
     // the server's details tell the limit on code mails ("too many codes") from the one on wrong codes (D3-5)
     ApiErrors.TOO_MANY_REQUESTS -> context.getString(
-        if (r.details.any { it.startsWith(TOO_MANY_CODES) }) R.string.auth_too_many_codes else R.string.auth_too_many_requests)
+        if (tooManyCodes(r)) R.string.auth_too_many_codes else R.string.auth_too_many_requests)
     ApiErrors.GOOGLE_DISABLED -> context.getString(R.string.auth_google_disabled)
     ApiErrors.INVALID_GOOGLE_TOKEN -> context.getString(R.string.auth_invalid_google_token)
     GOOGLE_FAILED -> context.getString(R.string.auth_google_failed, r.details.firstOrNull() ?: "?")

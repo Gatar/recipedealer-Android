@@ -1,5 +1,8 @@
 package com.gatar.recipedealer.ui.theme
 
+import com.gatar.recipedealer.settings.AppLanguage
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.runtime.CompositionLocalProvider
 import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -48,7 +51,12 @@ fun RecipeDealerTheme(content: @Composable () -> Unit) {
             }
         }
     }
-    MaterialTheme(colorScheme = colorScheme, typography = Typography, content = content)
+    // Android 11-12 with a language chosen in the app: the window kept the old layout direction until the process
+    // restarted (Arabic stayed left-to-right, D5-11), so Compose gets the direction of the chosen language itself
+    val direction = AppLanguage.layoutDirection(LocalContext.current) ?: LocalLayoutDirection.current
+    CompositionLocalProvider(LocalLayoutDirection provides direction) {
+        MaterialTheme(colorScheme = colorScheme, typography = Typography, content = content)
+    }
 }
 
 /** Whether the current color scheme is a dark one (the setting may differ from the system mode). */

@@ -69,6 +69,15 @@ object AppLanguage {
         return base.createConfigurationContext(configured(base.resources.configuration, tag))
     }
 
+    /** Android 11–12 with a chosen language: its layout direction (null: the system's is right). */
+    fun layoutDirection(context: Context): androidx.compose.ui.unit.LayoutDirection? {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) return null
+        val tag = selected(context)
+        val locale = tag?.let(Locale::forLanguageTag) ?: systemLocale()
+        return if (android.text.TextUtils.getLayoutDirectionFromLocale(locale) == android.view.View.LAYOUT_DIRECTION_RTL)
+            androidx.compose.ui.unit.LayoutDirection.Rtl else androidx.compose.ui.unit.LayoutDirection.Ltr
+    }
+
     /** The language's own name, e.g. "Deutsch", "English (United Kingdom)". */
     fun displayName(tag: String): String {
         val locale = Locale.forLanguageTag(tag)

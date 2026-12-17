@@ -73,11 +73,11 @@ object Notifications {
     }
 
     /** Extraction failed: tap → [tapIntent] (the visible WebView for web pages, else the preview). */
-    fun failed(context: Context, entry: CaptureEntry, text: String, tapIntent: PendingIntent? = null) {
+    fun failed(context: Context, entry: CaptureEntry, text: String, tapIntent: PendingIntent? = null, title: String? = null) {
         val n = NotificationCompat.Builder(context, CH_RESULT)
             .setSmallIcon(R.drawable.ic_stat_recipe)
             .setSubText(stageText(context))
-            .setContentTitle(context.getString(R.string.notif_failed, entry.title ?: context.getString(R.string.untitled)))
+            .setContentTitle(title ?: context.getString(R.string.notif_failed, entry.title ?: context.getString(R.string.untitled)))
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setContentIntent(tapIntent ?: openCapture(context, entry.id))

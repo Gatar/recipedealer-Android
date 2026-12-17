@@ -135,7 +135,11 @@ fun EmailCodeLogin(
                 sentTo = address
                 code = ""
                 wait = RESEND_SECONDS
-            } else error = accountErrorFor(context, r, address)
+            } else {
+                error = accountErrorFor(context, r, address)
+                // the message says to use a code already received: show the code field for it
+                if (tooManyCodes(r)) { sentTo = address; code = ""; wait = RESEND_SECONDS }
+            }
         }
     }
 

@@ -19,7 +19,8 @@ object ResultNotifier {
      */
     fun finish(context: Context, entry: CaptureEntry, send: (String) -> Unit) {
         if (entry.state.waitingForNetwork) {
-            Notifications.failed(context, entry, context.getString(R.string.notif_waiting_network))
+            Notifications.failed(context, entry, context.getString(R.string.notif_waiting_network),
+                title = context.getString(R.string.status_waiting_network))
             NetworkRetry.schedule(context)
             return
         }

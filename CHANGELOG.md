@@ -101,6 +101,18 @@ History moved out of `CLAUDE.md` (2026-11-30). New releases are added here (`rel
   stage Caddy log empty before the login), key registered after a login, a simulated new phone restored into the same
   person as a new device, the old device still live, a refused key reported once, production untouched. Not verified:
   a transfer to a real second phone. JVM tests green (200). The release APK itself not installed yet.
+- 2.9.1 (versionCode 26, 2026-12-17): fixes from the release tests of 2026-12-16 (`../release-tests/runs/2026-12-16/raport.md`):
+  English labels on the recipe detail (BUG-1), no ANR after a language change on Android 12 (D5-7), Arabic RTL on
+  Android 11–12 and recipe text direction / alignment by content, recipe limit blocks every source with a message,
+  offline web shares wait and are read and sent once online, the "New recipe" picker scrolls and says photos are one
+  recipe, no mid-word breaks beside the photo, edit-lock banner current on open and after a save, own lock taken over
+  after a kill, handover banner on resume, AI-chat logos not used as photos, "Home" as the default household name,
+  privacy / terms in English outside Polish, switch labels for accessibility, keyboard-covered buttons, the 429
+  code-limit text, crash tests only for the default household; new texts in all 47 languages. Verified on stage
+  (backend edcaf59) with the RC (R8, re-signed with the debug key) on D1–D5 incl. the tablet: all re-tested cases
+  pass (`../release-tests/runs/2026-12-17/`). Not verified on a device: the code field after a 429 on code mails
+  (the limit was not hit). The release APK itself is not installed on household devices yet; backend edcaf59 is
+  not promoted to production yet.
 
 ## Milestones
 

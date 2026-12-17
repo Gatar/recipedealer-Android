@@ -84,8 +84,11 @@ Web gotchas:
   prompt takes the last complete version plus later changes.
 - AI-chat page images (logos, preview cards) are dropped (`WebResult`), so the server gives the recipe a dish sketch.
 - Offline share (`capture/NetworkRetry.kt`): a WEB capture that read nothing while the phone has no validated
-  internet stays a DRAFT with `waitingForNetwork` and its job; a notification and the row say it waits, and
-  `NetworkRetryWorker` (CONNECTED constraint, also re-scheduled at app start) reads it again and sends it.
+  internet stays a DRAFT with `waitingForNetwork` and its job (title dropped: it was the browser's "Webpage not
+  available"); a notification ("Waiting for internet") and the row say it waits. `NetworkRetryWorker` (CONNECTED
+  constraint, retries until the network is validated, also re-scheduled at app start) restarts it through
+  `CaptureService.restart`, the same path as "Process again" (in the background the service is refused and the app
+  scope reads it); then it is sent as usual.
 - Chrome's link share (`text/plain`, URL in EXTRA_TEXT) carries a ~126×126 page-preview PNG in **ClipData** (no
   EXTRA_STREAM). It must not count as a shared file (it turned link shares into 0 % IMAGE captures):
   `ShareRouter.clipDataIsContent`. Shares via `adb am start` never have ClipData – test real-app shapes in
@@ -117,7 +120,7 @@ Web gotchas:
   `https://`), Podyktuj przepis (below). The gallery item says one recipe at a time (several photos = pages of one
   recipe); a share of several photos says it in its toast. The list scrolls (large fonts).
 - Recipe limit: when the household's live recipes (no samples) reach `household.limits.recipes` from `/v1/me`
-  (`RecipeDealerApp.recipeLimitReached`), the picker shows a dialog and `CaptureLauncher` refuses every share with
+  (`RecipeDealerApp.checkRecipeLimit`: a full stored limit asks `GET /v1/me` first, 4 s), the picker shows a dialog and `CaptureLauncher` refuses every share with
   "delete a recipe"; the server's `RECIPE_LIMIT_REACHED` stays as the fallback.
 - Everything but manual entry goes through `share/CaptureLauncher` (shared with `ShareActivity`): the same routing,
   copy into app storage and service / `BrowserActivity` as a share; `inApp` opens the capture screen even in

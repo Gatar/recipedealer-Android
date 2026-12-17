@@ -151,8 +151,10 @@ fun rememberNewRecipePicker(onManual: () -> Unit, onDictate: () -> Unit): () -> 
         }
     }
     return {
-        val full = context.container.recipeLimitReached()
-        if (full != null) fullAt = full else open = true
+        scope.launch {
+            val full = context.container.checkRecipeLimit()
+            if (full != null) fullAt = full else open = true
+        }
     }
 }
 

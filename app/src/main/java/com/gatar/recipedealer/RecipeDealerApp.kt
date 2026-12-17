@@ -239,6 +239,14 @@ class AppContainer(val context: Context) {
         return limit.takeIf { count >= it }
     }
 
+    /** [recipeLimitReached], asking the server first when the stored limit says full (it may have been raised). */
+    suspend fun checkRecipeLimit(): Int? {
+        if (recipeLimitReached() == null) return null
+        val client = backend() ?: return recipeLimitReached()
+        (kotlinx.coroutines.withTimeoutOrNull(LIMIT_CHECK_MS) { client.me() } as? ApiResult.Ok)?.let { remember(it.value) }
+        return recipeLimitReached()
+    }
+
     /**
      * Forgets the token (after "Odłącz to urządzenie", "Usuń mnie z domu", deleting the household, or a dead token on
      * the welcome screen). [forgetData]: the cached recipes, tags and photos go too.
@@ -269,3 +277,6 @@ class AppContainer(val context: Context) {
         android.provider.Settings.Global.getString(context.contentResolver, android.provider.Settings.Global.DEVICE_NAME)
             ?.takeIf { it.isNotBlank() } ?: android.os.Build.MODEL
 }
+
+/** Offline the stored limit decides after this long. */
+private const val LIMIT_CHECK_MS = 4_000L

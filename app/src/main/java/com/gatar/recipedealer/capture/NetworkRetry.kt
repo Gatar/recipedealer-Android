@@ -12,7 +12,6 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.gatar.recipedealer.container
-import com.gatar.recipedealer.store.CaptureStatus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.concurrent.TimeUnit
@@ -50,20 +49,14 @@ object NetworkRetry {
 class NetworkRetryWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         val c = applicationContext.container
+        // a network that has no internet yet (captive portal, still connecting): try later
+        if (!NetworkRetry.online(applicationContext)) return if (runAttemptCount < MAX_ATTEMPTS) Result.retry() else Result.success()
         for (entry in c.store.entries.value.filter { it.state.waitingForNetwork }) {
-            val job = c.processor.loadJob(entry.id)
-            if (job == null) {
-                c.store.updateState(entry.id) { it.copy(waitingForNetwork = false) }
-                continue
-            }
-            c.store.updateState(entry.id) { it.copy(status = CaptureStatus.EXTRACTING, error = null, waitingForNetwork = false) }
-            // the page loads in an off-screen WebView, which lives on the main thread
-            val result = withContext(Dispatchers.Main) { c.processor.run(job) }
-            ResultNotifier.finish(applicationContext, result, c::send)
+            c.store.updateState(entry.id) { it.copy(waitingForNetwork = false) }
+            // the same path as "Process again": the foreground service, or the app scope when it is refused
+            if (c.processor.loadJob(entry.id) != null) withContext(Dispatchers.Main) { CaptureService.restart(applicationContext, entry.id) }
         }
-        // offline again meanwhile (or a network without internet): try later
-        return if (c.store.entries.value.any { it.state.waitingForNetwork } && runAttemptCount < MAX_ATTEMPTS) Result.retry()
-            else Result.success()
+        return Result.success()
     }
 
     private companion object {
