@@ -4,9 +4,17 @@ History moved out of `CLAUDE.md` (2026-11-30). New releases are added here (`rel
 
 ## Releases
 
-- Unreleased (after 2.9.1): preview mode's 4 bundled sample recipes in English (`assets/samples/starter-en.json`,
-  same dishes and AI sketches) for every app language but Polish; switching the app language swaps them. A new
-  household still gets the server's Polish samples (backend unchanged). JVM tests green (226).
+- 2.10.0 (versionCode 27, 2026-12-18, release candidate for the Play Store closed test): "Send feedback" in
+  Settings → General and the phone's ⋮ menu (typed, or recorded → `POST /v1/transcriptions` → corrected text →
+  `POST /v1/feedback`; shown only while the server's `client-config` `feedback` is true, so hidden on production
+  until backend `b9700ff` is promoted and the switch is on); the dialog keeps its step across rotation. Preview
+  mode's 4 bundled sample recipes in English (`assets/samples/starter-en.json`) for every app language but Polish.
+  Texts in all languages. JVM tests green (228), lint clean. Verified on stage: debug build on Pixel_9 (text and
+  voice feedback, switch off hides the entries, rotation), the R8 release (re-signed with the debug key) on Pixel_9
+  (API 37) and Android_11_Phone (API 30): upgrade over 2.9.1 keeps the login, feedback rows arrive with 2.10.0 /
+  release / 27, dictation and the silent-mic path, menu, pairing dialog, settings, detail; no crash. Not verified:
+  the English samples in preview mode on the release, the hidden entries against production. APK / AAB / mapping in
+  `../apk/`; not installed on the household's devices, not uploaded to Play Console yet.
 
 - 1.0.0 (2026-10-27): verified on the emulator (fresh install): login screen with the default URL, sync + blob
   photos, settings names, connection test, detail + tags, history, server search with a typo, TEXT share → send →
