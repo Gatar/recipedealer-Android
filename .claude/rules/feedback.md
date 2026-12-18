@@ -12,7 +12,7 @@ Plan: `../docs/feedback.md` (meta-repo); backend `POST /v1/feedback` (`../Recipe
   (`PhoneMenu`, `onFeedback`); the tablet has no menu, only Settings. Shown only when signed in (not preview mode)
   and `ClientSwitches.feedback` is true. That switch is **off until the server says on** (missing in older backends,
   never fetched → hidden), unlike `socialVideoMedia` / `crashReports`.
-- `FeedbackDialog` + `FeedbackViewModel` (`viewModel(key = "feedback")`, reset on open and close): Choose → Edit
+- `FeedbackDialog` + `FeedbackViewModel` (`viewModel(key = "feedback")`, reset on open and close; a rotation keeps the step and text through a saveable `started` flag; the content scrolls in landscape): Choose → Edit
   (typed) or Recording → Transcribing → Edit (voice, the text read from the recording, open to corrections) →
   Sending → Sent. Taps outside do not close it.
 - Voice reuses `DictationRecorder` with a 3-minute `maxDurationMs` and `POST /v1/transcriptions`; the file sits in

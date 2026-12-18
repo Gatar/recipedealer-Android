@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
@@ -28,6 +30,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -243,8 +246,8 @@ class FeedbackViewModel(app: Application) : AndroidViewModel(app) {
 
 /**
  * The "Wyślij opinię" popup: first "Napisz" or "Nagraj", then the text (typed, or read from the recording and open
- * to corrections), "Wyślij", thanks. Closing it at any step drops the recording and the text. Taps outside do not
- * close it (a recording or a long text would be lost).
+ * to corrections), "Wyślij", thanks. Closing it at any step drops the recording and the text; a rotation keeps
+ * them. Taps outside do not close it (a recording or a long text would be lost).
  */
 @Composable
 fun FeedbackDialog(origin: FeedbackOrigin, onDismiss: () -> Unit, vm: FeedbackViewModel = viewModel(key = "feedback")) {
@@ -257,7 +260,12 @@ fun FeedbackDialog(origin: FeedbackOrigin, onDismiss: () -> Unit, vm: FeedbackVi
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         denied = !granted
     }
-    LaunchedEffect(Unit) { vm.reset() }
+    // a fresh dialog starts empty; a recreated one (rotation) keeps the view model's step and text
+    var started by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (!started) vm.reset()
+        started = true
+    }
     fun close() {
         vm.reset()
         onDismiss()
@@ -273,7 +281,8 @@ fun FeedbackDialog(origin: FeedbackOrigin, onDismiss: () -> Unit, vm: FeedbackVi
         properties = DialogProperties(dismissOnClickOutside = false),
         title = { Text(stringResource(if (phase == FeedbackPhase.Sent) R.string.feedback_thanks_title else R.string.feedback_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            // scrolls on short screens (landscape), else the buttons get squashed
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 when (val p = phase) {
                     FeedbackPhase.Choose -> {
                         Text(stringResource(R.string.feedback_intro), style = MaterialTheme.typography.bodyMedium)
