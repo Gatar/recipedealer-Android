@@ -4,6 +4,11 @@ History moved out of `CLAUDE.md` (2026-11-30). New releases are added here (`rel
 
 ## Releases
 
+- 2.10.1 (versionCode 28, 2026-12-18): same code as 2.10.0, new versionCode only, because Play Console keeps
+  versionCode 27 used after the 2.10.0 bundle was uploaded and deleted. AAB `apk/RecipeDealer-2.10.1.aab` (upload
+  key `CN=RecipeDealer Upload`, 4 ABIs) for the internal track; mapping identical for APK and AAB. JVM tests green
+  (228); translations check OK; not smoke-tested on the emulator (code identical to the tested 2.10.0). Release
+  APK not installed on the devices yet.
 - 2.10.0 (versionCode 27, 2026-12-18, release candidate for the Play Store closed test): "Send feedback" in
   Settings → General and the phone's ⋮ menu (typed, or recorded → `POST /v1/transcriptions` → corrected text →
   `POST /v1/feedback`; shown only while the server's `client-config` `feedback` is true, so hidden on production
