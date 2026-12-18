@@ -142,10 +142,15 @@ class RecipeCache(private val file: File) {
     @Synchronized
     fun clear() = write(CacheFile())
 
-    /** Preview mode (no login, nothing cached): the app's bundled sample recipes. */
+    /**
+     * Preview mode (no login): the app's bundled sample recipes into an empty cache. A cache holding only bundled
+     * samples of another language (the app language changed) gets the new ones.
+     */
     @Synchronized
     fun seedBundledSamples(samples: List<CachedRecipe>) {
-        if (data.recipes.isEmpty()) write(data.copy(recipes = samples))
+        val stale = data.recipes.isNotEmpty() && data.recipes.all { it.bundled } &&
+            SampleRecipes.languageOf(data.recipes) != SampleRecipes.languageOf(samples)
+        if (data.recipes.isEmpty() || stale) write(data.copy(recipes = samples))
     }
 
     /** After a login: the household's own recipes (and its server copy of the samples) replace the bundled ones. */

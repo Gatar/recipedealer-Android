@@ -88,8 +88,12 @@ Dated history, stage notes and rejected options: `docs/decisions.md` ("Accounts"
   reaches the server before a login (sync, inbox, photos, dictation, workers; checked in the stage Caddy log). Two
   exceptions: a social video share reads `GET /v1/client-config` anonymously (the switch, `capture.md`), and crash
   reports the user agreed to go without a token (`crash-reports.md`).
-- Bundled samples: `assets/samples/starter.json` (byte-identical to the backend's pack, `SampleRecipesTest` compares
-  them) seeded into an empty cache as `sample-N` (`RecipeCache.seedBundledSamples`, `CachedRecipe.bundled`); a
+- Bundled samples in the app's language (`SampleRecipes.assetFor(Locale.getDefault().language)`): Polish
+  `assets/samples/starter.json` (byte-identical to the backend's pack, `SampleRecipesTest` compares them), every
+  other language `starter-en.json` (same dishes, sketches and times in British English, app only: a new household
+  still gets the server's Polish pack). Seeded into an empty cache as `sample-N` (`RecipeCache.seedBundledSamples`,
+  `CachedRecipe.bundled`); a cache of only bundled samples in another `recipe.language` is swapped at the next
+  seed (a language change recreates the activity, `AppNavHost` seeds again); a
   login drops them (`removeBundledSamples`), the new household's server copies come with the sync (`sample: true`).
   Both show "Przykład" in the list.
 - Account gate = the welcome screen with `gate` (`Routes.login(gate)`, `MainActivity.GATE_*`): a card says why

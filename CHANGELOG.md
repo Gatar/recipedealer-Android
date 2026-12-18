@@ -4,6 +4,10 @@ History moved out of `CLAUDE.md` (2026-11-30). New releases are added here (`rel
 
 ## Releases
 
+- Unreleased (after 2.9.1): preview mode's 4 bundled sample recipes in English (`assets/samples/starter-en.json`,
+  same dishes and AI sketches) for every app language but Polish; switching the app language swaps them. A new
+  household still gets the server's Polish samples (backend unchanged). JVM tests green (226).
+
 - 1.0.0 (2026-10-27): verified on the emulator (fresh install): login screen with the default URL, sync + blob
   photos, settings names, connection test, detail + tags, history, server search with a typo, TEXT share → send →
   `done` without asking → listed right away. No app crash. 1.0.1 (versionCode 2) installed over it keeps login and

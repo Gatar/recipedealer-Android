@@ -107,19 +107,24 @@ class AppContainer(val context: Context) {
      */
     val accountGate = kotlinx.coroutines.flow.MutableStateFlow(false)
 
-    /** Preview mode: the bundled sample recipes while nothing is cached (a fresh install, after leaving a household). */
+    /**
+     * Preview mode: the bundled sample recipes, in the app's language, while nothing is cached (a fresh install, after
+     * leaving a household); after a language change (the activity is recreated) the bundled ones switch language.
+     */
     fun seedSamples() {
         if (settings.current.signedIn) return
-        val json = runCatching { context.assets.open(SampleRecipes.ASSET).use { it.readBytes().decodeToString() } }.getOrNull()
+        val pack = SampleRecipes.assetFor(java.util.Locale.getDefault().language)
+        val json = runCatching { context.assets.open(pack).use { it.readBytes().decodeToString() } }.getOrNull()
             ?: return
-        val sketches = SampleRecipes.IMAGES.mapNotNull { (title, asset) ->
+        val stored = SampleRecipes.IMAGES.values.toSet().mapNotNull { asset ->
             runCatching {
                 val bytes = context.assets.open(asset).use { it.readBytes() }
                 val sha = java.security.MessageDigest.getInstance("SHA-256").digest(bytes)
                     .joinToString("") { "%02x".format(it) }
-                images.put(sha, bytes)?.let { title to sha }
+                images.put(sha, bytes)?.let { asset to sha }
             }.getOrNull()
         }.toMap()
+        val sketches = SampleRecipes.IMAGES.mapNotNull { (title, asset) -> stored[asset]?.let { title to it } }.toMap()
         recipes.seedBundledSamples(SampleRecipes.parse(json, sketches))
     }
 
