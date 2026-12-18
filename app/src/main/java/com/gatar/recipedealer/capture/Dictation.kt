@@ -52,7 +52,12 @@ object Dictation {
 }
 
 /** One recording into [file]; [amplitude] (0..1) for the animation while it runs. */
-class DictationRecorder(context: Context, val file: File, onMaxDuration: () -> Unit) {
+class DictationRecorder(
+    context: Context,
+    val file: File,
+    onMaxDuration: () -> Unit,
+    maxDurationMs: Int = Dictation.MAX_DURATION_MS,
+) {
     private val recorder = (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) MediaRecorder(context)
         else @Suppress("DEPRECATION") MediaRecorder()).apply {
         setAudioSource(MediaRecorder.AudioSource.MIC)
@@ -61,7 +66,7 @@ class DictationRecorder(context: Context, val file: File, onMaxDuration: () -> U
         setAudioChannels(1)
         setAudioSamplingRate(32_000)
         setAudioEncodingBitRate(64_000)
-        setMaxDuration(Dictation.MAX_DURATION_MS)
+        setMaxDuration(maxDurationMs)
         setOutputFile(file)
         setOnInfoListener { _, what, _ -> if (what == MediaRecorder.MEDIA_RECORDER_INFO_MAX_DURATION_REACHED) onMaxDuration() }
         prepare()

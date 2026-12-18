@@ -11,7 +11,11 @@ import org.junit.Test
 
 /** The server's switch: a fresh answer is kept; without one the last answer counts, `true` when there never was one. */
 class ClientSwitchesTest {
-    private class Memory(override var socialVideoMedia: Boolean? = null, override var crashReports: Boolean? = null) : ClientSwitches.Store
+    private class Memory(
+        override var socialVideoMedia: Boolean? = null,
+        override var crashReports: Boolean? = null,
+        override var feedback: Boolean? = null,
+    ) : ClientSwitches.Store
 
     @Test fun aFreshAnswerIsUsedAndRemembered() = runTest {
         val store = Memory()
@@ -40,6 +44,17 @@ class ClientSwitchesTest {
         // an answer read for the social video switch keeps the crash switch current too
         assertTrue(ClientSwitches(store) { ApiResult.Ok(ClientConfig(crashReports = true)) }.socialVideoMedia())
         assertEquals(true, store.crashReports)
+    }
+
+    @Test fun feedbackIsOffUntilTheServerSaysOn() = runTest {
+        val store = Memory()
+        assertFalse(ClientSwitches(store) { ApiResult.Retry("offline") }.feedback())
+        assertFalse(ClientSwitches(store) { ApiResult.Ok(ClientConfig()) }.feedback())
+        assertTrue(ClientSwitches(store) { ApiResult.Ok(ClientConfig(feedback = true)) }.feedback())
+        // remembered offline, and an answer read for another switch keeps it current
+        assertTrue(ClientSwitches(store) { ApiResult.Retry("offline") }.feedbackCached)
+        ClientSwitches(store) { ApiResult.Ok(ClientConfig(feedback = false)) }.crashReports()
+        assertEquals(false, store.feedback)
     }
 
     @Test fun aSlowServerDoesNotHoldTheCapture() = runTest {

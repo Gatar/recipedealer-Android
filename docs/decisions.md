@@ -72,6 +72,12 @@ a decision matters. Releases and what was verified when: `CHANGELOG.md`. Added h
   a pre-ticked box is no valid consent (CJEU Planet49), so the dialog offers a highlighted "Wysyłaj zawsze" instead.
   Debug builds report only to stage.
 
+## Feedback (`feedback.md`)
+- 2026-12-18 (user, plan `../docs/feedback.md`): "Wyślij opinię" in Settings and the ⋮ menu, typed or recorded;
+  the recording is transcribed and shown for correction, only text is sent (the user does not want to listen to
+  audio). Behind a server switch that is off by default, for test phases; the tablet gets no extra icon. Needs a
+  backend with `POST /v1/feedback` (else hidden: `client-config` has no `feedback`).
+
 ## Languages (`i18n.md`)
 - 2026-12-13 (user): the UI in British English (default and fallback), American English, Polish and 44 more
   languages (the `translator` agent's list); the device language unless one is chosen in Settings → General.

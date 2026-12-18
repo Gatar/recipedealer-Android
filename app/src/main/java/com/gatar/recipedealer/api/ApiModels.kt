@@ -283,6 +283,24 @@ data class TagChange(val name: String? = null, val title: String? = null, val ca
 @Serializable
 data class DishImageReport(val comment: String? = null)
 
+/** `POST /v1/feedback` body (docs/feedback.md): text only, never audio; null fields are left out. */
+@Serializable
+data class FeedbackRequest(
+    val text: String,
+    /** `text` | `voice` (spoken, transcribed through `POST /v1/transcriptions` and maybe corrected). */
+    val source: String,
+    val audioSeconds: Double? = null,
+    val appVersion: String? = null,
+    val versionCode: Int? = null,
+    val buildType: String? = null,
+    val language: String? = null,
+    /** `settings` | `menu`. */
+    val origin: String? = null,
+)
+
+@Serializable
+data class FeedbackCreated(val feedbackId: String)
+
 /** `PUT /v1/recipes/{id}/tags` body and answer. */
 @Serializable
 data class RecipeTags(val tags: List<String>)
@@ -560,6 +578,8 @@ data class ClientConfig(
     val socialVideoMedia: Boolean = true,
     /** false: send no crash reports and do not ask for consent (missing in older backends = true). */
     val crashReports: Boolean = true,
+    /** true: offer "Wyślij opinię" (`POST /v1/feedback`); missing in older backends = false (docs/feedback.md). */
+    val feedback: Boolean = false,
 )
 
 @Serializable

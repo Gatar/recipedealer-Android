@@ -162,7 +162,10 @@ private fun LoggedOut(rejected: Boolean, onLogin: () -> Unit) {
     Button(onClick = onLogin) { Text(stringResource(R.string.login)) }
 }
 
-/** "Ogólne": the server (fixed per release, only the connection test), the color theme, switches, tags. */
+/**
+ * "Ogólne": the server (fixed per release, only the connection test), the color theme, switches, tags and, while the
+ * server's switch is on (docs/feedback.md), "Wyślij opinię".
+ */
 @Composable
 private fun GeneralTab(onBack: () -> Unit, onTags: () -> Unit, onLogin: () -> Unit) {
     val context = LocalContext.current
@@ -172,6 +175,10 @@ private fun GeneralTab(onBack: () -> Unit, onTags: () -> Unit, onLogin: () -> Un
     val account by repo.settings.collectAsStateWithLifecycle()
     var background by remember { mutableStateOf(initial.backgroundMode) }
     var translateNew by remember { mutableStateOf(initial.translateNew) }
+    val switches = context.container.clientSwitches
+    var feedbackOn by remember { mutableStateOf(switches.feedbackCached) }
+    var feedbackOpen by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) { feedbackOn = switches.feedback() }
 
     fun save() {
         repo.update {
@@ -212,6 +219,14 @@ private fun GeneralTab(onBack: () -> Unit, onTags: () -> Unit, onLogin: () -> Un
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
+    if (feedbackOn && repo.current.hasBackend && account.signedIn && !account.needsLogin) {
+        Column(Modifier.fillMaxWidth().clickable { feedbackOpen = true }.padding(vertical = 4.dp)) {
+            Text(stringResource(R.string.feedback_menu), style = MaterialTheme.typography.bodyLarge)
+            Text(stringResource(R.string.feedback_settings_desc), style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+    if (feedbackOpen) FeedbackDialog(FeedbackOrigin.SETTINGS, onDismiss = { feedbackOpen = false })
     Button(onClick = { save(); onBack() }, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.settings_save))
     }

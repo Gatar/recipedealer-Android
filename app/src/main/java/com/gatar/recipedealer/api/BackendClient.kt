@@ -457,6 +457,11 @@ class BackendClient(
         execute(request(url("/v1/recipes/$recipeId/dish-image/report"))
             .post(json(encode(DishImageReport.serializer(), DishImageReport(comment?.trim()?.ifEmpty { null }))))) { }
 
+    /** "Wyślij opinię": 201; 403 `feedback_disabled`; 429 `feedback_limit_reached`; 404 without code = old backend. */
+    suspend fun sendFeedback(feedback: FeedbackRequest): ApiResult<FeedbackCreated> =
+        call(request(url("/v1/feedback")).post(json(encode(FeedbackRequest.serializer(), feedback))),
+            FeedbackCreated.serializer())
+
     suspend fun setRecipeTags(recipeId: String, tags: List<String>) =
         call(request(url("/v1/recipes/$recipeId/tags")).put(json(encode(RecipeTags.serializer(), RecipeTags(tags)))),
             RecipeTags.serializer())

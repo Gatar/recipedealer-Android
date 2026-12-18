@@ -212,6 +212,42 @@ public val Icons.Filled.Description: ImageVector
 
 private var _description: ImageVector? = null
 
+public val Icons.Filled.Feedback: ImageVector
+    get() {
+        if (_feedback != null) {
+            return _feedback!!
+        }
+        _feedback = materialIcon(name = "Filled.Feedback") {
+            materialPath {
+                moveTo(20.0f, 2.0f)
+                lineTo(4.0f, 2.0f)
+                curveToRelative(-1.1f, 0.0f, -1.99f, 0.9f, -1.99f, 2.0f)
+                lineTo(2.0f, 22.0f)
+                lineToRelative(4.0f, -4.0f)
+                horizontalLineToRelative(14.0f)
+                curveToRelative(1.1f, 0.0f, 2.0f, -0.9f, 2.0f, -2.0f)
+                lineTo(22.0f, 4.0f)
+                curveToRelative(0.0f, -1.1f, -0.9f, -2.0f, -2.0f, -2.0f)
+                close()
+                moveTo(13.0f, 14.0f)
+                horizontalLineToRelative(-2.0f)
+                verticalLineToRelative(-2.0f)
+                horizontalLineToRelative(2.0f)
+                verticalLineToRelative(2.0f)
+                close()
+                moveTo(13.0f, 10.0f)
+                horizontalLineToRelative(-2.0f)
+                lineTo(11.0f, 6.0f)
+                horizontalLineToRelative(2.0f)
+                verticalLineToRelative(4.0f)
+                close()
+            }
+        }
+        return _feedback!!
+    }
+
+private var _feedback: ImageVector? = null
+
 public val Icons.Filled.GraphicEq: ImageVector
     get() {
         if (_graphicEq != null) {

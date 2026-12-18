@@ -46,6 +46,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.MoreVert
+import com.gatar.recipedealer.ui.icons.Feedback
 import com.gatar.recipedealer.ui.icons.PersonAdd
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
@@ -144,6 +145,10 @@ fun RecipeListScreen(
     // "Dodaj domownika/urządzenie" from the phone's menu: the same pairing code dialog as in "Mój dom"
     var pairing by remember { mutableStateOf<PairingCode?>(null) }
     var pairingBusy by remember { mutableStateOf(false) }
+    // "Wyślij opinię" under it, while the server's switch is on (docs/feedback.md)
+    var feedbackOn by remember { mutableStateOf(container.clientSwitches.feedbackCached) }
+    var feedbackOpen by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) { feedbackOn = container.clientSwitches.feedback() }
     fun addDevice() {
         val client = container.backend() ?: return
         if (pairingBusy) return
@@ -214,6 +219,7 @@ fun RecipeListScreen(
     val shown = if (activeTags.isEmpty()) unfiltered
         else unfiltered.filter { TagFilter.matches(byId[it.recipeId]?.tags.orEmpty(), activeTags) }
     pairing?.let { code -> PairingCodeDialog(code, account.householdName, onClose = { pairing = null }) }
+    if (feedbackOpen) FeedbackDialog(FeedbackOrigin.MENU, onDismiss = { feedbackOpen = false })
     Scaffold(
         topBar = {
             TopAppBar(
@@ -259,7 +265,10 @@ fun RecipeListScreen(
                         IconButton(onClick = onSettings) { Icon(Icons.Default.Settings, stringResource(R.string.settings)) }
                     } else {
                         PhoneMenu(sort, onSort = { sort = it }, onNewRecipe = onNewRecipe, onSettings = onSettings,
-                            onAddDevice = if (account.needsLogin) null else ::addDevice)
+                            onAddDevice = if (account.needsLogin) null else ::addDevice,
+                            onFeedback = if (feedbackOn && account.signedIn && !account.needsLogin) {
+                                { feedbackOpen = true }
+                            } else null)
                     }
                 },
             )
@@ -362,7 +371,7 @@ fun RecipeListScreen(
 
 /**
  * The phone's "⋮" menu: new recipe, the sort order (the current one checked), settings and, signed in, "Dodaj
- * domownika/urządzenie" ([onAddDevice], null hides it).
+ * domownika/urządzenie" ([onAddDevice], null hides it) and below it "Wyślij opinię" ([onFeedback], null hides it).
  */
 @Composable
 private fun PhoneMenu(
@@ -371,6 +380,7 @@ private fun PhoneMenu(
     onNewRecipe: () -> Unit,
     onSettings: () -> Unit,
     onAddDevice: (() -> Unit)?,
+    onFeedback: (() -> Unit)? = null,
 ) {
     var open by remember { mutableStateOf(false) }
     Box {
@@ -402,6 +412,13 @@ private fun PhoneMenu(
                     text = { Text(stringResource(R.string.menu_pair_add)) },
                     leadingIcon = { Icon(Icons.Default.PersonAdd, null) },
                     onClick = { open = false; add() },
+                )
+            }
+            onFeedback?.let { feedback ->
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.feedback_menu)) },
+                    leadingIcon = { Icon(Icons.Default.Feedback, null) },
+                    onClick = { open = false; feedback() },
                 )
             }
         }

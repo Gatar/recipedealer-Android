@@ -2,6 +2,7 @@ package com.gatar.recipedealer.api
 
 import com.gatar.recipedealer.model.Group
 import com.gatar.recipedealer.model.Recipe
+import com.gatar.recipedealer.ui.isMissingRoute
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
@@ -116,6 +117,23 @@ class BackendClientTest {
         respond(404, """{"error":"no_route"}""")
         val old = client().sendCrashReport("{}")
         assertTrue(old is ApiResult.Failed && old.code == 404 && old.error != ApiErrors.NOT_FOUND)
+    }
+
+    @Test fun sendFeedbackPostsTextOnlyAndLeavesOutEmptyFields() = runTest {
+        respond(201, """{"feedbackId":"f1"}""")
+        val r = client().sendFeedback(FeedbackRequest(text = "Brakuje sortowania", source = "text", origin = "menu"))
+        assertEquals("f1", r.valueOrNull()!!.feedbackId)
+        server.takeRequest().apply {
+            assertCall("POST", "/api/v1/feedback")
+            assertEquals("""{"text":"Brakuje sortowania","source":"text","origin":"menu"}""", body.readUtf8())
+        }
+        respond(403, """{"error":"feedback_disabled","details":[]}""")
+        assertEquals("feedback_disabled", (client().sendFeedback(FeedbackRequest("a", "voice", 3.0)) as ApiResult.Failed).error)
+        respond(429, """{"error":"feedback_limit_reached","details":[]}""")
+        val limited = client().sendFeedback(FeedbackRequest("a", "text"))
+        assertTrue(limited is ApiResult.Failed && limited.code == 429 && limited.error == "feedback_limit_reached")
+        respond(404, """{"error":"no_route"}""")
+        assertTrue(isMissingRoute(client().sendFeedback(FeedbackRequest("a", "text"))))
     }
 
     @Test fun transcribeSendsTheAudioPartAndReturnsTheText() = runTest {

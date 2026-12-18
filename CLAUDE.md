@@ -40,6 +40,7 @@ The full task description is `final-app.md` (sections referenced below as §N). 
 - `recipes.md`: recipe cache, sync, search, editing with locks, tags, photos from the phone, themes, tablet view.
 - `i18n.md`: languages, the picker, per-app language on Android 11–12 vs 13+, dates and numbers.
 - `crash-reports.md`: crash handler, `ApplicationExitInfo`, consent, the report worker, context for reports.
+- `feedback.md`: "Wyślij opinię" dialog (typed or recorded and transcribed), its entry points and server switch.
 - `accounts.md`: welcome screen, Google / e-mail code logins, pairing codes and QR, "Kim jesteś?", tokens and
   revoked states, "Mój dom" (persons, owner, confirmation, handover), server URL and environments, error texts.
 
