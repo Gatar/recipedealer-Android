@@ -8,9 +8,9 @@ import kotlinx.serialization.json.jsonObject
 
 /**
  * The sample pack bundled in the app: shown in preview mode before a login (accounts plan §3), read only, in the
- * app's language: [ASSET] (Polish, a byte-identical copy of the backend's `resources/samples/starter.json`) for
- * Polish, [ASSET_EN] (the same dishes in British English, app only) for every other language. A new household gets
- * the server's current pack instead (Polish), which may differ from this release's copy.
+ * app's language: [ASSET] for Polish, [ASSET_EN] (the same dishes in British English) for every other language, both
+ * byte-identical copies of the backend's `resources/samples/`. A new household gets the server's current pack instead
+ * (same language rule, from `language` in `POST /v1/auth/sessions`), which may differ from this release's copy.
  */
 object SampleRecipes {
     const val ID_PREFIX = "sample-"

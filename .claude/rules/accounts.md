@@ -89,9 +89,9 @@ Dated history, stage notes and rejected options: `docs/decisions.md` ("Accounts"
   exceptions: a social video share reads `GET /v1/client-config` anonymously (the switch, `capture.md`), and crash
   reports the user agreed to go without a token (`crash-reports.md`).
 - Bundled samples in the app's language (`SampleRecipes.assetFor(Locale.getDefault().language)`): Polish
-  `assets/samples/starter.json` (byte-identical to the backend's pack, `SampleRecipesTest` compares them), every
-  other language `starter-en.json` (same dishes, sketches and times in British English, app only: a new household
-  still gets the server's Polish pack). Seeded into an empty cache as `sample-N` (`RecipeCache.seedBundledSamples`,
+  `assets/samples/starter.json`, every other language `starter-en.json` (same dishes, sketches and times in British
+  English); both byte-identical to the backend's packs (`SampleRecipesTest` compares them), which a new household
+  gets by the same rule (`language` in `POST /v1/auth/sessions`; an app before 2.11.0 sends none: Polish). Seeded into an empty cache as `sample-N` (`RecipeCache.seedBundledSamples`,
   `CachedRecipe.bundled`); a cache of only bundled samples in another `recipe.language` is swapped at the next
   seed (a language change recreates the activity, `AppNavHost` seeds again); a
   login drops them (`removeBundledSamples`), the new household's server copies come with the sync (`sample: true`).

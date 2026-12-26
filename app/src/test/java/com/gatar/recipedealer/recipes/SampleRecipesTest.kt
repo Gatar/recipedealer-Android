@@ -61,9 +61,11 @@ class SampleRecipesTest {
         assertFalse(cache.recipes.value.any { it.title == "Placki ziemniaczane" })
     }
 
-    @Test fun bundledPackIsTheBackendsCopy() {
-        val backend = File("../../RecipeDealerBE-PoC/src/main/resources/samples/starter.json")
-        if (backend.exists()) assertEquals(backend.readText(), pack)
+    @Test fun bundledPacksAreTheBackendsCopies() {
+        listOf(SampleRecipes.ASSET to pack, SampleRecipes.ASSET_EN to packEn).forEach { (asset, text) ->
+            val backend = File("../../RecipeDealerBE-PoC/src/main/resources/$asset")
+            if (backend.exists()) assertEquals(asset, backend.readText(), text)
+        }
     }
 
     @Test fun everySampleHasASketchIdenticalToTheBackendCatalog() {
