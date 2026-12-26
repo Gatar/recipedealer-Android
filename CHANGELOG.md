@@ -4,6 +4,16 @@ History moved out of `CLAUDE.md` (2026-11-30). New releases are added here (`rel
 
 ## Releases
 
+- 2.11.0 (versionCode 29, 2026-12-26): several photos of one recipe with the camera (one share); the recipe detail's
+  text size changes with a pinch; the app sends its language when founding a household, so the server gives English
+  sample recipes and starter tag titles to every language but Polish (backend `9bd0719`, on production). Camera texts
+  in all languages. JVM tests green (231); translations check OK. APK, AAB (upload key, 4 ABIs) and mapping (identical
+  for both) in `../apk/`. Verified on stage, the R8 release (re-signed with the debug key) on Pixel_9 (API 37):
+  upgrade over the 2.10.1 debug build keeps the login, main screens, pinch (kept after a restart), two camera photos
+  with one removed = one share, text share to `done`, the camera screen in German; no crash. The debug build of the
+  same code started on Android 12 against production (reviewer login, before the translations). Not verified: founding
+  a household in English from the app against the new backend, the release on Android 11 / 12, the upgrade from the
+  Play Store's 2.10.1. Not installed on the household's devices, not uploaded to Play Console yet.
 - 2.10.1 (versionCode 28, 2026-12-18): same code as 2.10.0, new versionCode only, because Play Console keeps
   versionCode 27 used after the 2.10.0 bundle was uploaded and deleted. AAB `apk/RecipeDealer-2.10.1.aab` (upload
   key `CN=RecipeDealer Upload`, 4 ABIs) for the internal track; mapping identical for APK and AAB. JVM tests green
