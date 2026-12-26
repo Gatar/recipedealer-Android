@@ -731,7 +731,9 @@ fun RecipeDetailScreen(
         if (cached != null) {
             val recipe = remember(cached.recipe) { cached.content() }
             Box(Modifier.fillMaxSize().padding(padding)) {
-                TabletRecipeView(cached, recipe, layout, settings.detailThemed, banners = { status() }, footer = { tools(it) })
+                TabletRecipeView(cached, recipe, layout, settings.detailThemed, banners = { status() }, footer = { tools(it) },
+                    textSize = settings.detailTextSize,
+                    onTextSize = { size -> container.settings.update { it.copy(detailTextSize = size) } })
             }
             return@Scaffold
         }

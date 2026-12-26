@@ -61,6 +61,12 @@ Dated history and minimum backend versions: `docs/decisions.md` ("Recipes").
   default on a wide screen), `TITLE_ABOVE_PHOTO` (one column; default on a phone). Null = default by screen width; an
   older version's `tabletView = true` becomes `TITLE_BESIDE_PHOTO`. A third layout (ingredients beside the photo, 1:1)
   was tried and dropped: it looked bad.
+- Text size of the detail: a pinch steps `detailTextSize` (`DetailTextSize`: NORMAL = the smallest, LARGE 1.25×,
+  LARGEST 1.5×; headings grow half as much), remembered per device for all recipes; not on the comparison screen.
+  `ui/DetailText.kt` scales the typography, not the density's `fontScale` (keeps Android 14's non-linear font
+  scaling). The gesture reads the initial pass and consumes only two-finger events, so scroll and taps stay. The
+  text under the fingers keeps its place (`TextAnchors`). Test: `DetailTextSizeTest` (instrumented; adb cannot
+  pinch; `install -r` + `am instrument` keeps the app's data, `connectedDebugAndroidTest` does not).
 - Card colors: setting `detailThemed` ("Szczegóły przepisu zgodne z motywem kolorów", default off). Off = the kitchen
   look (white page, ecru cards, fixed light colors also in the dark theme); on = `background` / `surfaceContainerHigh`
   / `onSurface` of the color theme. Settings → Ogólne has a "Wygląd" section between dividers: color theme, this

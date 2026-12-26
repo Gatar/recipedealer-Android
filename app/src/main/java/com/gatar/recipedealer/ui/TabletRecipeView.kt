@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -27,12 +28,24 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -50,6 +63,7 @@ import com.gatar.recipedealer.model.Recipe
 import com.gatar.recipedealer.recipes.CachedRecipe
 import com.gatar.recipedealer.recipes.RecipeDiff
 import com.gatar.recipedealer.settings.DetailLayout
+import com.gatar.recipedealer.settings.DetailTextSize
 
 /** Colors of the recipe cards: the kitchen look or the color theme's ([AppSettings.detailThemed]). */
 /** [mark]: behind text that differs from the other version in the comparison. */
@@ -73,7 +87,7 @@ private val Gap = 20.dp
 /**
  * Recipe detail on cards in one of the [DetailLayout]s (the icon on the detail and the settings choose): title beside
  * the photo (1/3 + 2/3) or one column; the rest at full width. [themed]: the color theme's colors instead of the
- * kitchen look.
+ * kitchen look. Two fingers change the [textSize] ([onTextSize]).
  */
 @Composable
 fun TabletRecipeView(
@@ -87,13 +101,38 @@ fun TabletRecipeView(
     marks: RecipeDiff.Marks? = null,
     /** The comparison shares one scroll between both versions, so a switch keeps the place. */
     scroll: ScrollState = rememberScrollState(),
+    textSize: DetailTextSize = DetailTextSize.NORMAL,
+    /** A pinch chose another [textSize]; null = no pinch. */
+    onTextSize: ((DetailTextSize) -> Unit)? = null,
 ) {
     val wide = windowSizeDp().width >= 600.dp
     val colors = if (!themed) KitchenColors else MaterialTheme.colorScheme.let {
         CardColors(it.background, it.surfaceContainerHigh, it.onSurface, it.onSurfaceVariant, it.tertiaryContainer)
     }
-    CompositionLocalProvider(LocalCardColors provides colors) { Column(
-        Modifier.fillMaxSize().background(colors.page).verticalScroll(scroll).padding(Gap),
+    val anchors = remember { TextAnchors() }
+    val currentOnTextSize by rememberUpdatedState(onTextSize)
+    // ahead of [textSize] until the next composition: a fast pinch makes two steps within one frame
+    var target by remember(textSize) { mutableStateOf(textSize) }
+    var pinches by remember { mutableIntStateOf(0) }
+    val onPinch by rememberUpdatedState { step: Int, y: Float ->
+        val size = target.step(step)
+        if (size != target) {
+            target = size
+            pinches++
+            anchors.hold(y)
+            currentOnTextSize?.invoke(size)
+        }
+    }
+    // the text under the fingers stays where it was while everything above it grows or shrinks
+    LaunchedEffect(textSize, pinches) {
+        withFrameNanos { } // the new size is laid out
+        anchors.shift()?.let { scroll.scrollBy(it) }
+    }
+    val pinch = if (onTextSize != null) Modifier.pinchSteps { step, y -> onPinch(step, y) } else Modifier
+    MaterialTheme(typography = MaterialTheme.typography.scaledFor(textSize)) {
+    CompositionLocalProvider(LocalCardColors provides colors, LocalTextAnchors provides anchors) { Column(
+        Modifier.fillMaxSize().background(colors.page).then(pinch).onGloballyPositioned { anchors.viewport = it }
+            .verticalScroll(scroll).padding(Gap),
         verticalArrangement = Arrangement.spacedBy(Gap),
     ) {
         banners()
@@ -127,8 +166,39 @@ fun TabletRecipeView(
             }
         }
         footer(InkMuted)
-    } }
+    } } }
 }
+
+/** Where the ingredients, steps and notes are, to keep the one under the fingers in place when the text size changes. */
+private class TextAnchors {
+    var viewport: LayoutCoordinates? = null
+    val texts = mutableMapOf<Any, LayoutCoordinates>()
+    private var held: Pair<Any, Float>? = null
+
+    private fun top(key: Any): Float? {
+        val view = viewport?.takeIf { it.isAttached } ?: return null
+        val text = texts[key]?.takeIf { it.isAttached } ?: return null
+        return view.localPositionOf(text, Offset.Zero).y
+    }
+
+    /** Remembers the last text that starts above [y] (or the first one below it, when it is on the screen). */
+    fun hold(y: Float) {
+        if (held != null) return // a second step before the first one was laid out
+        val tops = texts.keys.mapNotNull { key -> top(key)?.let { key to it } }
+        val height = viewport?.size?.height ?: 0
+        held = tops.filter { it.second <= y }.maxByOrNull { it.second }
+            ?: tops.minByOrNull { it.second }?.takeIf { it.second < height }
+    }
+
+    /** How far the held text moved since [hold]; null when nothing is held. */
+    fun shift(): Float? {
+        val (key, before) = held ?: return null
+        held = null
+        return top(key)?.let { it - before }
+    }
+}
+
+private val LocalTextAnchors = staticCompositionLocalOf<TextAnchors?> { null }
 
 @Composable
 private fun ColumnScope.TitleAbovePhoto(cached: CachedRecipe, recipe: Recipe, marks: RecipeDiff.Marks?) {
@@ -243,8 +313,11 @@ private fun Groups(groups: List<Group>, marks: List<List<IntRange>>?, line: (Int
 
 @Composable
 private fun MarkedText(prefix: String, text: String, marks: List<IntRange>) {
+    val anchors = LocalTextAnchors.current
+    val key = remember { Any() }
+    DisposableEffect(anchors) { onDispose { anchors?.texts?.remove(key) } }
     Text(marked(text, marks, prefix), style = MaterialTheme.typography.bodyLarge.byContent(), color = Ink,
-        modifier = Modifier.fillMaxWidth())
+        modifier = Modifier.fillMaxWidth().onGloballyPositioned { anchors?.texts?.set(key, it) })
 }
 
 /**

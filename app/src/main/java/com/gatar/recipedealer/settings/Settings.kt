@@ -29,6 +29,17 @@ enum class DetailLayout {
     }
 }
 
+/**
+ * Text size of the recipe detail, changed with a pinch on it (user, 2026-12-26). [NORMAL], the size from before, is
+ * the smallest. [scale]: of the running text; headings grow less (`Typography.scaledFor`).
+ */
+enum class DetailTextSize(val scale: Float) {
+    NORMAL(1f), LARGE(1.25f), LARGEST(1.5f);
+
+    /** [steps] sizes up (or down, when negative), stopping at the ends. */
+    fun step(steps: Int) = entries[(ordinal + steps).coerceIn(entries.indices)]
+}
+
 data class AppSettings(
     /** Backend base URL: the chosen environment's server (blank → local sender, only in tests). */
     val baseUrl: String = "",
@@ -71,6 +82,8 @@ data class AppSettings(
     val detailLayout: DetailLayout? = null,
     /** Recipe cards in the color theme's colors; off = the kitchen look (white page, ecru cards, also when dark). */
     val detailThemed: Boolean = false,
+    /** Text size of the recipe detail, last chosen with a pinch; one for all recipes on this device. */
+    val detailTextSize: DetailTextSize = DetailTextSize.NORMAL,
     /** The tag column next to the recipe list. */
     val tagColumn: Boolean = true,
     /**
@@ -152,6 +165,7 @@ class SettingsRepository(context: Context, private val environment: AppEnvironme
             remove(AUTO_SEND)
             putString(DETAIL_LAYOUT, s.detailLayout?.name)
             putBoolean(DETAIL_THEMED, s.detailThemed)
+            putString(DETAIL_TEXT_SIZE, s.detailTextSize.name)
             remove(TABLET_VIEW) // carried over into detailLayout by read()
             putBoolean(TAG_COLUMN, s.tagColumn)
             s.listColumns?.let { putInt(LIST_COLUMNS, it) } ?: remove(LIST_COLUMNS)
@@ -179,6 +193,7 @@ class SettingsRepository(context: Context, private val environment: AppEnvironme
         backgroundMode = prefs.getBoolean(BACKGROUND, true),
         detailLayout = readDetailLayout(),
         detailThemed = prefs.getBoolean(DETAIL_THEMED, false),
+        detailTextSize = DetailTextSize.entries.firstOrNull { it.name == prefs.getString(DETAIL_TEXT_SIZE, null) } ?: DetailTextSize.NORMAL,
         tagColumn = prefs.getBoolean(TAG_COLUMN, true),
         listColumns = if (prefs.contains(LIST_COLUMNS)) prefs.getInt(LIST_COLUMNS, 0) else null,
         colorTheme = ColorTheme.entries.firstOrNull { it.name == prefs.getString(COLOR_THEME, null) } ?: ColorTheme.SYSTEM,
@@ -210,6 +225,7 @@ class SettingsRepository(context: Context, private val environment: AppEnvironme
         const val TABLET_VIEW = "tabletView"
         const val DETAIL_LAYOUT = "detailLayout"
         const val DETAIL_THEMED = "detailThemed"
+        const val DETAIL_TEXT_SIZE = "detailTextSize"
         const val TAG_COLUMN = "tagColumn"
         const val LIST_COLUMNS = "listColumns"
         const val COLOR_THEME = "colorTheme"

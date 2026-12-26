@@ -53,6 +53,8 @@ a decision matters. Releases and what was verified when: `CHANGELOG.md`. Added h
   beside the photo, 1:1) was tried and dropped the same day. Main screen by screen width; the phone's title came back
   the same evening (it fits).
 - 2026-12-12 (user): "Dodaj domownika/urządzenie" in the phone's "⋮" menu.
+- 2026-12-26 (user): the recipe detail's text was too small for older people: three sizes changed with a pinch, the
+  size from before is the smallest and the default, the chosen one is remembered.
 
 ## Accounts (`accounts.md`)
 - 2026-12-12: `androidx.biometric` excluded (pulled by androidx.credentials, used only by its credential-provider
