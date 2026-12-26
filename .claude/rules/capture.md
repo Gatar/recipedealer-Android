@@ -115,10 +115,14 @@ Web gotchas:
 - `ui/NewRecipePicker.kt` (`rememberNewRecipePicker`, held once in `MainActivity`): bottom bar item after "Przepisy"
   (phone and tablet), the "+" in the tablet top bar and the Udostępnienia tab, the phone's "⋮" menu. Items: Wpisz
   ręcznie (manual form), Wybierz zdjęcie (`PickMultipleVisualMedia`, ≤ 10), Wybierz plik PDF / DOCX (`OpenDocument`),
-  Zrób zdjęcie (`TakePicture` into `cache/photos/`, deleted after the copy), Wpisz adres internetowy (prefilled from
+  Zrób zdjęcie (`TakePicture` into `cache/photos/`, deleted after the copy; pages below), Wpisz adres internetowy (prefilled from
   the clipboard only when the system classified the clip as a URL: reading it shows a toast; `normalizeUrl` adds
   `https://`), Podyktuj przepis (below). The gallery item says one recipe at a time (several photos = pages of one
   recipe); a share of several photos says it in its toast. The list scrolls (large fonts).
+- Camera pages (`ui/CameraPages.kt`): the camera app returns one photo per launch, so after each one a dialog shows
+  the photos so far: "Zrób kolejne zdjęcie" (≤ 10, `Limits.MAX_IMAGES`), remove one, "Gotowe" = one IMAGE capture with
+  all of them in order. Only its buttons close it; the list is in `rememberSaveable`, since the system may kill the app
+  while the camera is open. The recipe-photo camera (`RecipePhotoPicker`) still takes a single photo.
 - Recipe limit: when the household's live recipes (no samples) reach `household.limits.recipes` from `/v1/me`
   (`RecipeDealerApp.checkRecipeLimit`: a full stored limit asks `GET /v1/me` first, 4 s), the picker shows a dialog and `CaptureLauncher` refuses every share with
   "delete a recipe"; the server's `RECIPE_LIMIT_REACHED` stays as the fallback.

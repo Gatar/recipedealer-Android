@@ -47,6 +47,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.core.content.FileProvider
 import com.gatar.recipedealer.R
 import com.gatar.recipedealer.capture.DocxText
+import com.gatar.recipedealer.capture.Limits
 import com.gatar.recipedealer.share.CaptureLauncher
 import com.gatar.recipedealer.share.ShareRequest
 import com.gatar.recipedealer.share.ShareRouter
@@ -54,8 +55,8 @@ import com.gatar.recipedealer.share.SharedFile
 import kotlinx.coroutines.launch
 import java.io.File
 
-/** Most photos one capture takes from the gallery (a recipe spread over a few screenshots or pages). */
-private const val MAX_GALLERY_PHOTOS = 10
+/** Most photos one capture takes, from the gallery or the camera (a recipe spread over a few pages or screenshots). */
+private const val MAX_PHOTOS = Limits.MAX_IMAGES
 
 /**
  * "Nowy przepis": one dialog with every way to add a recipe (bottom bar button, the "+" on the tablet, the phone's
@@ -71,6 +72,8 @@ fun rememberNewRecipePicker(onManual: () -> Unit, onDictate: () -> Unit): () -> 
     var askUrl by rememberSaveable { mutableStateOf(false) }
     var fullAt by rememberSaveable { mutableStateOf<Int?>(null) }
     var cameraFile by rememberSaveable { mutableStateOf<String?>(null) }
+    // photos taken for the recipe so far; saved, because the system may kill the app while the camera is open
+    var cameraPages by rememberSaveable { mutableStateOf(emptyList<String>()) }
 
     fun start(request: ShareRequest, afterwards: () -> Unit = {}) = scope.launch {
         val outcome = CaptureLauncher.launch(context, request, inApp = true)
@@ -82,7 +85,7 @@ fun rememberNewRecipePicker(onManual: () -> Unit, onDictate: () -> Unit): () -> 
         }
     }
 
-    val gallery = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(MAX_GALLERY_PHOTOS)) { uris ->
+    val gallery = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(MAX_PHOTOS)) { uris ->
         if (uris.isNotEmpty()) {
             start(CaptureLauncher.inAppRequest("app:gallery", files = uris.map { CaptureLauncher.sharedFile(context, it, "image/jpeg") }))
         }
@@ -97,8 +100,28 @@ fun rememberNewRecipePicker(onManual: () -> Unit, onDictate: () -> Unit): () -> 
             f.delete()
             return@rememberLauncherForActivityResult
         }
-        val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", f)
-        start(CaptureLauncher.inAppRequest("app:camera", files = listOf(SharedFile(uri.toString(), "image/jpeg", f.name)))) { f.delete() }
+        cameraPages = cameraPages + f.path
+    }
+
+    fun takePhoto() {
+        val f = File(context.cacheDir, "photos/capture-${System.currentTimeMillis()}.jpg").apply { parentFile?.mkdirs() }
+        cameraFile = f.path
+        try {
+            camera.launch(FileProvider.getUriForFile(context, "${context.packageName}.files", f))
+        } catch (e: ActivityNotFoundException) {
+            cameraFile = null
+            Toast.makeText(context, R.string.photo_no_camera, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    fun usePhotos() {
+        val photos = cameraPages.map(::File)
+        if (photos.isEmpty()) return // a second tap while the dialog closes
+        cameraPages = emptyList()
+        val files = photos.map {
+            SharedFile(FileProvider.getUriForFile(context, "${context.packageName}.files", it).toString(), "image/jpeg", it.name)
+        }
+        start(CaptureLauncher.inAppRequest("app:camera", files = files)) { photos.forEach(File::delete) }
     }
 
     if (open) {
@@ -119,14 +142,7 @@ fun rememberNewRecipePicker(onManual: () -> Unit, onDictate: () -> Unit): () -> 
                     }
                     Source(Icons.Default.PhotoCamera, R.string.new_recipe_camera) {
                         open = false
-                        val f = File(context.cacheDir, "photos/capture-${System.currentTimeMillis()}.jpg").apply { parentFile?.mkdirs() }
-                        cameraFile = f.path
-                        try {
-                            camera.launch(FileProvider.getUriForFile(context, "${context.packageName}.files", f))
-                        } catch (e: ActivityNotFoundException) {
-                            cameraFile = null
-                            Toast.makeText(context, R.string.photo_no_camera, Toast.LENGTH_LONG).show()
-                        }
+                        takePhoto()
                     }
                     Source(Icons.Default.Link, R.string.new_recipe_url) { open = false; askUrl = true }
                     Source(Icons.Default.Mic, R.string.new_recipe_dictate) { open = false; onDictate() }
@@ -134,6 +150,16 @@ fun rememberNewRecipePicker(onManual: () -> Unit, onDictate: () -> Unit): () -> 
             },
             confirmButton = {},
             dismissButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
+    if (cameraPages.isNotEmpty()) {
+        CameraPagesDialog(
+            pages = cameraPages,
+            maxPages = MAX_PHOTOS,
+            onTakeAnother = { if (cameraFile == null) takePhoto() }, // a double tap must not open two cameras
+            onRemove = { path -> cameraPages = cameraPages - path; File(path).delete() },
+            onCancel = { cameraPages.forEach { File(it).delete() }; cameraPages = emptyList() },
+            onDone = ::usePhotos,
         )
     }
     fullAt?.let { limit ->

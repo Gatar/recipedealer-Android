@@ -639,6 +639,13 @@
     <string name="limit_recipes_full">The household has reached its recipe limit (%1$d). Delete a recipe to add a new one.</string>
     <string name="share_toast_photos">Saving recipe… Several photos are read as pages of one recipe.</string>
     <string name="new_recipe_gallery_hint">One recipe at a time: several photos are read as pages of the same recipe.</string>
+    <string name="camera_pages_title">Recipe photos</string>
+    <string name="camera_pages_hint">Does the recipe continue on another page? Take a photo of that page too.</string>
+    <string name="camera_pages_full">That\'s the most photos one recipe can have (%1$d).</string>
+    <string name="camera_pages_more">Take another photo</string>
+    <string name="camera_pages_photo">Photo %1$d</string>
+    <string name="camera_pages_remove">Remove photo %1$d</string>
+    <string name="camera_pages_done">Done</string>
     <string name="household_default_name">Home</string>
     <string name="notif_waiting_network">No internet connection. The page will be read as soon as the phone is online.</string>
     <string name="shares_waiting_network">No internet connection when shared. It will be read and sent by itself once the phone is online.</string>
