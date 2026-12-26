@@ -71,6 +71,7 @@ import com.gatar.recipedealer.api.Ticket
 import com.gatar.recipedealer.api.replaceCandidate
 import com.gatar.recipedealer.container
 import com.gatar.recipedealer.settings.AppEnvironment
+import com.gatar.recipedealer.settings.AppSettings
 import kotlinx.coroutines.launch
 
 /** Where the welcome flow is (plan §2). */
@@ -341,7 +342,7 @@ private fun NewHouseholdStep(ticket: Ticket, onDone: (Session) -> Unit, onExpire
                 // the server's default name is Polish ("Dom"): name the new household in the app's language (D5-4)
                 val r = container.anonymousBackend().createSession(SessionRequest(ticket.ticket, deviceName(container),
                     deviceModel(), personName = name.trim(),
-                    householdName = householdName))
+                    householdName = householdName, language = AppSettings.deviceLanguage()))
                 busy = false
                 when {
                     r is ApiResult.Ok -> onDone(r.value)

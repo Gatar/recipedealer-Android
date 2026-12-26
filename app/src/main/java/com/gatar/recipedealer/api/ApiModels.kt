@@ -430,7 +430,8 @@ data class HouseholdRestoreRequest(
 @Serializable
 data class RestoredHousehold(val token: String? = null, val me: Me)
 
-/** `POST /v1/auth/sessions`: exactly one of [personId] / [personName] when the ticket opens a household. */
+/** `POST /v1/auth/sessions`: exactly one of [personId] / [personName] when the ticket opens a household.
+ * [language]: of a new household's starter tags. */
 @Serializable
 data class SessionRequest(
     val ticket: String,
@@ -439,6 +440,7 @@ data class SessionRequest(
     val personId: String? = null,
     val personName: String? = null,
     val householdName: String? = null,
+    val language: String? = null,
     val replaceDeviceId: String? = null,
 )
 

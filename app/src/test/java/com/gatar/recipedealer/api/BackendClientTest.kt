@@ -600,11 +600,11 @@ class BackendClientTest {
         respond(201, session); respond(200, """{"household":{"householdId":"h1","name":"Dom","ownerPersonId":"p1",
             "persons":[{"personId":"p1","name":"Ania"},{"personId":"p2","name":"Bartek"}],"devices":{"limit":10,"count":3}},
             "code":"ABCDEFGHJK"}"""); respond(201, session)
-        val s = client(token = null).createSession(SessionRequest("rt_1", "Pixel 9", "Pixel 9 Pro", personName = "Ania")).valueOrNull()!!
+        val s = client(token = null).createSession(SessionRequest("rt_1", "Pixel 9", "Pixel 9 Pro", personName = "Ania", language = "pl")).valueOrNull()!!
         server.takeRequest().apply {
             assertEquals("/api/v1/auth/sessions", path)
             assertNull(getHeader("Authorization"))
-            assertEquals("""{"ticket":"rt_1","deviceName":"Pixel 9","deviceModel":"Pixel 9 Pro","personName":"Ania"}""", body.readUtf8())
+            assertEquals("""{"ticket":"rt_1","deviceName":"Pixel 9","deviceModel":"Pixel 9 Pro","personName":"Ania","language":"pl"}""", body.readUtf8())
         }
         assertEquals("rd_new", s.token)
         assertEquals("h1", s.me.household.householdId)
