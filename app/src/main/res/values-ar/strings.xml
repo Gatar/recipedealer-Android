@@ -647,6 +647,13 @@
     <string name="limit_recipes_full">بلغ المنزل حد الوصفات (%1$d). احذف وصفة لإضافة وصفة جديدة.</string>
     <string name="share_toast_photos">جارٍ حفظ الوصفة… تُقرأ عدة صور على أنها صفحات وصفة واحدة.</string>
     <string name="new_recipe_gallery_hint">وصفة واحدة في كل مرة: تُقرأ عدة صور على أنها صفحات الوصفة نفسها.</string>
+    <string name="camera_pages_title">صور الوصفة</string>
+    <string name="camera_pages_hint">هل تتمة الوصفة في صفحة أخرى؟ التقط صورة لتلك الصفحة أيضًا.</string>
+    <string name="camera_pages_full">هذا هو الحد الأقصى لعدد صور الوصفة الواحدة (%1$d).</string>
+    <string name="camera_pages_more">التقاط صورة أخرى</string>
+    <string name="camera_pages_photo">الصورة %1$d</string>
+    <string name="camera_pages_remove">إزالة الصورة %1$d</string>
+    <string name="camera_pages_done">تم</string>
     <string name="household_default_name">المنزل</string>
     <string name="notif_waiting_network">لا يوجد اتصال بالإنترنت. ستُقرأ الصفحة فور اتصال الهاتف بالإنترنت.</string>
     <string name="shares_waiting_network">لم يكن هناك اتصال بالإنترنت عند المشاركة. ستبدأ القراءة والإرسال تلقائيًا فور اتصال الهاتف بالإنترنت.</string>

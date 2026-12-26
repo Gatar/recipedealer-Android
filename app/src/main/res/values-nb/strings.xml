@@ -623,6 +623,13 @@
     <string name="limit_recipes_full">Husholdningen har nådd oppskriftsgrensen (%1$d). Slett en oppskrift for å legge til en ny.</string>
     <string name="share_toast_photos">Lagrer oppskriften … Flere bilder leses som sider i samme oppskrift.</string>
     <string name="new_recipe_gallery_hint">Én oppskrift om gangen: flere bilder leses som sider i samme oppskrift.</string>
+    <string name="camera_pages_title">Bilder av oppskriften</string>
+    <string name="camera_pages_hint">Fortsetter oppskriften på en annen side? Ta bilde av den siden også.</string>
+    <string name="camera_pages_full">Én oppskrift kan ikke ha flere bilder enn dette (%1$d).</string>
+    <string name="camera_pages_more">Ta et bilde til</string>
+    <string name="camera_pages_photo">Bilde %1$d</string>
+    <string name="camera_pages_remove">Fjern bilde %1$d</string>
+    <string name="camera_pages_done">Ferdig</string>
     <string name="household_default_name">Hjem</string>
     <string name="notif_waiting_network">Ingen internettforbindelse. Siden leses så snart telefonen er på nett.</string>
     <string name="shares_waiting_network">Ingen internettforbindelse da den ble delt. Lesing og sending starter av seg selv så snart telefonen er på nett.</string>

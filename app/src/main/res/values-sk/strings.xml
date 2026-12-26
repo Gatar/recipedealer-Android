@@ -635,6 +635,13 @@
     <string name="limit_recipes_full">Domácnosť dosiahla limit receptov (%1$d). Vymaž nejaký recept a pridaj nový.</string>
     <string name="share_toast_photos">Ukladám recept… Viac fotiek sa číta ako stránky jedného receptu.</string>
     <string name="new_recipe_gallery_hint">Jeden recept naraz: viac fotiek sa číta ako stránky toho istého receptu.</string>
+    <string name="camera_pages_title">Fotky receptu</string>
+    <string name="camera_pages_hint">Pokračuje recept na ďalšej strane? Odfoť aj tú.</string>
+    <string name="camera_pages_full">Viac fotiek jeden recept mať nemôže (%1$d).</string>
+    <string name="camera_pages_more">Odfotiť ďalšiu</string>
+    <string name="camera_pages_photo">Fotka %1$d</string>
+    <string name="camera_pages_remove">Odstrániť fotku %1$d</string>
+    <string name="camera_pages_done">Hotovo</string>
     <string name="household_default_name">Domov</string>
     <string name="notif_waiting_network">Žiadne pripojenie na internet. Stránka sa prečíta, hneď ako bude telefón online.</string>
     <string name="shares_waiting_network">Pri zdieľaní nebolo pripojenie na internet. Čítanie a odoslanie sa spustia samy, hneď ako bude telefón online.</string>

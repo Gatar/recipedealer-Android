@@ -629,6 +629,13 @@
     <string name="limit_recipes_full">Gospodăria a atins limita de rețete (%1$d). Șterge o rețetă ca să adaugi una nouă.</string>
     <string name="share_toast_photos">Se salvează rețeta… Mai multe fotografii sunt citite ca pagini ale aceleiași rețete.</string>
     <string name="new_recipe_gallery_hint">O rețetă pe rând: mai multe fotografii sunt citite ca pagini ale aceleiași rețete.</string>
+    <string name="camera_pages_title">Fotografiile rețetei</string>
+    <string name="camera_pages_hint">Rețeta continuă pe altă pagină? Fotografiaz-o și pe aceea.</string>
+    <string name="camera_pages_full">Acesta este numărul maxim de fotografii pentru o rețetă (%1$d).</string>
+    <string name="camera_pages_more">Fă încă o fotografie</string>
+    <string name="camera_pages_photo">Fotografia %1$d</string>
+    <string name="camera_pages_remove">Elimină fotografia %1$d</string>
+    <string name="camera_pages_done">Gata</string>
     <string name="household_default_name">Acasă</string>
     <string name="notif_waiting_network">Nu ai conexiune la internet. Pagina va fi citită imediat ce telefonul se conectează.</string>
     <string name="shares_waiting_network">Nu a fost conexiune la internet la trimitere. Citirea și trimiterea vor porni singure imediat ce telefonul se conectează.</string>

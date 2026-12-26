@@ -629,6 +629,13 @@
     <string name="limit_recipes_full">Mājsaimniecība ir sasniegusi recepšu limitu (%1$d). Izdzēs recepti, lai pievienotu jaunu.</string>
     <string name="share_toast_photos">Saglabā recepti… Vairākas fotogrāfijas tiek nolasītas kā vienas receptes lappuses.</string>
     <string name="new_recipe_gallery_hint">Pa vienai receptei: vairākas fotogrāfijas tiek nolasītas kā vienas receptes lappuses.</string>
+    <string name="camera_pages_title">Receptes fotogrāfijas</string>
+    <string name="camera_pages_hint">Vai recepte turpinās citā lappusē? Nofotografē arī to.</string>
+    <string name="camera_pages_full">Vairāk fotogrāfiju vienai receptei nevar būt (%1$d).</string>
+    <string name="camera_pages_more">Uzņemt vēl vienu foto</string>
+    <string name="camera_pages_photo">%1$d. foto</string>
+    <string name="camera_pages_remove">Noņemt %1$d. foto</string>
+    <string name="camera_pages_done">Gatavs</string>
     <string name="household_default_name">Mājas</string>
     <string name="notif_waiting_network">Nav interneta savienojuma. Lapa tiks nolasīta, tiklīdz tālrunis būs tiešsaistē.</string>
     <string name="shares_waiting_network">Kopīgojot nebija interneta savienojuma. Nolasīšana un nosūtīšana sāksies pati, tiklīdz tālrunis būs tiešsaistē.</string>

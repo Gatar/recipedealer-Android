@@ -623,6 +623,13 @@
     <string name="limit_recipes_full">خانه به سقف دستورهای پخت رسیده است (%1$d). برای افزودن دستور پخت جدید، یکی را حذف کنید.</string>
     <string name="share_toast_photos">در حال ذخیره دستور پخت… چند عکس به‌عنوان صفحه‌های یک دستور پخت خوانده می‌شوند.</string>
     <string name="new_recipe_gallery_hint">هر بار یک دستور پخت: چند عکس به‌عنوان صفحه‌های همان دستور پخت خوانده می‌شوند.</string>
+    <string name="camera_pages_title">عکس‌های دستور پخت</string>
+    <string name="camera_pages_hint">دستور پخت در صفحه دیگری ادامه دارد؟ از آن صفحه هم عکس بگیر.</string>
+    <string name="camera_pages_full">این بیشترین تعداد عکسی است که یک دستور پخت می‌تواند داشته باشد (%1$d).</string>
+    <string name="camera_pages_more">گرفتن عکس دیگر</string>
+    <string name="camera_pages_photo">عکس %1$d</string>
+    <string name="camera_pages_remove">حذف عکس %1$d</string>
+    <string name="camera_pages_done">تمام</string>
     <string name="household_default_name">خانه</string>
     <string name="notif_waiting_network">اینترنت وصل نیست. به‌محض اینکه تلفن آنلاین شود، صفحه خوانده می‌شود.</string>
     <string name="shares_waiting_network">هنگام اشتراک‌گذاری اینترنت وصل نبود. به‌محض اینکه تلفن آنلاین شود، خواندن و ارسال خودکار شروع می‌شود.</string>

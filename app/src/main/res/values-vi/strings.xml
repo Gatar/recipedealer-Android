@@ -617,6 +617,13 @@
     <string name="limit_recipes_full">Hộ gia đình đã đạt giới hạn công thức (%1$d). Hãy xóa một công thức để thêm công thức mới.</string>
     <string name="share_toast_photos">Đang lưu công thức… Nhiều ảnh được đọc như các trang của cùng một công thức.</string>
     <string name="new_recipe_gallery_hint">Mỗi lần một công thức: nhiều ảnh được đọc như các trang của cùng một công thức.</string>
+    <string name="camera_pages_title">Ảnh công thức</string>
+    <string name="camera_pages_hint">Công thức còn tiếp ở trang khác? Hãy chụp cả trang đó.</string>
+    <string name="camera_pages_full">Đây là số ảnh tối đa cho một công thức (%1$d).</string>
+    <string name="camera_pages_more">Chụp thêm ảnh</string>
+    <string name="camera_pages_photo">Ảnh %1$d</string>
+    <string name="camera_pages_remove">Xóa ảnh %1$d</string>
+    <string name="camera_pages_done">Xong</string>
     <string name="household_default_name">Nhà</string>
     <string name="notif_waiting_network">Không có kết nối internet. Trang sẽ được đọc ngay khi điện thoại trực tuyến.</string>
     <string name="shares_waiting_network">Lúc chia sẻ không có kết nối internet. Việc đọc và gửi sẽ tự bắt đầu ngay khi điện thoại trực tuyến.</string>

@@ -616,6 +616,13 @@
     <string name="limit_recipes_full">Naabot na ng sambahayan ang limitasyon ng recipe (%1$d). Magbura ng recipe para makapagdagdag ng bago.</string>
     <string name="share_toast_photos">Sine-save ang recipe… Ang ilang larawan ay binabasa bilang mga pahina ng iisang recipe.</string>
     <string name="new_recipe_gallery_hint">Isang recipe sa bawat pagkakataon: ang ilang larawan ay binabasa bilang mga pahina ng parehong recipe.</string>
+    <string name="camera_pages_title">Mga larawan ng recipe</string>
+    <string name="camera_pages_hint">May karugtong ba ang recipe sa ibang pahina? Kunan din ng larawan ang pahinang iyon.</string>
+    <string name="camera_pages_full">Iyan na ang pinakamaraming larawan na puwede sa isang recipe (%1$d).</string>
+    <string name="camera_pages_more">Kumuha ng isa pang larawan</string>
+    <string name="camera_pages_photo">Larawan %1$d</string>
+    <string name="camera_pages_remove">Alisin ang larawan %1$d</string>
+    <string name="camera_pages_done">Tapos na</string>
     <string name="household_default_name">Bahay</string>
     <string name="notif_waiting_network">Walang koneksyon sa internet. Babasahin ang pahina sa sandaling online na ang telepono.</string>
     <string name="shares_waiting_network">Walang koneksyon sa internet nang i-share. Kusang magsisimula ang pagbasa at pagpapadala sa sandaling online na ang telepono.</string>

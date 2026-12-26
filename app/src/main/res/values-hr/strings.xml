@@ -629,6 +629,13 @@
     <string name="limit_recipes_full">Kućanstvo je dosegnulo ograničenje recepata (%1$d). Izbriši neki recept i dodaj novi.</string>
     <string name="share_toast_photos">Spremanje recepta… Više fotografija čita se kao stranice jednog recepta.</string>
     <string name="new_recipe_gallery_hint">Jedan po jedan recept: više fotografija čita se kao stranice istog recepta.</string>
+    <string name="camera_pages_title">Fotografije recepta</string>
+    <string name="camera_pages_hint">Nastavlja li se recept na drugoj stranici? Snimi i tu stranicu.</string>
+    <string name="camera_pages_full">To je najveći broj fotografija koje jedan recept može imati (%1$d).</string>
+    <string name="camera_pages_more">Snimi još jednu fotografiju</string>
+    <string name="camera_pages_photo">Fotografija %1$d</string>
+    <string name="camera_pages_remove">Ukloni fotografiju %1$d</string>
+    <string name="camera_pages_done">Gotovo</string>
     <string name="household_default_name">Dom</string>
     <string name="notif_waiting_network">Nema internetske veze. Stranica će biti pročitana čim telefon bude online.</string>
     <string name="shares_waiting_network">Pri dijeljenju nije bilo internetske veze. Čitanje i slanje počet će same čim telefon bude online.</string>

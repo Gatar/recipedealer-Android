@@ -616,6 +616,13 @@
     <string name="limit_recipes_full">Tonga amin\'ny fetran\'ny fomba fanaovana ny tokantrano (%1$d). Fafao ny fomba fanaovana iray mba hanampiana vaovao.</string>
     <string name="share_toast_photos">Mitahiry ny fomba fanaovana… Ny sary maromaro dia vakiana ho pejin\'ny fomba fanaovana iray.</string>
     <string name="new_recipe_gallery_hint">Iray isaky ny mandeha: ny sary maromaro dia vakiana ho pejin\'ny fomba fanaovana iray ihany.</string>
+    <string name="camera_pages_title">Sarin\'ny fomba fanaovana</string>
+    <string name="camera_pages_hint">Mitohy amin\'ny pejy hafa ve ny fomba fanaovana? Alao sary koa io pejy io.</string>
+    <string name="camera_pages_full">Io no isan\'ny sary betsaka indrindra ho an\'ny fomba fanaovana iray (%1$d).</string>
+    <string name="camera_pages_more">Maka sary iray hafa</string>
+    <string name="camera_pages_photo">Sary %1$d</string>
+    <string name="camera_pages_remove">Esory ny sary %1$d</string>
+    <string name="camera_pages_done">Vita</string>
     <string name="household_default_name">Trano</string>
     <string name="notif_waiting_network">Tsy misy internet. Hovakiana ny pejy raha vao mifandray amin\'ny internet ny finday.</string>
     <string name="shares_waiting_network">Tsy nisy internet tamin\'ny fizarana. Hanomboka ho azy ny famakiana sy ny fandefasana raha vao mifandray amin\'ny internet ny finday.</string>

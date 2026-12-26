@@ -610,6 +610,13 @@
     <string name="limit_recipes_full">世帯のレシピ数が上限（%1$d）に達しました。新しいレシピを追加するには、レシピを1つ削除してください。</string>
     <string name="share_toast_photos">レシピを保存しています… 複数の写真は1つのレシピのページとして読み取られます。</string>
     <string name="new_recipe_gallery_hint">一度に1つのレシピ：複数の写真は同じレシピのページとして読み取られます。</string>
+    <string name="camera_pages_title">レシピの写真</string>
+    <string name="camera_pages_hint">レシピは別のページに続いていますか？そのページも撮影してください。</string>
+    <string name="camera_pages_full">1つのレシピに追加できる写真はここまでです（%1$d枚）。</string>
+    <string name="camera_pages_more">もう1枚撮る</string>
+    <string name="camera_pages_photo">写真%1$d</string>
+    <string name="camera_pages_remove">写真%1$dを削除</string>
+    <string name="camera_pages_done">完了</string>
     <string name="household_default_name">わが家</string>
     <string name="notif_waiting_network">インターネットに接続されていません。スマートフォンがオンラインになり次第、ページを読み取ります。</string>
     <string name="shares_waiting_network">共有時にインターネットに接続されていませんでした。スマートフォンがオンラインになり次第、読み取りと送信が自動で始まります。</string>

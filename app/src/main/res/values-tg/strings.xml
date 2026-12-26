@@ -623,6 +623,13 @@
     <string name="limit_recipes_full">Оила ба маҳдудияти дастурҳо расид (%1$d). Барои илова кардани дастури нав як дастурро нест кунед.</string>
     <string name="share_toast_photos">Дастур захира мешавад… Якчанд акс ҳамчун саҳифаҳои як дастур хонда мешаванд.</string>
     <string name="new_recipe_gallery_hint">Як дастур дар як вақт: якчанд акс ҳамчун саҳифаҳои ҳамон дастур хонда мешаванд.</string>
+    <string name="camera_pages_title">Аксҳои дастур</string>
+    <string name="camera_pages_hint">Дастур дар саҳифаи дигар давом мекунад? Аз он саҳифа ҳам акс гир.</string>
+    <string name="camera_pages_full">Барои як дастур аз ин зиёд акс гирифтан мумкин нест (%1$d).</string>
+    <string name="camera_pages_more">Боз як акс гирифтан</string>
+    <string name="camera_pages_photo">Акс %1$d</string>
+    <string name="camera_pages_remove">Нест кардани акс %1$d</string>
+    <string name="camera_pages_done">Тайёр</string>
     <string name="household_default_name">Хона</string>
     <string name="notif_waiting_network">Интернет нест. Саҳифа ҳамин ки телефон ба шабака пайваст шавад, хонда мешавад.</string>
     <string name="shares_waiting_network">Ҳангоми мубодила интернет набуд. Хондан ва фиристодан ҳамин ки телефон ба шабака пайваст шавад, худаш оғоз мешавад.</string>

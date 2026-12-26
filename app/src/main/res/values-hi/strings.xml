@@ -616,6 +616,13 @@
     <string name="limit_recipes_full">परिवार अपनी रेसिपी सीमा (%1$d) तक पहुँच गया है। नई रेसिपी जोड़ने के लिए कोई रेसिपी हटाएँ।</string>
     <string name="share_toast_photos">रेसिपी सहेजी जा रही है… कई फ़ोटो को एक ही रेसिपी के पन्नों की तरह पढ़ा जाता है।</string>
     <string name="new_recipe_gallery_hint">एक बार में एक रेसिपी: कई फ़ोटो को उसी रेसिपी के पन्नों की तरह पढ़ा जाता है।</string>
+    <string name="camera_pages_title">रेसिपी की फ़ोटो</string>
+    <string name="camera_pages_hint">क्या रेसिपी किसी और पन्ने पर भी जारी है? उस पन्ने की भी फ़ोटो खींचें।</string>
+    <string name="camera_pages_full">एक रेसिपी में इससे ज़्यादा फ़ोटो नहीं हो सकतीं (%1$d)।</string>
+    <string name="camera_pages_more">एक और फ़ोटो खींचें</string>
+    <string name="camera_pages_photo">फ़ोटो %1$d</string>
+    <string name="camera_pages_remove">फ़ोटो %1$d हटाएँ</string>
+    <string name="camera_pages_done">हो गया</string>
     <string name="household_default_name">घर</string>
     <string name="notif_waiting_network">इंटरनेट कनेक्शन नहीं है। फ़ोन ऑनलाइन होते ही पेज पढ़ लिया जाएगा।</string>
     <string name="shares_waiting_network">शेयर करते समय इंटरनेट कनेक्शन नहीं था। फ़ोन ऑनलाइन होते ही पढ़ना और भेजना अपने आप शुरू हो जाएगा।</string>

@@ -616,6 +616,13 @@
     <string name="limit_recipes_full">Hane tarif sınırına ulaştı (%1$d). Yeni bir tarif eklemek için bir tarifi sil.</string>
     <string name="share_toast_photos">Tarif kaydediliyor… Birden fazla fotoğraf tek bir tarifin sayfaları olarak okunur.</string>
     <string name="new_recipe_gallery_hint">Her seferinde tek tarif: birden fazla fotoğraf aynı tarifin sayfaları olarak okunur.</string>
+    <string name="camera_pages_title">Tarif fotoğrafları</string>
+    <string name="camera_pages_hint">Tarif başka bir sayfada devam ediyor mu? O sayfanın da fotoğrafını çek.</string>
+    <string name="camera_pages_full">Bir tarifte en fazla bu kadar fotoğraf olabilir (%1$d).</string>
+    <string name="camera_pages_more">Bir fotoğraf daha çek</string>
+    <string name="camera_pages_photo">%1$d. fotoğraf</string>
+    <string name="camera_pages_remove">%1$d. fotoğrafı kaldır</string>
+    <string name="camera_pages_done">Tamam</string>
     <string name="household_default_name">Ev</string>
     <string name="notif_waiting_network">İnternet bağlantısı yok. Telefon çevrimiçi olur olmaz sayfa okunacak.</string>
     <string name="shares_waiting_network">Paylaşım sırasında internet bağlantısı yoktu. Telefon çevrimiçi olur olmaz okuma ve gönderme kendiliğinden başlayacak.</string>

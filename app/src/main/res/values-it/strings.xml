@@ -629,6 +629,13 @@
     <string name="limit_recipes_full">La famiglia ha raggiunto il limite di ricette (%1$d). Elimina una ricetta per aggiungerne una nuova.</string>
     <string name="share_toast_photos">Salvataggio della ricetta… Più foto vengono lette come pagine di un’unica ricetta.</string>
     <string name="new_recipe_gallery_hint">Una ricetta alla volta: più foto vengono lette come pagine della stessa ricetta.</string>
+    <string name="camera_pages_title">Foto della ricetta</string>
+    <string name="camera_pages_hint">La ricetta continua su un’altra pagina? Fotografa anche quella.</string>
+    <string name="camera_pages_full">È il numero massimo di foto per una ricetta (%1$d).</string>
+    <string name="camera_pages_more">Scatta un’altra foto</string>
+    <string name="camera_pages_photo">Foto %1$d</string>
+    <string name="camera_pages_remove">Rimuovi foto %1$d</string>
+    <string name="camera_pages_done">Fatto</string>
     <string name="household_default_name">Casa</string>
     <string name="notif_waiting_network">Nessuna connessione a internet. La pagina verrà letta appena il telefono sarà online.</string>
     <string name="shares_waiting_network">Nessuna connessione a internet durante la condivisione. Lettura e invio partiranno da soli appena il telefono sarà online.</string>

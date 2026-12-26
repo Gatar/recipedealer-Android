@@ -647,6 +647,13 @@
     <string name="limit_recipes_full">Mae’r aelwyd wedi cyrraedd ei therfyn rysetiau (%1$d). Dilëwch rysáit i ychwanegu un newydd.</string>
     <string name="share_toast_photos">Yn cadw’r rysáit… Caiff sawl llun eu darllen fel tudalennau un rysáit.</string>
     <string name="new_recipe_gallery_hint">Un rysáit ar y tro: caiff sawl llun eu darllen fel tudalennau’r un rysáit.</string>
+    <string name="camera_pages_title">Lluniau’r rysáit</string>
+    <string name="camera_pages_hint">Ydy’r rysáit yn parhau ar dudalen arall? Tynna lun o’r dudalen honno hefyd.</string>
+    <string name="camera_pages_full">Dyna’r nifer fwyaf o luniau y gall un rysáit eu cael (%1$d).</string>
+    <string name="camera_pages_more">Tynnu llun arall</string>
+    <string name="camera_pages_photo">Llun %1$d</string>
+    <string name="camera_pages_remove">Dileu llun %1$d</string>
+    <string name="camera_pages_done">Wedi gorffen</string>
     <string name="household_default_name">Cartref</string>
     <string name="notif_waiting_network">Dim cysylltiad â’r rhyngrwyd. Caiff y dudalen ei darllen cyn gynted ag y bydd y ffôn ar-lein.</string>
     <string name="shares_waiting_network">Doedd dim cysylltiad â’r rhyngrwyd wrth rannu. Bydd darllen ac anfon yn cychwyn ohonynt eu hunain cyn gynted ag y bydd y ffôn ar-lein.</string>

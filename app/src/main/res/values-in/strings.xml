@@ -610,6 +610,13 @@
     <string name="limit_recipes_full">Rumah tangga telah mencapai batas resep (%1$d). Hapus satu resep untuk menambah resep baru.</string>
     <string name="share_toast_photos">Menyimpan resep… Beberapa foto dibaca sebagai halaman dari satu resep.</string>
     <string name="new_recipe_gallery_hint">Satu resep dalam satu waktu: beberapa foto dibaca sebagai halaman dari resep yang sama.</string>
+    <string name="camera_pages_title">Foto resep</string>
+    <string name="camera_pages_hint">Apakah resep berlanjut ke halaman lain? Foto juga halaman itu.</string>
+    <string name="camera_pages_full">Ini jumlah foto terbanyak untuk satu resep (%1$d).</string>
+    <string name="camera_pages_more">Ambil foto lagi</string>
+    <string name="camera_pages_photo">Foto %1$d</string>
+    <string name="camera_pages_remove">Hapus foto %1$d</string>
+    <string name="camera_pages_done">Selesai</string>
     <string name="household_default_name">Rumah</string>
     <string name="notif_waiting_network">Tidak ada koneksi internet. Halaman akan dibaca begitu ponsel online.</string>
     <string name="shares_waiting_network">Tidak ada koneksi internet saat dibagikan. Pembacaan dan pengiriman akan mulai sendiri begitu ponsel online.</string>

@@ -616,6 +616,13 @@
     <string name="limit_recipes_full">گھرانہ ترکیبوں کی حد (%1$d) تک پہنچ گیا ہے۔ نئی ترکیب شامل کرنے کے لیے کوئی ترکیب حذف کریں۔</string>
     <string name="share_toast_photos">ترکیب محفوظ ہو رہی ہے… کئی تصاویر کو ایک ہی ترکیب کے صفحات کے طور پر پڑھا جاتا ہے۔</string>
     <string name="new_recipe_gallery_hint">ایک وقت میں ایک ترکیب: کئی تصاویر کو اسی ترکیب کے صفحات کے طور پر پڑھا جاتا ہے۔</string>
+    <string name="camera_pages_title">ترکیب کی تصاویر</string>
+    <string name="camera_pages_hint">کیا ترکیب کسی اور صفحے پر جاری ہے؟ اس صفحے کی بھی تصویر کھینچیں۔</string>
+    <string name="camera_pages_full">ایک ترکیب میں زیادہ سے زیادہ اتنی ہی تصاویر ہو سکتی ہیں (%1$d)۔</string>
+    <string name="camera_pages_more">ایک اور تصویر کھینچیں</string>
+    <string name="camera_pages_photo">تصویر %1$d</string>
+    <string name="camera_pages_remove">تصویر %1$d ہٹائیں</string>
+    <string name="camera_pages_done">ہو گیا</string>
     <string name="household_default_name">گھر</string>
     <string name="notif_waiting_network">انٹرنیٹ کنکشن نہیں ہے۔ فون آن لائن ہوتے ہی صفحہ پڑھ لیا جائے گا۔</string>
     <string name="shares_waiting_network">شیئر کرتے وقت انٹرنیٹ کنکشن نہیں تھا۔ فون آن لائن ہوتے ہی پڑھنا اور بھیجنا خود شروع ہو جائے گا۔</string>

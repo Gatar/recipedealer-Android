@@ -635,6 +635,13 @@
     <string name="limit_recipes_full">Namų ūkis pasiekė receptų limitą (%1$d). Ištrink receptą, kad galėtum pridėti naują.</string>
     <string name="share_toast_photos">Saugomas receptas… Kelios nuotraukos skaitomos kaip vieno recepto puslapiai.</string>
     <string name="new_recipe_gallery_hint">Po vieną receptą: kelios nuotraukos skaitomos kaip to paties recepto puslapiai.</string>
+    <string name="camera_pages_title">Recepto nuotraukos</string>
+    <string name="camera_pages_hint">Ar receptas tęsiasi kitame puslapyje? Nufotografuok ir jį.</string>
+    <string name="camera_pages_full">Daugiau nuotraukų vienas receptas turėti negali (%1$d).</string>
+    <string name="camera_pages_more">Nufotografuoti dar kartą</string>
+    <string name="camera_pages_photo">Nuotrauka %1$d</string>
+    <string name="camera_pages_remove">Pašalinti nuotrauką %1$d</string>
+    <string name="camera_pages_done">Baigta</string>
     <string name="household_default_name">Namai</string>
     <string name="notif_waiting_network">Nėra interneto ryšio. Puslapis bus perskaitytas, kai tik telefonas prisijungs prie interneto.</string>
     <string name="shares_waiting_network">Dalijantis nebuvo interneto ryšio. Skaitymas ir siuntimas prasidės patys, kai tik telefonas prisijungs prie interneto.</string>

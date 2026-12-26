@@ -623,6 +623,13 @@
     <string name="limit_recipes_full">Oila retseptlar limitiga yetdi (%1$d). Yangisini qo‘shish uchun retseptni o‘chiring.</string>
     <string name="share_toast_photos">Retsept saqlanmoqda… Bir nechta rasm bitta retseptning sahifalari sifatida o‘qiladi.</string>
     <string name="new_recipe_gallery_hint">Bir vaqtda bitta retsept: bir nechta rasm bir xil retseptning sahifalari sifatida o‘qiladi.</string>
+    <string name="camera_pages_title">Retsept rasmlari</string>
+    <string name="camera_pages_hint">Retsept boshqa sahifada davom etadimi? O‘sha sahifani ham rasmga ol.</string>
+    <string name="camera_pages_full">Bitta retseptda bundan ko‘p rasm bo‘lishi mumkin emas (%1$d).</string>
+    <string name="camera_pages_more">Yana bir rasmga olish</string>
+    <string name="camera_pages_photo">%1$d-rasm</string>
+    <string name="camera_pages_remove">%1$d-rasmni olib tashlash</string>
+    <string name="camera_pages_done">Tayyor</string>
     <string name="household_default_name">Uy</string>
     <string name="notif_waiting_network">Internet yo‘q. Telefon tarmoqqa ulanishi bilan sahifa o‘qiladi.</string>
     <string name="shares_waiting_network">Ulashishda internet yo‘q edi. Telefon tarmoqqa ulanishi bilan o‘qish va yuborish o‘zi boshlanadi.</string>

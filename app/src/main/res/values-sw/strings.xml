@@ -616,6 +616,13 @@
     <string name="limit_recipes_full">Kaya imefikia kikomo cha mapishi (%1$d). Futa mapishi fulani ili uongeze mapya.</string>
     <string name="share_toast_photos">Inahifadhi mapishi… Picha kadhaa husomwa kama kurasa za mapishi moja.</string>
     <string name="new_recipe_gallery_hint">Mapishi moja kwa wakati: picha kadhaa husomwa kama kurasa za mapishi yaleyale.</string>
+    <string name="camera_pages_title">Picha za mapishi</string>
+    <string name="camera_pages_hint">Je, mapishi yanaendelea kwenye ukurasa mwingine? Piga picha ya ukurasa huo pia.</string>
+    <string name="camera_pages_full">Hiyo ndiyo idadi ya juu ya picha kwa mapishi moja (%1$d).</string>
+    <string name="camera_pages_more">Piga picha nyingine</string>
+    <string name="camera_pages_photo">Picha %1$d</string>
+    <string name="camera_pages_remove">Ondoa picha %1$d</string>
+    <string name="camera_pages_done">Imekamilika</string>
     <string name="household_default_name">Nyumbani</string>
     <string name="notif_waiting_network">Hakuna muunganisho wa intaneti. Ukurasa utasomwa mara simu itakapokuwa mtandaoni.</string>
     <string name="shares_waiting_network">Hapakuwa na muunganisho wa intaneti wakati wa kushiriki. Kusoma na kutuma kutaanza wenyewe mara simu itakapokuwa mtandaoni.</string>

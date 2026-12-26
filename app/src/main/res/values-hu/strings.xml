@@ -623,6 +623,13 @@
     <string name="limit_recipes_full">A háztartás elérte a receptkeretet (%1$d). Törölj egy receptet, hogy újat adhass hozzá.</string>
     <string name="share_toast_photos">Recept mentése… Több fotó egyetlen recept oldalainak számít.</string>
     <string name="new_recipe_gallery_hint">Egyszerre egy recept: több fotó ugyanannak a receptnek az oldalainak számít.</string>
+    <string name="camera_pages_title">A recept fotói</string>
+    <string name="camera_pages_hint">Másik oldalon folytatódik a recept? Fotózd le azt az oldalt is.</string>
+    <string name="camera_pages_full">Egy recepthez legfeljebb ennyi fotó tartozhat (%1$d).</string>
+    <string name="camera_pages_more">Újabb fotó készítése</string>
+    <string name="camera_pages_photo">%1$d. fotó</string>
+    <string name="camera_pages_remove">%1$d. fotó eltávolítása</string>
+    <string name="camera_pages_done">Kész</string>
     <string name="household_default_name">Otthon</string>
     <string name="notif_waiting_network">Nincs internetkapcsolat. Az oldal beolvasása megtörténik, amint a telefon online lesz.</string>
     <string name="shares_waiting_network">Megosztáskor nem volt internetkapcsolat. A beolvasás és a küldés magától elindul, amint a telefon online lesz.</string>

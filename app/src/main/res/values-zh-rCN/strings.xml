@@ -610,6 +610,13 @@
     <string name="limit_recipes_full">家庭的食谱数量已达上限（%1$d）。删除一份食谱后才能添加新的。</string>
     <string name="share_toast_photos">正在保存食谱… 多张照片会被当作同一份食谱的多页来读取。</string>
     <string name="new_recipe_gallery_hint">一次一份食谱：多张照片会被当作同一份食谱的多页来读取。</string>
+    <string name="camera_pages_title">食谱照片</string>
+    <string name="camera_pages_hint">食谱还有下一页吗？请把那一页也拍下来。</string>
+    <string name="camera_pages_full">一份食谱最多只能有这么多照片（%1$d 张）。</string>
+    <string name="camera_pages_more">再拍一张</string>
+    <string name="camera_pages_photo">照片 %1$d</string>
+    <string name="camera_pages_remove">移除照片 %1$d</string>
+    <string name="camera_pages_done">完成</string>
     <string name="household_default_name">家</string>
     <string name="notif_waiting_network">没有网络连接。手机一联网，就会读取这个页面。</string>
     <string name="shares_waiting_network">分享时没有网络连接。手机一联网，就会自动读取并发送。</string>

@@ -616,6 +616,13 @@
     <string name="limit_recipes_full">Το νοικοκυριό έφτασε το όριο συνταγών (%1$d). Διέγραψε μια συνταγή για να προσθέσεις νέα.</string>
     <string name="share_toast_photos">Αποθήκευση συνταγής… Πολλές φωτογραφίες διαβάζονται ως σελίδες της ίδιας συνταγής.</string>
     <string name="new_recipe_gallery_hint">Μία συνταγή τη φορά: πολλές φωτογραφίες διαβάζονται ως σελίδες της ίδιας συνταγής.</string>
+    <string name="camera_pages_title">Φωτογραφίες της συνταγής</string>
+    <string name="camera_pages_hint">Η συνταγή συνεχίζεται σε άλλη σελίδα; Φωτογράφισε και εκείνη τη σελίδα.</string>
+    <string name="camera_pages_full">Αυτός είναι ο μέγιστος αριθμός φωτογραφιών για μία συνταγή (%1$d).</string>
+    <string name="camera_pages_more">Λήψη άλλης φωτογραφίας</string>
+    <string name="camera_pages_photo">Φωτογραφία %1$d</string>
+    <string name="camera_pages_remove">Αφαίρεση φωτογραφίας %1$d</string>
+    <string name="camera_pages_done">Τέλος</string>
     <string name="household_default_name">Σπίτι</string>
     <string name="notif_waiting_network">Δεν υπάρχει σύνδεση στο ίντερνετ. Η σελίδα θα διαβαστεί μόλις το τηλέφωνο συνδεθεί.</string>
     <string name="shares_waiting_network">Δεν υπήρχε σύνδεση στο ίντερνετ κατά την κοινοποίηση. Η ανάγνωση και η αποστολή θα ξεκινήσουν μόνες τους μόλις το τηλέφωνο συνδεθεί.</string>

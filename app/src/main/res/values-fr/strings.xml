@@ -629,6 +629,13 @@
     <string name="limit_recipes_full">Le foyer a atteint sa limite de recettes (%1$d). Supprime une recette pour en ajouter une nouvelle.</string>
     <string name="share_toast_photos">Enregistrement de la recette… Plusieurs photos sont lues comme les pages d’une même recette.</string>
     <string name="new_recipe_gallery_hint">Une recette à la fois : plusieurs photos sont lues comme les pages d’une même recette.</string>
+    <string name="camera_pages_title">Photos de la recette</string>
+    <string name="camera_pages_hint">La recette continue sur une autre page ? Prends aussi cette page en photo.</string>
+    <string name="camera_pages_full">C’est le nombre maximal de photos pour une recette (%1$d).</string>
+    <string name="camera_pages_more">Prendre une autre photo</string>
+    <string name="camera_pages_photo">Photo %1$d</string>
+    <string name="camera_pages_remove">Supprimer la photo %1$d</string>
+    <string name="camera_pages_done">Terminé</string>
     <string name="household_default_name">Maison</string>
     <string name="notif_waiting_network">Pas de connexion internet. La page sera lue dès que le téléphone sera en ligne.</string>
     <string name="shares_waiting_network">Pas de connexion internet au moment du partage. La lecture et l’envoi démarreront d’eux-mêmes dès que le téléphone sera en ligne.</string>

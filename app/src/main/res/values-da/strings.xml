@@ -623,6 +623,13 @@
     <string name="limit_recipes_full">Husstanden har nået sin opskriftsgrænse (%1$d). Slet en opskrift for at tilføje en ny.</string>
     <string name="share_toast_photos">Gemmer opskriften… Flere billeder læses som sider i den samme opskrift.</string>
     <string name="new_recipe_gallery_hint">Én opskrift ad gangen: flere billeder læses som sider i den samme opskrift.</string>
+    <string name="camera_pages_title">Billeder af opskriften</string>
+    <string name="camera_pages_hint">Fortsætter opskriften på en anden side? Tag også et billede af den.</string>
+    <string name="camera_pages_full">Flere billeder kan én opskrift ikke have (%1$d).</string>
+    <string name="camera_pages_more">Tag endnu et foto</string>
+    <string name="camera_pages_photo">Foto %1$d</string>
+    <string name="camera_pages_remove">Fjern foto %1$d</string>
+    <string name="camera_pages_done">Færdig</string>
     <string name="household_default_name">Hjem</string>
     <string name="notif_waiting_network">Ingen internetforbindelse. Siden bliver læst, så snart telefonen er online.</string>
     <string name="shares_waiting_network">Ingen internetforbindelse, da den blev delt. Læsning og afsendelse starter af sig selv, så snart telefonen er online.</string>

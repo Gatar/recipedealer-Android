@@ -629,6 +629,13 @@
     <string name="limit_recipes_full">El hogar ha alcanzado su límite de recetas (%1$d). Elimina una receta para añadir una nueva.</string>
     <string name="share_toast_photos">Guardando la receta… Varias fotos se leen como páginas de una misma receta.</string>
     <string name="new_recipe_gallery_hint">Una receta cada vez: varias fotos se leen como páginas de la misma receta.</string>
+    <string name="camera_pages_title">Fotos de la receta</string>
+    <string name="camera_pages_hint">¿La receta continúa en otra página? Haz también una foto de esa página.</string>
+    <string name="camera_pages_full">Ese es el máximo de fotos que puede tener una receta (%1$d).</string>
+    <string name="camera_pages_more">Hacer otra foto</string>
+    <string name="camera_pages_photo">Foto %1$d</string>
+    <string name="camera_pages_remove">Quitar foto %1$d</string>
+    <string name="camera_pages_done">Hecho</string>
     <string name="household_default_name">Hogar</string>
     <string name="notif_waiting_network">Sin conexión a internet. La página se leerá en cuanto el teléfono tenga conexión.</string>
     <string name="shares_waiting_network">Sin conexión a internet al compartir. Se leerá y se enviará sola en cuanto el teléfono tenga conexión.</string>

@@ -16,6 +16,8 @@ from pathlib import Path
 
 RES = Path(__file__).resolve().parent.parent / "app/src/main/res"
 PARTIAL = {"en-rUS", "en-rGB"}
+# Correct translations that happen to equal the English text; not counted as "identical to English".
+SAME_WORD = {"da": {"send", "feedback_send", "feedback_menu", "feedback_title"}}
 PLACEHOLDER = re.compile(r"%(?:\d+\$)?[-#+ 0,(]*\d*(?:\.\d+)?[sdfx%]")
 # CLDR plural categories Android uses per language (integers); "other" is always required.
 PLURALS = {
@@ -95,7 +97,7 @@ def check(qualifier, base, missing_only=False):
         if kind == "string":
             texts = {"": value}
             want = placeholders(bvalue)
-            if value.strip() == bvalue.strip() and re.search(r"[A-Za-z]{4}", value):
+            if (value.strip() == bvalue.strip() and re.search(r"[A-Za-z]{4}", value)) and key not in SAME_WORD.get(qualifier, ()):
                 same += 1
         else:
             texts = value

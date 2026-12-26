@@ -623,6 +623,13 @@
     <string name="limit_recipes_full">Talous on saavuttanut reseptirajansa (%1$d). Poista resepti, jotta voit lisätä uuden.</string>
     <string name="share_toast_photos">Tallennetaan reseptiä… Useita kuvia luetaan saman reseptin sivuina.</string>
     <string name="new_recipe_gallery_hint">Yksi resepti kerrallaan: useita kuvia luetaan saman reseptin sivuina.</string>
+    <string name="camera_pages_title">Reseptin kuvat</string>
+    <string name="camera_pages_hint">Jatkuuko resepti toisella sivulla? Ota kuva myös siitä sivusta.</string>
+    <string name="camera_pages_full">Enempää kuvia ei yhdessä reseptissä voi olla (%1$d).</string>
+    <string name="camera_pages_more">Ota uusi kuva</string>
+    <string name="camera_pages_photo">Kuva %1$d</string>
+    <string name="camera_pages_remove">Poista kuva %1$d</string>
+    <string name="camera_pages_done">Valmis</string>
     <string name="household_default_name">Koti</string>
     <string name="notif_waiting_network">Ei internetyhteyttä. Sivu luetaan heti, kun puhelin on verkossa.</string>
     <string name="shares_waiting_network">Ei internetyhteyttä jaettaessa. Lukeminen ja lähetys alkavat itsestään, kun puhelin on verkossa.</string>

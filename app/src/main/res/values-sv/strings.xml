@@ -623,6 +623,13 @@
     <string name="limit_recipes_full">Hushållet har nått sin receptgräns (%1$d). Ta bort ett recept för att lägga till ett nytt.</string>
     <string name="share_toast_photos">Sparar receptet … Flera foton läses som sidor i samma recept.</string>
     <string name="new_recipe_gallery_hint">Ett recept i taget: flera foton läses som sidor i samma recept.</string>
+    <string name="camera_pages_title">Foton av receptet</string>
+    <string name="camera_pages_hint">Fortsätter receptet på en annan sida? Fotografera den sidan också.</string>
+    <string name="camera_pages_full">Fler foton kan ett recept inte ha (%1$d).</string>
+    <string name="camera_pages_more">Ta ett foto till</string>
+    <string name="camera_pages_photo">Foto %1$d</string>
+    <string name="camera_pages_remove">Ta bort foto %1$d</string>
+    <string name="camera_pages_done">Klart</string>
     <string name="household_default_name">Hem</string>
     <string name="notif_waiting_network">Ingen internetanslutning. Sidan läses så snart telefonen är online.</string>
     <string name="shares_waiting_network">Ingen internetanslutning när den delades. Läsningen och sändningen startar av sig själva så snart telefonen är online.</string>

@@ -623,6 +623,13 @@
     <string name="limit_recipes_full">Der Haushalt hat sein Rezeptlimit erreicht (%1$d). Lösche ein Rezept, um ein neues hinzuzufügen.</string>
     <string name="share_toast_photos">Rezept wird gespeichert … Mehrere Fotos werden als Seiten eines Rezepts gelesen.</string>
     <string name="new_recipe_gallery_hint">Ein Rezept nach dem anderen: Mehrere Fotos werden als Seiten desselben Rezepts gelesen.</string>
+    <string name="camera_pages_title">Rezeptfotos</string>
+    <string name="camera_pages_hint">Geht das Rezept auf einer anderen Seite weiter? Fotografiere auch diese Seite.</string>
+    <string name="camera_pages_full">Mehr Fotos kann ein Rezept nicht haben (%1$d).</string>
+    <string name="camera_pages_more">Weiteres Foto aufnehmen</string>
+    <string name="camera_pages_photo">Foto %1$d</string>
+    <string name="camera_pages_remove">Foto %1$d entfernen</string>
+    <string name="camera_pages_done">Fertig</string>
     <string name="household_default_name">Zuhause</string>
     <string name="notif_waiting_network">Keine Internetverbindung. Die Seite wird gelesen, sobald das Handy online ist.</string>
     <string name="shares_waiting_network">Beim Teilen gab es keine Internetverbindung. Lesen und Senden starten von selbst, sobald das Handy online ist.</string>

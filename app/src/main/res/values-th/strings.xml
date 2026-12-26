@@ -617,6 +617,13 @@
     <string name="limit_recipes_full">ครัวเรือนมีสูตรครบขีดจำกัดแล้ว (%1$d) ลบสูตรหนึ่งเพื่อเพิ่มสูตรใหม่</string>
     <string name="share_toast_photos">กำลังบันทึกสูตร… รูปหลายรูปจะถูกอ่านเป็นหน้าของสูตรเดียวกัน</string>
     <string name="new_recipe_gallery_hint">ทีละหนึ่งสูตร: รูปหลายรูปจะถูกอ่านเป็นหน้าของสูตรเดียวกัน</string>
+    <string name="camera_pages_title">รูปของสูตร</string>
+    <string name="camera_pages_hint">สูตรมีต่อในหน้าอื่นไหม ถ่ายรูปหน้านั้นด้วย</string>
+    <string name="camera_pages_full">สูตรหนึ่งมีรูปได้มากที่สุดเท่านี้ (%1$d รูป)</string>
+    <string name="camera_pages_more">ถ่ายรูปเพิ่ม</string>
+    <string name="camera_pages_photo">รูปที่ %1$d</string>
+    <string name="camera_pages_remove">ลบรูปที่ %1$d</string>
+    <string name="camera_pages_done">เสร็จ</string>
     <string name="household_default_name">บ้าน</string>
     <string name="notif_waiting_network">ไม่มีการเชื่อมต่ออินเทอร์เน็ต หน้านี้จะถูกอ่านทันทีที่โทรศัพท์ออนไลน์</string>
     <string name="shares_waiting_network">ตอนแชร์ไม่มีการเชื่อมต่ออินเทอร์เน็ต การอ่านและการส่งจะเริ่มเองทันทีที่โทรศัพท์ออนไลน์</string>

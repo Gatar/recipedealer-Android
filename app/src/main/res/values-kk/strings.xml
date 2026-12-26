@@ -623,6 +623,13 @@
     <string name="limit_recipes_full">Отбасы рецепт лимитіне жетті (%1$d). Жаңасын қосу үшін рецептті жойыңыз.</string>
     <string name="share_toast_photos">Рецепт сақталуда… Бірнеше фото бір рецептің беттері ретінде оқылады.</string>
     <string name="new_recipe_gallery_hint">Бір мезетте бір рецепт: бірнеше фото сол рецептің беттері ретінде оқылады.</string>
+    <string name="camera_pages_title">Рецепт фотолары</string>
+    <string name="camera_pages_hint">Рецепт басқа бетте жалғаса ма? Ол бетті де суретке түсір.</string>
+    <string name="camera_pages_full">Бір рецептте бұдан артық фото болуы мүмкін емес (%1$d).</string>
+    <string name="camera_pages_more">Тағы бір суретке түсіру</string>
+    <string name="camera_pages_photo">%1$d-фото</string>
+    <string name="camera_pages_remove">%1$d-фотоны жою</string>
+    <string name="camera_pages_done">Дайын</string>
     <string name="household_default_name">Үй</string>
     <string name="notif_waiting_network">Интернет жоқ. Телефон желіге қосылысымен бет оқылады.</string>
     <string name="shares_waiting_network">Бөлісу кезінде интернет болмады. Телефон желіге қосылысымен оқу мен жіберу өзі басталады.</string>

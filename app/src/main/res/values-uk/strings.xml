@@ -628,6 +628,13 @@
     <string name="limit_recipes_full">Родина досягла ліміту рецептів (%1$d). Видали рецепт, щоб додати новий.</string>
     <string name="share_toast_photos">Зберігаю рецепт… Кілька фото читаються як сторінки одного рецепта.</string>
     <string name="new_recipe_gallery_hint">По одному рецепту: кілька фото читаються як сторінки того самого рецепта.</string>
+    <string name="camera_pages_title">Фото рецепта</string>
+    <string name="camera_pages_hint">Рецепт продовжується на іншій сторінці? Сфотографуй і її.</string>
+    <string name="camera_pages_full">Це найбільша кількість фото для одного рецепта (%1$d).</string>
+    <string name="camera_pages_more">Зробити ще одне фото</string>
+    <string name="camera_pages_photo">Фото %1$d</string>
+    <string name="camera_pages_remove">Видалити фото %1$d</string>
+    <string name="camera_pages_done">Готово</string>
     <string name="household_default_name">Дім</string>
     <string name="notif_waiting_network">Немає інтернету. Сторінку буде прочитано, щойно телефон з’єднається з мережею.</string>
     <string name="shares_waiting_network">Під час надсилання не було інтернету. Читання й відправлення почнуться самі, щойно телефон з’єднається з мережею.</string>

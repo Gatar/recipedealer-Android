@@ -623,6 +623,13 @@
     <string name="limit_recipes_full">Het huishouden heeft de receptlimiet bereikt (%1$d). Verwijder een recept om een nieuw toe te voegen.</string>
     <string name="share_toast_photos">Recept opslaan… Meerdere foto’s worden gelezen als pagina’s van één recept.</string>
     <string name="new_recipe_gallery_hint">Eén recept tegelijk: meerdere foto’s worden gelezen als pagina’s van hetzelfde recept.</string>
+    <string name="camera_pages_title">Foto’s van het recept</string>
+    <string name="camera_pages_hint">Gaat het recept verder op een andere pagina? Maak ook van die pagina een foto.</string>
+    <string name="camera_pages_full">Meer foto’s kan één recept niet hebben (%1$d).</string>
+    <string name="camera_pages_more">Nog een foto maken</string>
+    <string name="camera_pages_photo">Foto %1$d</string>
+    <string name="camera_pages_remove">Foto %1$d verwijderen</string>
+    <string name="camera_pages_done">Klaar</string>
     <string name="household_default_name">Thuis</string>
     <string name="notif_waiting_network">Geen internetverbinding. De pagina wordt gelezen zodra de telefoon online is.</string>
     <string name="shares_waiting_network">Geen internetverbinding bij het delen. Lezen en verzenden starten vanzelf zodra de telefoon online is.</string>

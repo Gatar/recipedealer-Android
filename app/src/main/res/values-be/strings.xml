@@ -635,6 +635,13 @@
     <string name="limit_recipes_full">Сям’я дасягнула ліміту рэцэптаў (%1$d). Выдаліце рэцэпт, каб дадаць новы.</string>
     <string name="share_toast_photos">Захоўваю рэцэпт… Некалькі фота чытаюцца як старонкі аднаго рэцэпта.</string>
     <string name="new_recipe_gallery_hint">Па адным рэцэпце: некалькі фота чытаюцца як старонкі таго самага рэцэпта.</string>
+    <string name="camera_pages_title">Фота рэцэпта</string>
+    <string name="camera_pages_hint">Рэцэпт працягваецца на іншай старонцы? Сфатаграфуй і яе.</string>
+    <string name="camera_pages_full">Гэта найбольшая колькасць фота для аднаго рэцэпта (%1$d).</string>
+    <string name="camera_pages_more">Зрабіць яшчэ фота</string>
+    <string name="camera_pages_photo">Фота %1$d</string>
+    <string name="camera_pages_remove">Выдаліць фота %1$d</string>
+    <string name="camera_pages_done">Гатова</string>
     <string name="household_default_name">Дом</string>
     <string name="notif_waiting_network">Няма інтэрнэту. Старонка будзе прачытана, як толькі тэлефон падключыцца да сеткі.</string>
     <string name="shares_waiting_network">Пры адпраўцы не было інтэрнэту. Чытанне і адпраўка пачнуцца самі, як толькі тэлефон падключыцца да сеткі.</string>

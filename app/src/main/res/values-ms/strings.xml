@@ -617,6 +617,13 @@
     <string name="limit_recipes_full">Isi rumah telah mencapai had resipi (%1$d). Padam satu resipi untuk menambah resipi baharu.</string>
     <string name="share_toast_photos">Menyimpan resipi… Beberapa foto dibaca sebagai halaman bagi satu resipi.</string>
     <string name="new_recipe_gallery_hint">Satu resipi pada satu masa: beberapa foto dibaca sebagai halaman bagi resipi yang sama.</string>
+    <string name="camera_pages_title">Foto resipi</string>
+    <string name="camera_pages_hint">Adakah resipi bersambung di halaman lain? Ambil foto halaman itu juga.</string>
+    <string name="camera_pages_full">Itu bilangan foto maksimum untuk satu resipi (%1$d).</string>
+    <string name="camera_pages_more">Ambil satu lagi foto</string>
+    <string name="camera_pages_photo">Foto %1$d</string>
+    <string name="camera_pages_remove">Alih keluar foto %1$d</string>
+    <string name="camera_pages_done">Selesai</string>
     <string name="household_default_name">Rumah</string>
     <string name="notif_waiting_network">Tiada sambungan internet. Halaman akan dibaca sebaik sahaja telefon berada dalam talian.</string>
     <string name="shares_waiting_network">Tiada sambungan internet semasa perkongsian. Pembacaan dan penghantaran akan bermula sendiri sebaik sahaja telefon berada dalam talian.</string>
